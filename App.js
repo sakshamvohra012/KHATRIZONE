@@ -42,7 +42,7 @@ function Shell(){
   const svr=useRef(null);
   useAutoSync();
   useEffect(()=>{try{if(typeof window!=='undefined')window.__kzOk=true}catch(e){}},[]);
-  const kz=s.look.ui==='kz';const ios=s.look.ui==='ios'||kz;
+  const kz=true;const ios=true;
   const lay=kz?'inset':(s.look.lay||'box');
   if(!booted||UI.ios!==ios||UI.lay!==lay||UI.kz!==kz){UI.ios=ios;UI.lay=lay;UI.kz=kz;applyTheme(s.look.accent,s.look.glow);booted=true}
   useEffect(()=>{try{if(typeof document!=='undefined')document.documentElement.classList.toggle('kz-ios',ios);document.documentElement.classList.toggle('kz-new',kz)}catch(e){}},[ios,kz]);

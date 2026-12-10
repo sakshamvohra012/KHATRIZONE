@@ -11,7 +11,7 @@ export const uid=()=>Math.random().toString(36).slice(2,9);
 const DEF={tasks:[],saved:[],workouts:[],plans:[],foods:[],foodLib:[],goal:2000,metrics:[{id:'m1',name:'Weight',unit:'kg',recs:[]},{id:'m2',name:'Body fat',unit:'%',recs:[]}],tx:[],songs:[],ideas:[],voice:[],
  tracks:[{id:'t1',title:'Rangla Dil',artist:'Arjan Dhillon',c:['#e98bb6','#5b2a4a'],plays:0,sec:0},{id:'t2',title:'Gulabi Raat',artist:'Arjan Dhillon',c:['#e07aa8','#3b2a5a'],plays:0,sec:0},{id:'t3',title:'Neeli Shaam',artist:'Arjan Dhillon',c:['#6fb8e0','#1d3d6b'],plays:0,sec:0}],
  pin:null,imported:{},queue:[],order:'Sequence',repeat:'Forever',
- look:{accent:'#dadada',saved:[],glow:true,bg:'designed',fade:false,ui:'classic',lay:'box'},
+ look:{accent:'#dadada',saved:[],glow:true,bg:'designed',fade:false,ui:'kz',lay:'inset'},
  usage:{since:Date.now(),opens:0,sessions:0,secs:0,taps:0,days:{},sections:{},hours:{},visits:{},best:0}};
 const Ctx=createContext(null);
 export function Provider({children}){

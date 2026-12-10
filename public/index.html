@@ -60,7 +60,7 @@ html:not(.intro-done) #kz-logo{opacity:0 !important}
 </head>
 <body>
 <script>
-(function(){try{var d=JSON.parse(localStorage.getItem('khatri-zone-rn-v1')||'{}'),L=d.look||{};if(L.ui!=='kz')return;
+(function(){try{var d=JSON.parse(localStorage.getItem('khatri-zone-rn-v1')||'{}'),L=d.look||{};
 var h=/^#?([0-9a-f]{6})$/i.exec(L.accent||'#dadada');var n=parseInt(h?h[1]:'dadada',16),r=(n>>16&255)/255,g=(n>>8&255)/255,b=(n&255)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,hh=0,sa=0;
 if(mx!==mn){var dd=mx-mn;sa=l>.5?dd/(2-mx-mn):dd/(mx+mn);hh=mx===r?(g-b)/dd+(g<b?6:0):mx===g?(b-r)/dd+2:(r-g)/dd+4;hh*=60}
 document.documentElement.style.setProperty('--kz-glow','hsl('+Math.round(hh)+' '+Math.round(Math.min(100,sa*100*.56))+'% 16.5%)');document.documentElement.classList.add('kz-pre')}catch(e){}})();
