@@ -1,0 +1,29 @@
+// iOS look: a top-level pill opens its content in a bottom sheet instead of collapsing inline.
+import React,{useState,useEffect,useRef} from 'react';
+import {View,Text,Pressable,ScrollView,useWindowDimensions} from 'react-native';
+import Animated,{useSharedValue,useAnimatedStyle,withTiming,Easing,runOnJS} from 'react-native-reanimated';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {T} from './theme';
+let st={id:null,title:'',el:null,close:null};const subs=new Set();
+const put=p=>{st={...st,...p};subs.forEach(f=>f())};
+export const sheetBus={clear:id=>{if(st.id===id){st={id:null,title:'',el:null,close:null};subs.forEach(f=>f())}}};
+export function SheetPortal({title,onClose,children}){const id=useRef({}).current;
+  useEffect(()=>{put({id,title,close:onClose,el:children})});
+  useEffect(()=>()=>sheetBus.clear(id),[]);
+  return null}
+export function PillSheetHost(){
+  const [,r]=useState(0);useEffect(()=>{const f=()=>r(x=>x+1);subs.add(f);return()=>subs.delete(f)},[]);
+  const {height:H}=useWindowDimensions();const ins=useSafeAreaInsets();
+  const a=useSharedValue(0);const [mnt,setMnt]=useState(false);const last=useRef(st);if(st.id)last.current=st;const open=!!st.id;
+  useEffect(()=>{if(open){setMnt(true);a.value=withTiming(1,{duration:380,easing:Easing.out(Easing.cubic)})}else{a.value=withTiming(0,{duration:260,easing:Easing.in(Easing.cubic)},fin=>{if(fin)runOnJS(setMnt)(false)})}},[open]);
+  const bd=useAnimatedStyle(()=>({opacity:a.value*0.55}));const pn=useAnimatedStyle(()=>({transform:[{translateY:(1-a.value)*H}]}));
+  if(!mnt)return null;const cur=last.current;const close=()=>{cur.close&&cur.close()};
+  return <View style={{position:'absolute',left:0,right:0,top:0,bottom:0,zIndex:50,justifyContent:'flex-end'}}>
+    <Animated.View style={[{position:'absolute',left:0,right:0,top:0,bottom:0,backgroundColor:'#000'},bd]}><Pressable style={{flex:1}} onPress={close}/></Animated.View>
+    <Animated.View style={[{backgroundColor:'#1c1c1e',borderTopLeftRadius:14,borderTopRightRadius:14,maxHeight:H*0.92,paddingBottom:ins.bottom+8},pn]}>
+      <View style={{alignItems:'center',paddingTop:8}}><View style={{width:40,height:5,borderRadius:3,backgroundColor:'rgba(255,255,255,.25)'}}/></View>
+      <View style={{height:48,justifyContent:'center'}}>
+        <Text numberOfLines={1} style={{color:T.tx,fontSize:17,fontWeight:'600',textAlign:'center',marginHorizontal:80}}>{(cur.title||'').replace(/^\+\s*/,'')}</Text>
+        <Pressable onPress={close} hitSlop={10} style={{position:'absolute',right:16,height:48,justifyContent:'center'}}><Text style={{color:T.accent,fontSize:17,fontWeight:'600'}}>Done</Text></Pressable></View>
+      <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{padding:16,paddingTop:4,paddingBottom:30}}>{cur.el}</ScrollView>
+    </Animated.View></View>}

@@ -1,0 +1,119 @@
+import React,{useState,useRef,useEffect,useCallback} from 'react';
+import {View,Text,Pressable,ScrollView,Image,Platform,useWindowDimensions,StyleSheet} from 'react-native';
+import {LOGO,LOGO_MASK} from './src/logos';
+import Fader from './src/Fader';
+import {SafeAreaProvider,useSafeAreaInsets} from 'react-native-safe-area-context';
+import {StatusBar} from 'expo-status-bar';
+import {Feather,MaterialCommunityIcons} from '@expo/vector-icons';
+import Bg from './src/Bg';
+import SongBg from './src/SongBg';
+import {PillSheetHost} from './src/PillSheet';
+import {themeVersion} from './src/theme';
+import Boundary from './src/Boundary';
+import {tick} from './src/haptic';
+import {useArtColor} from './src/artColor';
+import {photoUri} from './src/cloud';
+import {Provider,useStore,dayKey} from './src/store';
+import {scrollLock} from './src/scrollLock';
+import {T,glow,applyTheme,dyn,hex2rgb,rgb2hsl,hsl2hex,hex2,UI,iosMerge} from './src/theme';
+import {PlayerProvider,usePlayer} from './src/audio';
+import FullPlayer,{SheetHost,songHex,onAcc} from './src/FullPlayer';
+import {useAutoSync} from './src/backup';
+import {Daily,Fitness,Money} from './src/screens1';
+import {Disco,MusicView,SettingsView,MiniPlayer} from './src/screens2';
+
+const Dumbbell=({size,color})=>{const w=size+3,u=size/21;return <View style={{width:w,height:size,alignItems:'center',justifyContent:'center',flexDirection:'row'}}>
+  <View style={{width:2*u,height:7*u,backgroundColor:color,borderRadius:1}}/><View style={{width:2.4*u,height:12*u,backgroundColor:color,borderRadius:1.5,marginLeft:1.4*u}}/><View style={{width:6.4*u,height:2*u,backgroundColor:color}}/><View style={{width:2.4*u,height:12*u,backgroundColor:color,borderRadius:1.5}}/><View style={{width:2*u,height:7*u,backgroundColor:color,borderRadius:1,marginLeft:1.4*u}}/></View>};
+const Ic=({name,size,color})=>name==='rupee'?<MaterialCommunityIcons name="currency-inr" size={size+2} color={color}/>:name==='dumbbell'?<Dumbbell size={size} color={color}/>:<Feather name={name} size={size} color={color}/>;
+const TABS=[
+ {k:'daily',l:'Daily\nPlan',i:'calendar',subs:[['Daily plan','calendar'],['Saved tasks','list'],['Stats','bar-chart-2']]},
+ {k:'fit',l:'Fitness\nTracker',i:'dumbbell',subs:[['Workout','dumbbell'],['Calories','droplet'],['Body metrics','user'],['Stats','bar-chart-2']]},
+ {k:'money',l:'Money\nTracker',i:'rupee',subs:[['Money','rupee'],['Stats','bar-chart-2']]},
+ {k:'disco',l:'Disco\nGraphy',i:'disc',subs:[['Songs','music'],['Song ideas','sun'],['Voice notes','mic']]},
+ {k:'music',l:'Music',i:'music',subs:[['Tracks','music'],['Queue','list'],['Stats','bar-chart-2'],['Artists','mic'],['Settings','settings']]},
+ {k:'set',l:'Settings',i:'settings',subs:[['Look','sun'],['App stats','bar-chart-2'],['Backup','cloud']]},
+];
+const hslh=h=>hsl2hex(h,80,58);
+const toHex=(r,g,b)=>'#'+hex2(r)+hex2(g)+hex2(b);
+let booted=false;
+function Shell(){
+  const {s,set,track}=useStore();const [scrollOn,setScrollOn]=useState(true);scrollLock.fn=setScrollOn;const ins=useSafeAreaInsets();const {width:W,height:Hh}=useWindowDimensions();
+  const [t,setT]=useState(0);const [sub,setSub]=useState([0,0,0,0,0,0]);const [date,setDate]=useState(dayKey());const [,rerender]=useState(0);
+  const svr=useRef(null);
+  useAutoSync();
+  useEffect(()=>{try{if(typeof window!=='undefined')window.__kzOk=true}catch(e){}},[]);
+  const kz=s.look.ui==='kz';const ios=s.look.ui==='ios'||kz;
+  const lay=kz?'inset':(s.look.lay||'box');
+  if(!booted||UI.ios!==ios||UI.lay!==lay||UI.kz!==kz){UI.ios=ios;UI.lay=lay;UI.kz=kz;applyTheme(s.look.accent,s.look.glow);booted=true}
+  useEffect(()=>{try{if(typeof document!=='undefined')document.documentElement.classList.toggle('kz-ios',ios);document.documentElement.classList.toggle('kz-new',kz)}catch(e){}},[ios,kz]);
+  // ----- colour change: tween the accent (≈450ms) and recolour the whole app
+  const cur=useRef(hex2rgb(s.look.accent));
+  const P=usePlayer();useArtColor(P&&P.cur,P&&P.cur?photoUri(P.cur):null);const song=P&&P.cur?songHex(P.cur):null;
+  // one smooth loop: current colour eases toward the target (selected / song / rainbow) with no restarts => no glitch
+  const tg=useRef({fade:false,hex:s.look.accent,glow:s.look.glow});tg.current={fade:!!s.look.fade&&!song,hex:song||s.look.accent,glow:s.look.glow};
+  const raf=useRef(0);
+  const kick=useCallback(()=>{if(raf.current)return;let last=Date.now(),lastDraw=0,lastKey='',hue0=Date.now();
+    const loop=()=>{const now=Date.now(),dt=Math.min(100,now-last);last=now;const g=tg.current;
+      let to;if(g.fade){const h=((now-hue0)/1000*18)%360;to=hex2rgb(hslh(h))}else to=hex2rgb(g.hex);
+      const tau=g.fade?260:140;const al=1-Math.exp(-dt/tau);
+      const c=cur.current.map((a,j)=>a+(to[j]-a)*al);cur.current=c;
+      const done=!g.fade&&c.every((v,j)=>Math.abs(v-to[j])<0.6);
+      if(done)cur.current=[...to];
+      const hx=toHex(...cur.current);
+      if((hx!==lastKey&&now-lastDraw>=(g.fade?60:33))||done){lastKey=hx;lastDraw=now;applyTheme(hx,g.glow);try{window.__kzAcc=hx;}catch(e){}rerender(x=>(x+1)%1e9)}
+      if(done){raf.current=0;return}
+      raf.current=requestAnimationFrame(loop)};
+    raf.current=requestAnimationFrame(loop)},[]);
+  useEffect(()=>{kick()},[s.look.fade,s.look.accent,s.look.glow,song,ios,lay,kz]);
+  useEffect(()=>()=>{if(raf.current)cancelAnimationFrame(raf.current);raf.current=0},[]);
+  useEffect(()=>{const i=setInterval(()=>{const h=new Date().getHours();const n=TABS[t].l.replace('\n',' ');track(u=>({...u,hours:{...u.hours,[h]:(u.hours?.[h]||0)+1},sections:{...u.sections,[n]:((u.sections||{})[n]||0)+1}}))},1000);return()=>clearInterval(i)},[t]);
+  useEffect(()=>{const n=TABS[t].l.replace('\n',' ');track(u=>({...u,visits:{...u.visits,[n]:((u.visits||{})[n]||0)+1}}))},[t]);
+  const tab=TABS[t];const sb=sub[t];const acc=T.accent;
+  const body=[<Daily sub={sb} date={date} setDate={setDate}/>,<Fitness sub={sb} date={date} setDate={setDate}/>,<Money sub={sb} date={date} setDate={setDate}/>,<Disco sub={sb}/>,<MusicView sub={sb}/>,<SettingsView sub={sb}/>][t];
+  if(kz){try{const [r0,g0,b0]=hex2rgb(window.__kzAcc||s.look.accent);const [h0,s0]=rgb2hsl(r0,g0,b0);const sa=Math.round(Math.min(100,s0*1.1)),hh=Math.round(h0);
+    document.documentElement.style.setProperty('--kz-glow',`hsl(${hh} ${Math.round(Math.min(100,s0*.56))}% 16.5%)`)}catch(e){}}
+  return <View style={{flex:1,backgroundColor:kz?'transparent':'#000',paddingTop:ins.top}} onTouchStart={()=>track(u=>({...u,taps:u.taps+1}))}>
+    {s.look.bg==='designed'&&!ios?<Bg w={W} h={Hh} v={themeVersion()}/>:null}
+    <SongBg t={P&&P.cur} w={W} h={Hh}/>
+    <StatusBar style="light"/>
+    <ScrollView ref={svr} automaticallyAdjustKeyboardInsets scrollEnabled={scrollOn} style={{flex:1}} contentContainerStyle={{paddingBottom:36}} keyboardShouldPersistTaps="handled">
+    {kz?<View>
+      <View style={{alignItems:'center',height:72,justifyContent:'center'}}><Image nativeID="kz-logo" source={{uri:'logo.png'}} style={{width:150,height:66}} resizeMode="contain"/></View>
+      <Text style={{color:'#fff',fontSize:24,fontWeight:'800',paddingHorizontal:20,paddingTop:6,paddingBottom:10}}>{tab.l.replace('\n',' ')}</Text>
+      <View style={{flexDirection:'row',marginHorizontal:20,marginTop:7.56,borderBottomWidth:1,borderColor:'#38383a'}}>{tab.subs.map(([n,ic],i)=><Pressable key={n} onPress={()=>setSub(a=>a.map((x,j)=>j===t?i:x))} style={{flex:1,alignItems:'center',paddingBottom:9,borderBottomWidth:2,borderColor:i===sb?'#fff':'transparent',marginBottom:-1}}><Ic name={ic} size={17} color={i===sb?'#fff':'#7d7f85'}/><Text style={{color:i===sb?'#fff':'#7d7f85',fontSize:11,fontWeight:'700',marginTop:5,textAlign:'center'}} numberOfLines={1}>{n}</Text></Pressable>)}</View></View>:
+    ios?<View>
+      <View style={{flexDirection:'row',alignItems:'flex-end',justifyContent:'space-between',paddingHorizontal:20,paddingTop:6,paddingBottom:12}}>
+        <Text style={{color:T.tx,fontSize:30,fontWeight:'700',flexShrink:1}} numberOfLines={1}>{tab.l.replace('\n',' ')}</Text>
+        <View style={{flexDirection:'row',alignItems:'center',paddingBottom:4}}>
+          <View nativeID="kz-logo" style={{width:60,height:24}}><Image source={LOGO} style={{width:60,height:24}} resizeMode="contain"/>
+            {T.ks>0.03?<Image source={LOGO_MASK} style={{position:'absolute',left:0,top:0,width:60,height:24,tintColor:acc,opacity:Math.min(.62,T.ks*.7)}} resizeMode="contain"/>:null}</View>
+          </View></View>
+      {T.apple?<ScrollView horizontal showsHorizontalScrollIndicator={false} style={{flexGrow:0}} contentContainerStyle={{paddingHorizontal:16,gap:4,paddingBottom:4}}>{tab.subs.map(([n,ic],i)=><Pressable key={n} onPress={()=>setSub(a=>a.map((x,j)=>j===t?i:x))} style={{flexDirection:'row',alignItems:'center',height:36,paddingHorizontal:14,borderRadius:18,backgroundColor:i===sb?acc:'transparent'}}>
+        {i===sb?<Ic name={ic} size={15} color={onAcc()}/>:null}<Text style={{color:i===sb?onAcc():T.tx,fontSize:16,fontWeight:'600',marginLeft:i===sb?7:0}} numberOfLines={1}>{n}</Text></Pressable>)}</ScrollView>:
+      <View style={{flexDirection:'row',marginHorizontal:16,padding:2,borderRadius:10,backgroundColor:'rgba(118,118,128,0.24)',marginBottom:6}}>{tab.subs.map(([n,ic],i)=><Pressable key={n} onPress={()=>setSub(a=>a.map((x,j)=>j===t?i:x))} style={[{flex:1,height:48,borderRadius:8,alignItems:'center',justifyContent:'center'},i===sb&&{backgroundColor:'#636366'}]}>
+        <Ic name={ic} size={16} color={i===sb?T.tx:T.mu}/><Text style={{color:i===sb?T.tx:T.mu,fontSize:10.5,marginTop:3}} numberOfLines={1}>{n}</Text></Pressable>)}</View>}</View>:<View>
+    <View style={{alignItems:'center',height:100}}>
+      
+      <View nativeID="kz-logo" style={{width:228,height:90,marginTop:6}}>
+        <Image source={LOGO} style={{width:228,height:90}} resizeMode="contain"/>
+        {T.ks>0.03?<Image source={LOGO_MASK} style={{position:'absolute',left:0,top:0,width:228,height:90,tintColor:acc,opacity:Math.min(.62,T.ks*.7)}} resizeMode="contain"/>:null}</View></View>
+    <View style={st.subrow}>{tab.subs.map(([n,ic],i)=><Pressable key={n} onPress={()=>setSub(a=>a.map((x,j)=>j===t?i:x))} style={st.sub}>
+      <View style={[st.ul,{backgroundColor:i===sb?acc:'transparent'},i===sb&&T.glowOn&&{shadowColor:acc,shadowOpacity:.9,shadowRadius:8,shadowOffset:{width:0,height:0}}]}/><Ic name={ic} size={19} color={i===sb?T.tx:T.mu}/><Text style={[st.subt,{color:i===sb?T.tx:T.mu},i===sb&&glow]} numberOfLines={1}>{n}</Text></Pressable>)}</View>
+</View>}
+      <View style={{padding:kz?20:ios?(s.look.lay==='full'?0:16):14,marginTop:kz?-15.12:0}}><Fader k={t+'-'+sb} onSwap={()=>svr.current&&svr.current.scrollTo({y:0,animated:false})}>{body}</Fader></View></ScrollView>
+    <MiniPlayer/>
+    <View style={[st.nav,T.apple?{marginHorizontal:12,marginBottom:Math.max(ins.bottom,8),paddingBottom:6,paddingHorizontal:6}:{paddingBottom:Math.max(ins.bottom,6)}]}>{TABS.map((x,i)=><Pressable key={x.k} onPress={()=>{if(i!==t)tick();setT(i)}} style={[st.nt,T.apple&&{paddingVertical:7,borderRadius:28},T.apple&&i===t&&{backgroundColor:'rgba(0,0,0,.55)'}]}>
+      <Ic name={x.i} size={ios?23:21} color={i===t?(ios?acc:T.tx):T.mu}/><Text style={[st.nl,{color:i===t?(ios?acc:T.tx):T.mu},i===t&&glow]}>{ios?x.l.split('\n')[0]:x.l}</Text><View style={[st.nul,{backgroundColor:i===t?acc:'transparent'},i===t&&T.glowOn&&{shadowColor:acc,shadowOpacity:.9,shadowRadius:7,shadowOffset:{width:0,height:0}}]}/></Pressable>)}</View>
+    <PillSheetHost/><FullPlayer/><SheetHost/>
+  </View>}
+const st=dyn(()=>iosMerge({
+  subrow:{flexDirection:'row',borderBottomWidth:StyleSheet.hairlineWidth,borderColor:T.lineHi,marginHorizontal:14},
+  sub:{flex:1,alignItems:'center',paddingTop:12,paddingBottom:10},ul:{position:'absolute',bottom:-1,height:3,width:34,borderRadius:2},
+  subt:{fontSize:9.5,fontWeight:'700',letterSpacing:1.1,textTransform:'uppercase',marginTop:6},
+  nav:{flexDirection:'row',backgroundColor:T.nav,borderTopWidth:StyleSheet.hairlineWidth,borderColor:T.lineHi,paddingTop:10,shadowColor:'#000',shadowOpacity:.5,shadowRadius:14,shadowOffset:{width:0,height:-6}},
+  nt:{flex:1,alignItems:'center'},nl:{fontSize:8.5,fontWeight:'700',letterSpacing:.5,textTransform:'uppercase',textAlign:'center',marginTop:3,height:22},nul:{height:3,width:20,borderRadius:2,marginTop:3},
+},{
+  nav:{shadowOpacity:0,paddingTop:8,backgroundColor:T.nav,...(T.apple?{borderTopWidth:0,borderRadius:34,paddingTop:6,shadowColor:'#000',shadowOpacity:.5,shadowRadius:18,shadowOffset:{width:0,height:6}}:{})},
+  nl:{fontSize:10,letterSpacing:0,fontWeight:'500',marginTop:2},nul:{height:0,marginTop:0},
+}));
+export default function App(){return <SafeAreaProvider><Boundary><Provider><PlayerProvider><Boundary><Shell/></Boundary></PlayerProvider></Provider></Boundary></SafeAreaProvider>}

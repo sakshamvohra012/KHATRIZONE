@@ -1,0 +1,12 @@
+import React,{useEffect,useRef,useState} from 'react';
+import Animated,{useSharedValue,useAnimatedStyle,withTiming,runOnJS,Easing} from 'react-native-reanimated';
+// Slow cross-fade between screens: old screen fades out, content swaps while invisible, new screen fades in.
+export const FADE_OUT=260,FADE_IN=620;
+export default function Fader({k,children,onSwap}){
+  const op=useSharedValue(0);const [cur,setCur]=useState(k);const last=useRef(children);
+  if(k===cur)last.current=children;
+  const swap=nk=>{setCur(nk);onSwap&&onSwap()};
+  useEffect(()=>{if(k===cur)return;op.value=withTiming(0,{duration:FADE_OUT,easing:Easing.out(Easing.quad)},fin=>{if(fin)runOnJS(swap)(k)})},[k]);
+  useEffect(()=>{if(cur===k)op.value=withTiming(1,{duration:FADE_IN,easing:Easing.inOut(Easing.quad)})},[cur]);
+  const st=useAnimatedStyle(()=>({opacity:op.value,transform:[{translateY:(1-op.value)*10}]}));
+  return <Animated.View style={st}>{k===cur?children:last.current}</Animated.View>}

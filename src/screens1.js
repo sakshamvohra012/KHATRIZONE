@@ -1,0 +1,231 @@
+import React,{useState,useRef} from 'react';
+import {View,Text,Pressable,StyleSheet} from 'react-native';
+import {Card,Title,Cap,Btn,Chip,Field,Stat,Grid,Row,Sec,Empty,KzLine,Ring,fmtDur} from './ui';
+import {Feather} from '@expo/vector-icons';
+import {Pill} from './Pill';
+import {useStore,uid} from './store';
+import {T,glow} from './theme';
+import {FL,BF,QChips,SaveRow,DateField,TimeField,DatePill,parseTime,fmtTime,ds,addDays,pad,longDate} from './forms';
+
+const cl=m=>fmtTime(m).replace(/^0/,'');
+const DEMO={id:'demo',title:'Demo task',start:540,end:600,note:'This is a demo. Add a task to hide it.',status:'pending',demo:true};
+const dur=t=>t.end==null?0:Math.max(0,t.end-t.start);
+const num=t=>parseFloat(t)||0;
+const lbl=()=>({color:T.tx,fontWeight:'800',fontSize:12,letterSpacing:1,textTransform:'uppercase'});
+
+export function TaskCard({t,onStatus,onDel}){
+  const col=t.status==='done'?'#30d158':t.status==='running'?'#ff9f0a':T.red;
+  return <View style={T.ios?{paddingVertical:T.kz?15.12:14,paddingHorizontal:0,borderBottomWidth:T.kz?1:StyleSheet.hairlineWidth,borderBottomColor:T.kz?'#38383a':T.line}:{backgroundColor:T.row,borderWidth:1,borderColor:T.line,borderRadius:14,padding:12,marginBottom:8}}>
+    <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center'}}>
+      <View style={{flex:1}}><Text style={T.ios?{color:T.tx,fontSize:16,fontWeight:'600',textAlign:'left'}:[lbl(),glow]}>{t.title}</Text>
+      <Text style={{color:T.ios?T.mu:T.tx,fontSize:T.ios?13:10,fontWeight:T.ios?'500':'700',marginTop:5}}>{cl(t.start)}{t.end!=null?' – '+cl(t.end)+'  |  '+fmtDur(dur(t)):''}</Text>
+      {t.note&&!T.kz?<Text style={{color:T.mu,fontSize:10,marginTop:4}}>{t.note}</Text>:null}</View>
+      <Pressable onPress={onStatus} onLongPress={onDel} style={{backgroundColor:col,borderRadius:12,paddingVertical:4,paddingHorizontal:10}}>
+        <Text style={{color:'#fff',fontWeight:'800',fontSize:9,letterSpacing:1,textTransform:'uppercase'}}>{t.status}</Text></Pressable></View></View>}
+
+const START_CH=[['Now','Now'],['6:00 AM','6 AM'],['8:00 AM','8 AM'],['10:00 AM','10 AM'],['12:00 PM','12 PM'],['2:00 PM','2 PM'],['4:00 PM','4 PM'],['6:00 PM','6 PM'],['8:00 PM','8 PM']];
+const END_CH=[['+15','+15M'],['+30','+30M'],['+45','+45M'],['+60','+1H'],['+90','+1H 30M'],['+120','+2H'],['+180','+3H'],['none','No end']];
+function TaskForm({date:d0,onSave,close,withDate=true,init,saveLabel}){
+  const [title,setTitle]=useState(init?init.title:'');const [date,setDate]=useState(init?init.date||d0:d0);const [st,setSt]=useState(init?fmtTime(init.start):'09:00 AM');const [en,setEn]=useState(init&&init.end!=null?fmtTime(init.end):'');const [note,setNote]=useState(init?init.note||'':'');
+  const reset=()=>{setTitle('');setNote('');setEn('');setSt('09:00 AM')};
+  const sm=parseTime(st)??540;
+  const pickEnd=k=>{if(k==='none')setEn('');else setEn(fmtTime(sm+(+k.slice(1))))};
+  const now=()=>{const d=new Date();return fmtTime(d.getHours()*60+d.getMinutes())};
+  const em=parseTime(en);
+  return <View>
+    <FL>Task</FL><BF placeholder="Task name" value={title} onChangeText={setTitle}/>
+    {withDate?<DateField date={date} setDate={setDate}/>:null}
+    <FL>Scheduled start</FL><TimeField value={st} setValue={v=>setSt(v==='Now'?now():v)} placeholder="09:00 AM" chips={START_CH}/>
+    <FL>Scheduled end (optional)</FL><TimeField value={en} setValue={v=>v.startsWith('+')||v==='none'?pickEnd(v):setEn(v)} placeholder="--:-- --" chips={END_CH}/>
+    <Text style={{color:T.tx,fontWeight:'800',textAlign:'center',marginTop:10,fontSize:13}}>{em!=null?cl(em):cl(sm)}</Text>
+    <FL>Notes (optional)</FL><Field multiline value={note} onChangeText={setNote} style={{minHeight:54,textAlignVertical:'top'}}/>
+    <SaveRow saveLabel={saveLabel} onCancel={()=>{if(!init)reset();close()}} onSave={()=>{if(!title.trim())return;onSave({id:init?init.id:uid(),title:title.trim(),date,start:sm,end:em!=null&&em>sm?em:null,note,status:init?init.status:'pending'});if(!init)reset();close()}}/></View>}
+
+function JumpForm({tasks,onJump,close}){
+  const [sel,setSel]=useState('all');const [dir,setDir]=useState('back');const [hm,setHm]=useState('0:00');
+  const mins=(()=>{const m=/^(\d+):(\d{1,2})$/.exec(hm.trim());return m?(+m[1])*60+(+m[2]):(parseInt(hm)||0)})();
+  return <View>
+    <FL>Tasks</FL><QChips items={[['all','All tasks'],...tasks.map(t=>[t.id,t.title+' · '+cl(t.start)])]} on={sel} onPress={setSel}/>
+    <FL>Direction</FL><QChips items={[['back','Back'],['fwd','Forward']]} on={dir} onPress={setDir}/>
+    <FL>How much (hours:minutes)</FL><View style={{alignItems:'center'}}><Field value={hm} onChangeText={setHm} style={{width:110,textAlign:'center',fontWeight:'800'}}/></View>
+    <View style={{alignItems:'center',marginTop:4}}><Pressable onPress={()=>{if(!mins)return;onJump(sel,(dir==='back'?-1:1)*mins);close()}} style={{backgroundColor:T.chip,borderWidth:1,borderColor:T.lineHi,borderRadius:14,paddingVertical:9,paddingHorizontal:24}}><Text style={[{color:T.tx,fontWeight:'800',fontSize:11,letterSpacing:1.2},glow]}>JUMP</Text></Pressable></View></View>}
+
+
+const minOf=ms=>{const d=new Date(ms);return d.getHours()*60+d.getMinutes()};
+const hms=ms=>{const t=Math.max(0,Math.floor(ms/1000));return pad(Math.floor(t/3600))+':'+pad(Math.floor(t%3600/60))+':'+pad(t%60)};
+const actualMin=t=>t.aStart&&t.aEnd?Math.max(0,Math.round((t.aEnd-t.aStart)/60000)):t.status==='done'?dur(t):0;
+const SNAP=['status','aStart','aEnd','note','title','start','end','date'];
+const snap=t=>{const o={};SNAP.forEach(k=>o[k]=t[k]);return o};
+function Chip2({label,onPress,dim,round,on}){return <Pressable onPress={onPress} disabled={dim} style={[{backgroundColor:T.chip,borderWidth:1,borderColor:T.lineHi,borderRadius:16,paddingVertical:8,paddingHorizontal:round?0:13,minWidth:round?38:0,height:round?38:undefined,alignItems:'center',justifyContent:'center',opacity:dim?.45:1},on&&{borderColor:'#fff'}]}>
+  <Text style={[{color:T.tx,fontWeight:'800',fontSize:11,letterSpacing:1,textTransform:'uppercase'},glow]}>{label}</Text></Pressable>}
+const RowL=({a,children,last})=><View style={{flexDirection:'row',alignItems:'center',paddingVertical:9,borderBottomWidth:last?0:StyleSheet.hairlineWidth,borderColor:T.line}}><Text style={{color:T.mu,fontWeight:'800',fontSize:10,letterSpacing:1.3,width:86,textTransform:'uppercase'}}>{a}</Text><View style={{flex:1,flexDirection:'row',justifyContent:'space-between',alignItems:'center'}}>{children}</View></View>;
+const Val=({children})=><Text style={[{color:T.tx,fontWeight:'800',fontSize:13,letterSpacing:.5,textTransform:'uppercase'},glow]}>{children}</Text>;
+function Elapsed({from}){const [n,setN]=useState(Date.now());React.useEffect(()=>{const i=setInterval(()=>setN(Date.now()),1000);return()=>clearInterval(i)},[]);return <>{hms(n-from)}</>}
+export function TaskPill({t,date}){
+  const {s,set}=useStore();const [mode,setMode]=useState(null);const [note,setNote]=useState(t.note||'');
+  const col=t.status==='done'?'#30d158':t.status==='running'?'#ff9f0a':T.red;const label=t.status==='running'?'ongoing':t.status;
+  // demo task becomes a real task the first time you act on it
+  const apply=(fn)=>{const id=t.id;set(p=>{const list=p.tasks.some(x=>x.id===id)?p.tasks:[...p.tasks,{...t,demo:false,date}];return {tasks:list.map(x=>{if(x.id!==id)return x;const n=fn(x);return {...x,...n,hist:[...(x.hist||[]),snap(x)].slice(-20),redo:[]}})}})};
+  const undo=()=>set(p=>({tasks:p.tasks.map(x=>x.id===t.id&&x.hist&&x.hist.length?{...x,...x.hist[x.hist.length-1],hist:x.hist.slice(0,-1),redo:[...(x.redo||[]),snap(x)]}:x)}));
+  const redo=()=>set(p=>({tasks:p.tasks.map(x=>x.id===t.id&&x.redo&&x.redo.length?{...x,...x.redo[x.redo.length-1],redo:x.redo.slice(0,-1),hist:[...(x.hist||[]),snap(x)]}:x)}));
+  const now=()=>Date.now();
+  const head=({toggle})=><Pressable onPress={toggle} style={T.kz?{paddingVertical:15.12}:T.ios?{paddingVertical:14}:{padding:12}}><View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center'}}>
+    <View style={{flex:1}}><Text style={T.ios?{color:T.tx,fontSize:16,fontWeight:'600',textAlign:'left'}:[lbl(),glow]}>{t.title}</Text>
+      <Text style={{color:T.ios?T.mu:T.tx,fontSize:T.ios?13:10,fontWeight:T.ios?'500':'700',marginTop:5}}>{t.status==='running'?cl(minOf(t.aStart))+' – ___  |  ':cl(t.start)+(t.end!=null?' – '+cl(t.end)+'  |  '+fmtDur(dur(t)):'')}{t.status==='running'?<Elapsed from={t.aStart}/>:null}</Text>
+      {t.note&&!T.kz?<Text style={{color:T.mu,fontSize:10,marginTop:4}}>{t.note}</Text>:null}</View>
+    <View style={{backgroundColor:col,borderRadius:12,paddingVertical:4,paddingHorizontal:10}}><Text style={{color:'#fff',fontWeight:'800',fontSize:9,letterSpacing:1,textTransform:'uppercase'}}>{label}</Text></View></View></Pressable>;
+  return <Pill style={{marginBottom:T.ios?0:8}} headNode={head}>{({close})=><View>
+    <RowL a="Scheduled"><Val>{cl(t.start)}{t.end!=null?' – '+cl(t.end):''}</Val><Val>{t.end!=null?fmtDur(dur(t)):''}</Val></RowL>
+    <RowL a="Actual">{t.status==='pending'?<Val>Not started</Val>:t.status==='running'?<><Val>{cl(minOf(t.aStart))} – ___</Val><Val><Elapsed from={t.aStart}/></Val></>:<><Val>{t.aStart?cl(minOf(t.aStart))+' – '+cl(minOf(t.aEnd)):cl(t.start)+(t.end!=null?' – '+cl(t.end):'')}</Val><Val>{fmtDur(actualMin(t))}</Val></>}</RowL>
+    <RowL a="Status"><View style={{borderWidth:1,borderColor:T.lineHi,borderRadius:14,paddingVertical:6,paddingHorizontal:14}}><Val>{label}</Val></View><View/></RowL>
+    <View style={{flexDirection:'row',justifyContent:'center',gap:10,marginTop:12}}><Chip2 label="Undo" dim={!(t.hist&&t.hist.length)} onPress={undo}/><Chip2 label="Redo" dim={!(t.redo&&t.redo.length)} onPress={redo}/></View>
+    <View style={{flexDirection:'row',flexWrap:'wrap',gap:8,marginTop:12,alignItems:'center'}}>
+      <Chip2 label="Notes" on={mode==='notes'} onPress={()=>setMode(mode==='notes'?null:'notes')}/><Chip2 label="Edit" on={mode==='edit'} onPress={()=>setMode(mode==='edit'?null:'edit')}/>
+      <Chip2 label="Delete" onPress={()=>{if(t.demo)return;close();setTimeout(()=>set(p=>({tasks:p.tasks.filter(x=>x.id!==t.id)})),400)}}/>
+      {t.status==='running'?<><Chip2 label="Stop" onPress={()=>apply(x=>({status:'done',aEnd:now()}))}/><Chip2 label="Reset" onPress={()=>apply(x=>({status:'pending',aStart:null,aEnd:null}))}/></>:
+        <><Chip2 label="Now" onPress={()=>apply(x=>({status:'running',aStart:now(),aEnd:null}))}/><Chip2 label="Scheduled" onPress={()=>apply(x=>({status:'done',aStart:null,aEnd:null}))}/></>}
+      <Chip2 round label="✓" on={t.status==='done'} onPress={()=>apply(x=>t.status==='done'?{status:'pending',aStart:null,aEnd:null}:{status:'done',aStart:x.aStart||now(),aEnd:now()})}/></View>
+    {mode==='notes'?<View style={{marginTop:12}}><Field multiline value={note} onChangeText={setNote} placeholder="Notes" style={{minHeight:70,textAlignVertical:'top'}}/><SaveRow saveFirst onCancel={()=>setMode(null)} onSave={()=>{apply(x=>({note}));setMode(null)}}/></View>:null}
+    {mode==='edit'?<View style={{marginTop:6}}><TaskForm date={date} init={t} saveLabel="Save" close={()=>setMode(null)} onSave={n=>apply(x=>({title:n.title,date:n.date,start:n.start,end:n.end,note:n.note}))}/></View>:null}
+  </View>}</Pill>}
+
+export function Daily({sub,date,setDate}){
+  const {s,set}=useStore();
+  const [menu,setMenu]=useState(false);const addRef=useRef(null),jumpRef=useRef(null);
+  const day=s.tasks.filter(t=>t.date===date).sort((a,b)=>a.start-b.start);const list=s.tasks.length?day:[DEMO];
+  const sched=list.reduce((a,t)=>a+dur(t),0);const done=list.filter(t=>t.status==='done');const run=list.filter(t=>t.status==='running');
+  const doneMin=done.reduce((a,t)=>a+(t.aStart&&t.aEnd?actualMin(t):dur(t)),0);
+  const cycle=t=>{if(t.demo)return;const n={pending:'running',running:'done',done:'pending'}[t.status];set(p=>({tasks:p.tasks.map(x=>x.id===t.id?{...x,status:n}:x)}))};
+  const del=t=>{if(t.demo)return;set(p=>({tasks:p.tasks.filter(x=>x.id!==t.id)}))};
+  if(sub===1)return <View>
+    <Pill label="+ Save a new task" style={{marginBottom:10}}>{({close})=><TaskForm date={date} withDate={false} close={close} onSave={t=>set(p=>({saved:[...p.saved,t]}))}/>}</Pill>
+    {(s.saved.length?s.saved:[DEMO]).map(t=><TaskCard key={t.id} t={t} onStatus={()=>{}} onDel={()=>!t.demo&&set(p=>({saved:p.saved.filter(x=>x.id!==t.id)}))}/>)}</View>;
+  if(sub===2){const all=s.tasks;const dn=all.filter(t=>t.status==='done').length;const tot=all.reduce((a,t)=>a+dur(t),0);
+    const top={};all.forEach(t=>top[t.title]=(top[t.title]||0)+1);const tn=Object.keys(top).sort((a,b)=>top[b]-top[a])[0]||'—';const dset=new Set(all.map(t=>t.date));
+    return <Card><Cap>Tasks</Cap><Ring pc={all.length?dn/all.length*100:0} big={dn+' / '+all.length} sub="Tasks done" sub2={fmtDur(tot)+' planned'}/>
+      <Grid cols={5}>{[[all.filter(t=>t.status==='pending').length,'Pending'],[all.filter(t=>t.status==='running').length,'Running'],[0,'Paused'],[0,'Overdue'],[0,'Upcoming']].map(([n,l])=><Stat key={l} n={n} l={l} style={{paddingHorizontal:0}}/>)}</Grid>
+      <Sec>Time</Sec><Row a="Scheduled" b={fmtDur(tot)}/><Row a="Actual time" b={fmtDur(all.filter(t=>t.status==='done').reduce((a,t)=>a+dur(t),0))}/><Row a="Longest task" b={fmtDur(Math.max(0,...all.map(dur)))}/>
+      <Sec>Habits</Sec><Row a="Active days" b={dset.size}/><Row a="Tasks per day" b={all.length?(all.length/dset.size).toFixed(1):0}/>
+      <Sec>Library</Sec><Row a="Top task" b={tn}/><Row a="Unique tasks" b={Object.keys(top).length}/><Row a="Saved tasks" b={s.saved.length}/></Card>}
+  const jump=(sel,m)=>set(p=>({tasks:p.tasks.map(t=>t.date===date&&(sel==='all'||t.id===sel)?{...t,start:Math.max(0,t.start+m),end:t.end!=null?Math.max(0,t.end+m):null}:t)}));
+  return <View>
+    <Card>
+      <DatePill date={date} setDate={setDate} style={{marginBottom:10}}/>
+      {T.kz?<View style={{height:0,overflow:'hidden'}}>
+        <Pill ref={addRef} headNode={()=>null} label="Add task">{({close})=><TaskForm date={date} close={close} onSave={t=>set(p=>({tasks:[...p.tasks,t]}))}/>}</Pill>
+        <Pill ref={jumpRef} headNode={()=>null} label="Jump tasks">{({close})=><JumpForm tasks={day} onJump={jump} close={close}/>}</Pill></View>:
+        <Pill label="+ Add task" style={{marginBottom:10}}>{({close})=><TaskForm date={date} close={close} onSave={t=>set(p=>({tasks:[...p.tasks,t]}))}/>}</Pill>}
+      {T.kz?<View style={{flexDirection:'row',justifyContent:'flex-end',alignItems:'center',paddingTop:15.12,marginBottom:-12,zIndex:30}}>
+        <Text pointerEvents="none" style={{position:'absolute',left:0,right:0,top:15.12,height:32,lineHeight:32,textAlign:'center',color:'#fff',fontSize:15,fontWeight:'700'}}>Tasks</Text>
+        <View>
+        <Pressable onPress={()=>setMenu(m=>!m)} hitSlop={8} style={{width:44,height:32,alignItems:'center',justifyContent:'center',marginRight:-10}}><Feather name="more-horizontal" size={22} color="#fff"/></Pressable>
+        {menu?<View style={{position:'absolute',right:0,top:34,width:190,borderRadius:14,backgroundColor:'rgba(28,28,30,0.96)',borderWidth:1,borderColor:'rgba(255,255,255,0.12)',overflow:'hidden',shadowColor:'#000',shadowOpacity:.5,shadowRadius:16,shadowOffset:{width:0,height:8}}}>
+          {[['Add task','plus',addRef],['Jump tasks','skip-forward',jumpRef]].map(([n,ic,r],i)=><Pressable key={n} onPress={()=>{setMenu(false);setTimeout(()=>r.current&&r.current.open(),0)}} style={{flexDirection:'row',alignItems:'center',paddingHorizontal:16,paddingVertical:14,borderTopWidth:i?1:0,borderTopColor:'rgba(255,255,255,0.12)'}}><Feather name={ic} size={16} color="#fff"/><Text style={{color:'#fff',fontSize:15,fontWeight:'700',marginLeft:12}}>{n}</Text></Pressable>)}</View>:null}</View></View>:null}
+      {list.map(t=><TaskPill key={t.id} t={t} date={date}/>)}
+      {T.kz?null:<Pill label="Jump tasks" style={{marginTop:2}}>{({close})=><JumpForm tasks={day} onJump={jump} close={close}/>}</Pill>}
+    </Card>
+    <Card><Title>Today's stats overview</Title>
+      <Grid><Stat n={fmtDur(sched)} l="Scheduled"/><Stat n={fmtDur(doneMin)} l="Completed"/><Stat n={fmtDur(sched-doneMin)} l="Remaining"/>
+      <Stat n={done.length+'/'+list.length} l="Tasks"/><Stat n={run.length} l="Running"/><Stat n={done.length} l="Done"/></Grid>
+      <View style={{height:5,borderRadius:3,backgroundColor:T.track,marginTop:12}}><View style={{height:5,borderRadius:3,backgroundColor:T.mu,width:(sched?doneMin/sched*100:0)+'%'}}/></View>
+      <Cap style={{textAlign:'center',marginTop:8}}>{sched?Math.round(doneMin/sched*100):0}% of scheduled time completed</Cap><KzLine/></Card></View>}
+
+// ---------- Fitness
+const parseEx=lines=>{let sets=0,reps=0,vol=0;lines.forEach(l=>{const body=l.includes(':')?l.split(':').slice(1).join(':'):l;(body.match(/(\d+)\s*[x×]\s*(\d+(?:\.\d+)?)/gi)||[]).forEach(m=>{const [r,w]=m.split(/[x×]/i).map(parseFloat);sets++;reps+=r;vol+=r*w})});return {sets,reps,vol}};
+function WorkoutForm({date:d0,onSave,close,plan,onPlan}){
+  const [date,setDate]=useState(d0);const [name,setName]=useState('');const [mg,setMg]=useState('');const [ex,setEx]=useState('');const [sv,setSv]=useState(false);
+  const reset=()=>{setName('');setMg('');setEx('')};
+  return <View>
+    {!plan?<DateField date={date} setDate={setDate}/>:null}
+    <FL>{plan?'Plan name':'Session name'}</FL><BF placeholder="Chest day" value={name} onChangeText={setName}/>
+    <FL>Muscle group (optional)</FL><BF placeholder="Chest, back, legs" value={mg} onChangeText={setMg}/>
+    <FL>Exercises, one per line</FL><Field multiline value={ex} onChangeText={setEx} placeholder="Bench press: 8x60, 8x60, 6x65" style={{minHeight:100,textAlignVertical:'top',textTransform:'uppercase'}}/>
+    {!plan?<View><FL>Also save as a workout plan</FL><QChips items={[['n','No'],['y','Yes']]} on={sv?'y':'n'} onPress={k=>setSv(k==='y')}/></View>:null}
+    <SaveRow onCancel={()=>{reset();close()}} onSave={()=>{if(!name.trim())return;const w={id:uid(),date,name:name.trim(),muscle:mg.trim(),ex:ex.split('\n').map(x=>x.trim()).filter(Boolean)};onSave(w);if(sv&&onPlan)onPlan(w);reset();close()}}/></View>}
+function FoodForm({onSave,close}){const [n,setN]=useState('');const [k,setK]=useState('');const [p,setP]=useState('');const [c,setC]=useState('');const [f,setF]=useState('');
+  return <View><FL>Food name</FL><BF placeholder="Rice, 1 cup" value={n} onChangeText={setN}/><FL>Calories</FL><BF keyboardType="numeric" placeholder="kcal" value={k} onChangeText={setK}/>
+    <View style={{flexDirection:'row',gap:8}}>{[['Protein g',p,setP],['Carbs g',c,setC],['Fat g',f,setF]].map(([l,v,sv])=><View key={l} style={{flex:1}}><FL>{l}</FL><BF keyboardType="numeric" value={v} onChangeText={sv} placeholder="0"/></View>)}</View>
+    <SaveRow onCancel={close} onSave={()=>{if(!n.trim())return;onSave({id:uid(),name:n.trim(),kcal:num(k),p:num(p),c:num(c),f:num(f)});setN('');setK('');setP('');setC('');setF('');close()}}/></View>}
+function FoodBox({date,close}){
+  const {s,set}=useStore();const [q,setQ]=useState('');const [nw,setNw]=useState(false);
+  const list=s.foodLib.filter(f=>f.name.toLowerCase().includes(q.toLowerCase()));
+  return <View><BF placeholder="Search my foods" value={q} onChangeText={setQ}/>
+    <View style={{marginTop:10}}><Btn label="+ New food" onPress={()=>setNw(!nw)}/></View>
+    {nw?<FoodForm close={()=>setNw(false)} onSave={f=>set(p=>({foodLib:[...p.foodLib,f]}))}/>:null}
+    {list.length?list.map(f=><Row key={f.id} a={f.name.toUpperCase()} b={f.kcal+' KCAL'} onPress={()=>{set(p=>({foods:[...p.foods,{...f,id:uid(),date}]}));close()}}/>):<Cap style={{textAlign:'center',color:T.tx,marginVertical:12}}>No saved foods</Cap>}
+    <View style={{marginTop:8}}><Btn label="Close" onPress={close}/></View></View>}
+function MetricForm({onSave,close}){const [n,setN]=useState('');const [u,setU]=useState('');
+  return <View><FL>Name</FL><BF placeholder="e.g. Waist" value={n} onChangeText={setN}/><FL>Unit</FL><BF placeholder="e.g. cm" value={u} onChangeText={setU}/>
+    <SaveRow onCancel={close} onSave={()=>{if(!n.trim())return;onSave({id:uid(),name:n.trim(),unit:u.trim(),recs:[]});setN('');setU('');close()}}/></View>}
+function MetricRow({m,date,onRec}){const [v,setV]=useState('');const last=m.recs[m.recs.length-1];
+  return <Pill style={{marginBottom:T.ios?0:8}} label={m.name} headNode={({toggle})=>T.ios?<Pressable onPress={toggle} style={{paddingVertical:14,flexDirection:'row',justifyContent:'space-between',alignItems:'center'}}><Text style={{color:T.tx,fontWeight:'600',fontSize:16}}>{m.name}</Text><Text style={{color:T.mu,fontWeight:'500',fontSize:15}}>{last?last.v+' '+m.unit:'No records'}</Text></Pressable>:<Pressable onPress={toggle} style={{paddingVertical:12,paddingHorizontal:14}}>
+      <Text style={[{color:T.tx,fontWeight:'800',fontSize:14,textAlign:'center'},glow]}>{m.name.toUpperCase()}</Text><Text style={{color:T.mu,fontWeight:'700',fontSize:9,letterSpacing:1}}>{last?last.v+' '+m.unit:'NO RECORDS'}</Text></Pressable>}>
+    {({close})=><View><FL>Value ({m.unit})</FL><BF keyboardType="numeric" value={v} onChangeText={setV} placeholder="0"/>
+      {m.recs.slice(-5).reverse().map((r,i)=><Row key={i} a={r.date} b={r.v+' '+m.unit}/>)}
+      <SaveRow onCancel={close} onSave={()=>{if(!v)return;onRec(num(v));setV('');close()}}/></View>}</Pill>}
+export function Fitness({sub,date,setDate}){
+  const {s,set}=useStore();const [seg,setSeg]=useState('Log');const goalRef=useRef();const [goal,setGoal]=useState(String(s.goal));
+  const ws=s.workouts.filter(w=>w.date===date);const week=s.workouts.filter(w=>{const d=(new Date(date)-new Date(w.date))/864e5;return d>=0&&d<7});
+  const vol=week.reduce((a,w)=>a+parseEx(w.ex||[]).vol,0);
+  const [secs,setSecs]=useState(0);const [run,setRun]=useState(false);
+  React.useEffect(()=>{if(!run)return;const i=setInterval(()=>setSecs(x=>x+1),1000);return()=>clearInterval(i)},[run]);
+  if(sub===0)return <View>
+    <Card><DatePill date={date} setDate={setDate} style={{marginBottom:10}}/>
+      <Pill label="+ Log workout">{({close})=><WorkoutForm date={date} close={close} onSave={w=>set(p=>({workouts:[...p.workouts,w]}))} onPlan={w=>set(p=>({plans:[...p.plans,{...w,id:uid()}]}))}/>}</Pill>
+      {ws.length?ws.map(w=><Pressable key={w.id} onLongPress={()=>set(p=>({workouts:p.workouts.filter(x=>x.id!==w.id)}))} style={{backgroundColor:T.row,borderWidth:1,borderColor:T.line,borderRadius:14,padding:12,marginTop:8}}>
+        <Text style={[lbl(),glow]}>{w.name}{w.muscle?' · '+w.muscle:''}</Text>{(w.ex||[]).map((l,i)=><Text key={i} style={{color:T.mu,fontSize:11,marginTop:3}}>{l}</Text>)}</Pressable>)
+        :<Cap style={{textAlign:'center',marginTop:10,color:T.tx}}>{date===ds(new Date())?'No workout logged':'No workout on this date.'}</Cap>}</Card>
+    <Card><Title>Workout stats overview</Title><Grid><Stat n={week.length} l="This week"/><Stat n={Math.round(vol)+' KG'} l="Week volume"/><Stat n={Math.min(7,new Set(week.map(w=>w.date)).size)+' Days'} l="Streak"/></Grid></Card>
+    <Card><Title>Workout time</Title><Text style={[{color:T.tx,fontWeight:T.ios?'700':'800',fontSize:T.ios?44:34,textAlign:T.ios?'left':'center'},glow]}>{Math.floor(secs/60)}:{pad(secs%60)}</Text>
+      <Cap style={{textAlign:T.ios?'left':'center',marginVertical:8}}>{run?'Running':secs?'Paused':'Not started'}</Cap>
+      <View style={{flexDirection:'row',gap:8}}><Btn style={{flex:1}} small label={run?'Pause':'Start'} onPress={()=>setRun(!run)}/><Btn style={{flex:1}} small label="Reset" onPress={()=>{setRun(false);setSecs(0)}}/></View></Card>
+    <Pill label={'Saved workout plans · '+s.plans.length} style={{marginBottom:12}}>{({close})=><View>
+      <Pill label="+ New workout plan" small style={{marginBottom:8}}>{({close:c2})=><WorkoutForm plan date={date} close={c2} onSave={w=>set(p=>({plans:[...p.plans,w]}))}/>}</Pill>
+      {s.plans.map(p=><Pressable key={p.id} onPress={()=>{set(x=>({workouts:[...x.workouts,{...p,id:uid(),date}]}));close()}} onLongPress={()=>set(x=>({plans:x.plans.filter(y=>y.id!==p.id)}))} style={{paddingVertical:8}}><Text style={[lbl(),glow]}>{p.name}</Text><Cap>Tap to add to this day · hold to delete</Cap></Pressable>)}
+      {!s.plans.length?<Cap style={{textAlign:'center',color:T.tx,marginTop:6}}>Build a plan once, then add it to any day.</Cap>:null}</View>}</Pill></View>;
+  if(sub===1){const fs=s.foods.filter(f=>f.date===date);const k=fs.reduce((a,f)=>a+f.kcal,0);const m=x=>fs.reduce((a,f)=>a+(f[x]||0),0);
+    const sg=<View style={{flexDirection:'row',justifyContent:'center',gap:10,marginBottom:10}}>{['Log','Foods'].map(x=><Chip key={x} label={x} on={seg===x} onPress={()=>setSeg(x)}/>)}</View>;
+    if(seg==='Foods')return <View>{sg}<Card><Pill label="+ New food" style={{marginBottom:8}}>{({close})=><FoodForm close={close} onSave={f=>set(p=>({foodLib:[...p.foodLib,f]}))}/>}</Pill>
+      {s.foodLib.length?s.foodLib.map(f=><Row key={f.id} a={f.name.toUpperCase()} b={f.kcal+' KCAL'} onPress={()=>set(p=>({foodLib:p.foodLib.filter(x=>x.id!==f.id)}))}/>):<Empty>No saved foods</Empty>}</Card></View>;
+    return <View>{sg}<Card><DatePill date={date} setDate={setDate} style={{marginBottom:10}}/>
+      <Pill label="+ Add food">{({close})=><FoodBox date={date} close={close}/>}</Pill>
+      <Pill ref={goalRef} chip small style={T.ios?{marginTop:10}:{alignSelf:'center',width:150,marginTop:10}} label="Daily goal">{({close})=><View><FL>Daily calorie goal</FL><BF keyboardType="numeric" placeholder="Calories per day" value={goal} onChangeText={setGoal}/>
+        <SaveRow onCancel={close} onSave={()=>{if(num(goal)>0)set({goal:num(goal)});close()}}/></View>}</Pill>
+      {fs.length?fs.map(f=><Row key={f.id} a={f.name.toUpperCase()} b={f.kcal+' KCAL'} onPress={()=>set(p=>({foods:p.foods.filter(x=>x.id!==f.id)}))}/>):<Cap style={{textAlign:'center',marginTop:10,color:T.tx}}>{date===ds(new Date())?'Nothing logged':'No food logged'}</Cap>}</Card>
+      <Card><Title>Calories stats overview</Title><Grid><Stat n={k} l="Eaten"/><Stat n={s.goal} l="Goal"/><Stat n={Math.max(0,s.goal-k)} l="Left"/><Stat n={m('p')+'G'} l="Protein"/><Stat n={m('c')+'G'} l="Carbs"/><Stat n={m('f')+'G'} l="Fat"/></Grid></Card></View>}
+  if(sub===2)return <View><Pill label="+ Add metric" style={{marginBottom:10}}>{({close})=><MetricForm close={close} onSave={m=>set(p=>({metrics:[...p.metrics,m]}))}/>}</Pill>
+    <Card style={{padding:8}}>{s.metrics.map(m=><MetricRow key={m.id} m={m} date={date} onRec={v=>set(p=>({metrics:p.metrics.map(x=>x.id===m.id?{...x,recs:[...x.recs,{date,v}]}:x)}))}/>)}</Card></View>;
+  const all=s.workouts;const pe=all.map(w=>parseEx(w.ex||[]));const sets=pe.reduce((a,x)=>a+x.sets,0),reps=pe.reduce((a,x)=>a+x.reps,0),v=pe.reduce((a,x)=>a+x.vol,0);
+  const kc=s.foods.reduce((a,f)=>a+f.kcal,0);const days=new Set(s.foods.map(f=>f.date)).size;
+  return <Card><Title style={{textAlign:'left'}}>Workout</Title><Ring pc={Math.min(100,all.length*10)} big={all.length} sub="Sessions"/>
+    <Grid cols={4}><Stat n={new Set(all.map(w=>w.date)).size} l="Active days"/><Stat n={sets} l="Sets"/><Stat n={reps} l="Reps"/><Stat n={all.reduce((a,w)=>a+(w.ex||[]).length,0)} l="Exercises"/></Grid>
+    <Sec>Summary</Sec><Row a="Total volume" b={Math.round(v)+' KG'}/><Row a="Average per session" b={all.length?Math.round(v/all.length):0}/>
+    <Title style={{textAlign:'left',marginTop:18}}>Calories</Title><Ring pc={Math.min(100,days?kc/days/(s.goal||1)*100:0)} big={days?Math.round(kc/days):0} sub="Average kcal per day"/>
+    <Sec>Totals</Sec><Row a="Total kcal" b={kc}/><Row a="Daily goal" b={s.goal+' KCAL'}/>
+    <Title style={{textAlign:'left',marginTop:18}}>Body metrics</Title>{s.metrics.map(m=><View key={m.id}><Sec>{m.name} ({m.unit})</Sec><Row a="Latest" b={m.recs.length?m.recs[m.recs.length-1].v:0}/><Row a="Records" b={m.recs.length}/></View>)}</Card>}
+
+// ---------- Money
+function TxForm({date:d0,onSave,close}){const [t,setT]=useState('out');const [a,setA]=useState('');const [c,setC]=useState('');const [n,setN]=useState('');const [date,setDate]=useState(d0);
+  return <View><FL>Type</FL><QChips items={[['out','Spent'],['in','Received']]} on={t} onPress={setT}/>
+    <FL>Amount (₹)</FL><BF keyboardType="numeric" placeholder="0" value={a} onChangeText={setA}/><FL>Category</FL><BF placeholder="Food, travel, pocket money" value={c} onChangeText={setC}/>
+    <FL>Note (optional)</FL><BF value={n} onChangeText={setN}/><DateField date={date} setDate={setDate}/>
+    <SaveRow onCancel={close} onSave={()=>{if(!num(a))return;onSave({id:uid(),date,type:t,amt:num(a),cat:c.trim(),note:n.trim()});setA('');setC('');setN('');close()}}/></View>}
+export function Money({sub,date,setDate}){
+  const {s,set}=useStore();const mk=date.slice(0,7);const mo=s.tx.filter(t=>t.date.slice(0,7)===mk);
+  const inc=mo.filter(t=>t.type==='in').reduce((a,t)=>a+t.amt,0),out=mo.filter(t=>t.type==='out').reduce((a,t)=>a+t.amt,0);
+  const bal=s.tx.reduce((a,t)=>a+(t.type==='in'?t.amt:-t.amt),0);const mn=['December','January','February','March','April','May','June','July','August','September','October','November'][(+mk.slice(5))%12];
+  const f=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+  if(sub===1){const cat={};s.tx.filter(t=>t.type==='out').forEach(t=>cat[t.cat||'Other']=(cat[t.cat||'Other']||0)+t.amt);
+    const big=Math.max(0,...s.tx.filter(t=>t.type==='out').map(t=>t.amt));
+    return <Card><Cap style={{color:T.tx}}>Money</Cap><Ring pc={inc?out/inc*100:out?100:0} big={f(inc-out)} sub="Net balance" sub2={f(out)+' spent of '+f(inc)}/>
+      <Grid><Stat n={f(inc)} l="Income"/><Stat n={f(out)} l="Spent"/><Stat n={s.tx.length} l="Txns"/></Grid>
+      <Sec>Summary</Sec><Row a="Average per day" b={f(out/30)}/><Row a="Biggest spend" b={f(big)}/><Row a="Transactions" b={s.tx.length}/>
+      <Sec>Spent by category</Sec>{Object.keys(cat).length?Object.keys(cat).map(c=><Row key={c} a={c} b={f(cat[c])}/>):<Row a="—" b=""/>}</Card>}
+  const days=[...Array(7)].map((_,i)=>{const k=addDays(date,-6+i);return {l:'SMTWTFS'[new Date(k+'T00:00:00').getDay()],v:s.tx.filter(t=>t.date===k&&t.type==='out').reduce((a,t)=>a+t.amt,0)}});const mx=Math.max(1,...days.map(d=>d.v));
+  const dayTx=s.tx.filter(t=>t.date===date);
+  return <View><Card><DatePill date={date} setDate={setDate} style={{marginBottom:6}}/><Title>Transactions :</Title>
+    <Pill label="+ Add transaction">{({close})=><TxForm date={date} close={close} onSave={t=>set(p=>({tx:[...p.tx,t]}))}/>}</Pill>
+    {dayTx.length?dayTx.map(t=><Row key={t.id} a={(t.cat||'Other').toUpperCase()+(t.note?' · '+t.note:'')} b={(t.type==='in'?'+':'-')+f(t.amt)} onPress={()=>set(p=>({tx:p.tx.filter(x=>x.id!==t.id)}))}/>):<Cap style={{textAlign:'center',marginTop:10,color:T.tx}}>{date===ds(new Date())?'Nothing logged':'Nothing logged on this date.'}</Cap>}</Card>
+    <Card><Title>Money stats overview</Title><Grid><Stat n={f(bal)} l="Balance"/><Stat n={f(inc)} l={'In · '+mn}/><Stat n={f(out)} l={'Out · '+mn}/></Grid></Card>
+    <Card><Title>Last 7 days</Title><View style={{flexDirection:'row',alignItems:'flex-end',height:90,gap:6}}>{days.map((d,i)=><View key={i} style={{flex:1,alignItems:'center'}}>
+      <View style={{width:'100%',height:2+d.v/mx*60,backgroundColor:T.tx,borderRadius:2}}/><Cap style={{marginTop:6}}>{d.l}</Cap></View>)}</View></Card></View>}

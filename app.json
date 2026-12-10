@@ -1,0 +1,52 @@
+{
+ "expo": {
+  "name": "KHATRI ZONE",
+  "slug": "khatri-zone",
+  "version": "1.0.0",
+  "orientation": "portrait",
+  "icon": "./assets/icon.png",
+  "userInterfaceStyle": "dark",
+  "backgroundColor": "#000000",
+  "splash": {
+   "backgroundColor": "#000000"
+  },
+  "android": {
+   "package": "com.khatri.zone",
+   "adaptiveIcon": {
+    "foregroundImage": "./assets/icon.png",
+    "backgroundColor": "#000000"
+   },
+   "permissions": [
+    "RECORD_AUDIO"
+   ]
+  },
+  "ios": {
+   "bundleIdentifier": "com.khatri.zone",
+   "buildNumber": "1",
+   "supportsTablet": false,
+   "requireFullScreen": true,
+   "infoPlist": {
+    "UIBackgroundModes": [
+     "audio"
+    ],
+    "NSMicrophoneUsageDescription": "KHATRI ZONE records your voice notes.",
+    "NSPhotoLibraryUsageDescription": "Pick a cover photo for your tracks.",
+    "ITSAppUsesNonExemptEncryption": false,
+    "UIViewControllerBasedStatusBarAppearance": false
+   }
+  },
+  "web": {
+   "bundler": "metro",
+   "output": "single"
+  },
+  "plugins": [
+   [
+    "expo-av",
+    {
+     "microphonePermission": "KHATRI ZONE records your voice notes."
+    }
+   ],
+   "expo-document-picker"
+  ]
+ }
+}

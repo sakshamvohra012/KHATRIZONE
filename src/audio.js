@@ -1,0 +1,53 @@
+import React,{createContext,useContext,useEffect,useRef,useState,useCallback,useMemo} from 'react';
+import {Audio} from 'expo-av';
+import {useStore,uid} from './store';
+import {keepFile as _k,fileUri} from './cloud';
+const Ctx=createContext(null);export const usePlayer=()=>useContext(Ctx);
+// playback position lives in its OWN context: it ticks 2-4x a second and must not re-render the whole app
+const PosCtx=createContext([0,0]);export const usePos=()=>useContext(PosCtx);
+export const keepFile=_k;
+// demo tracks have no audio file: they run on a clock like the 4-7s samples of the HTML app
+const SIMD={t1:5000,t2:4000,t3:7000};
+export function PlayerProvider({children}){
+  const {s,set}=useStore();const snd=useRef(null);const sr=useRef(s);sr.current=s;
+  const [cur,setCur]=useState(null);const [playing,setPlaying]=useState(false);const [pos,setPos]=useState([0,0]);const [hist,setHist]=useState([]);const [fs,setFs]=useState(false);const [sheet,setSheet]=useState(null);
+  const once=useRef(false);const cr=useRef(null);cr.current=cur;const pr=useRef(pos);pr.current=pos;const nx=useRef(null);const pl=useRef(playing);pl.current=playing;
+  const stop=useCallback(async()=>{const x=snd.current;snd.current=null;if(x){try{await x.unloadAsync()}catch(e){}}setPlaying(false)},[]);
+  const next=useCallback(async(auto)=>{const S=sr.current;const c=cr.current;let n=null;
+    if(S.queue.length){const id=S.queue[0];set({queue:S.queue.slice(1)});n=S.tracks.find(t=>t.id===id)}
+    else if(auto&&S.repeat==='Once'&&!once.current){once.current=true;n=S.tracks.find(t=>t.id===c?.id)}
+    else{once.current=false;const i=S.tracks.findIndex(t=>t.id===c?.id);
+      if(S.order==='Shuffle')n=S.tracks[Math.floor(Math.random()*S.tracks.length)];
+      else if(i+1<S.tracks.length)n=S.tracks[i+1];else if(!auto||S.repeat!=='Off')n=S.tracks[0]}
+    if(n)play(n);else{await stop();setPos(p=>[p[1],p[1]])}},[]);
+  nx.current=next;
+  const play=useCallback(async(t,open)=>{const prev=cr.current;if(prev&&prev.id!==t.id)setHist(h=>[...h.filter(x=>x!==prev.id),prev.id].slice(-40));
+    await stop();setCur(t);cr.current=t;if(open)setFs(true);
+    const src=fileUri(t);const sd=SIMD[t.id]||0;
+    set(p=>({tracks:p.tracks.map(x=>x.id===t.id?{...x,plays:x.plays+1,dur:x.dur||sd||x.dur}:x)}));
+    if(!src){setPos([0,sd||180000]);setPlaying(true);return}
+    setPos([0,(t.dur||0)]);
+    try{await Audio.setAudioModeAsync({playsInSilentModeIOS:true,staysActiveInBackground:true});
+      const {sound}=await Audio.Sound.createAsync({uri:src},{shouldPlay:true},st=>{if(!st.isLoaded)return;setPlaying(st.isPlaying);setPos([st.positionMillis,st.durationMillis||0]);
+        if(st.durationMillis&&!cr.current?.dur)set(p=>({tracks:p.tracks.map(x=>x.id===t.id?{...x,dur:st.durationMillis}:x)}));
+        if(st.didJustFinish)nx.current(true)});snd.current=sound}catch(e){setPlaying(false)}},[stop]);
+  // clock for tracks without a file
+  const simOn=!!cur&&!fileUri(cur);
+  useEffect(()=>{if(!simOn||!playing)return;const i=setInterval(()=>{const [p,d]=pr.current;const np=p+250;if(np>=d){setPos([d,d]);setPlaying(false);nx.current(true)}else setPos([np,d])},250);return()=>clearInterval(i)},[simOn,playing,cur?.id]);
+  const toggle=useCallback(async()=>{if(!cr.current)return;
+    if(!snd.current){const [p,d]=pr.current;if(!pl.current&&p>=d&&d>0)setPos([0,d]);setPlaying(x=>!x);return}
+    try{pl.current?await snd.current.pauseAsync():await snd.current.playAsync()}catch(e){}},[]);
+  const seek=useCallback(async f=>{const [,d]=pr.current;if(!d)return;const ms=Math.max(0,Math.min(d-1,f*d));setPos([ms,d]);if(snd.current){try{await snd.current.setPositionAsync(ms)}catch(e){}}},[]);
+  const prev=useCallback(()=>{if(pr.current[0]>3000){seek(0);return}
+    setHist(h=>{const id=h[h.length-1];const t=id&&sr.current.tracks.find(x=>x.id===id);if(t){setTimeout(()=>play(t),0);return h.slice(0,-1)}setTimeout(()=>seek(0),0);return h})},[play,seek]);
+  const close=useCallback(async()=>{await stop();setCur(null);cr.current=null;setFs(false);setPos([0,0])},[stop]);
+  // listening seconds are counted in a ref and written to the store rarely (a write re-renders everything)
+  const secs=useRef({id:null,n:0});
+  const flushSecs=useCallback(()=>{const {id,n}=secs.current;if(!id||!n)return;secs.current={id,n:0};set(p=>({tracks:p.tracks.map(x=>x.id===id?{...x,sec:(x.sec||0)+n}:x)}))},[]);
+  useEffect(()=>{if(!playing||!cur)return;secs.current.id!==cur.id&&(flushSecs(),secs.current={id:cur.id,n:0});
+    const i=setInterval(()=>{secs.current.n++},1000);const f=setInterval(flushSecs,30000);return()=>{clearInterval(i);clearInterval(f);flushSecs()}},[playing,cur?.id]);
+  // keep the current track object fresh (title/lyrics/theme edits)
+  const live=cur&&s.tracks.find(t=>t.id===cur.id);
+  const nextFn=useCallback(()=>next(false),[next]);
+  const api=useMemo(()=>({cur:live||null,playing,play,toggle,seek,prev,next:nextFn,stop,close,hist,fs,setFs,sheet,setSheet}),[live,playing,play,toggle,seek,prev,nextFn,stop,close,hist,fs,sheet]);
+  return <Ctx.Provider value={api}><PosCtx.Provider value={pos}>{children}</PosCtx.Provider></Ctx.Provider>}
