@@ -19,7 +19,7 @@ export const Pill=forwardRef(function Pill({label,children,style,small,headNode,
   const go=useCallback(t=>{goal.current=t;setOn(t===1);if(modeRef.current)return;
     const D=totalMs(Hr.current||120);const s=CORNER/D;
     runOnUI(()=>{'worklet';sp.value=s;p.value=withTiming(t,{duration:Math.max(120,D*Math.abs(t-p.value)),easing:Easing.linear})})()},[p,sp]);
-  modeRef.current=T.ios&&depth===0&&!T.nopop;
+  modeRef.current=T.ios&&depth===0;
   const op=useRef(onOpen);op.current=onOpen;
   const toggle=useCallback(()=>{tick();const t=goal.current?0:1;if(t&&op.current)op.current();go(t)},[go]);
   useImperativeHandle(ref,()=>({close:()=>go(0),open:()=>go(1),toggle}),[go,toggle]);
@@ -30,7 +30,7 @@ export const Pill=forwardRef(function Pill({label,children,style,small,headNode,
     return {height:H*e,opacity:p.value>sp.value?1:0,borderBottomLeftRadius:T.ios?T.rr:R,borderBottomRightRadius:T.ios?T.rr:R,borderColor:interpolateColor(p.value,[0,1],[c0,c1])}});
   const chev=useAnimatedStyle(()=>({transform:[{rotate:(p.value*90)+'deg'}]}));
   const inner=useAnimatedStyle(()=>({opacity:interpolate(p.value,[sp.value+(1-sp.value)*0.35,1],[0,1],Extrapolation.CLAMP)}));
-  const sheetMode=T.ios&&depth===0&&!T.nopop;
+  const sheetMode=T.ios&&depth===0;
   if(sheetMode)return <Depth.Provider value={depth+1}><View style={[style,bleed&&{marginHorizontal:-16},T.kz&&{marginTop:0,marginBottom:0}]}>
     <Animated.View style={[st.head,head,chip&&{borderRadius:16},top&&{paddingHorizontal:nobleed?22:16}]}>
       {headNode?headNode({toggle,on}):<Pressable onPress={toggle} style={({pressed})=>[st.hp,pressed&&{opacity:.78}]} android_ripple={null}><Text style={[st.t,glow]}>{label}</Text>{T.kz?null:<Feather name="chevron-right" size={18} color={T.mu}/>}</Pressable>}
@@ -40,14 +40,14 @@ export const Pill=forwardRef(function Pill({label,children,style,small,headNode,
   </View></Depth.Provider>;
   return <Depth.Provider value={depth+1}><View style={[style,bleed&&{marginHorizontal:-16},T.kz&&{marginTop:0,marginBottom:0}]}>
     <Animated.View style={[st.head,head,chip&&{borderRadius:16},top&&{paddingHorizontal:nobleed?22:16}]}>
-      {headNode?headNode({toggle,on}):<Pressable onPress={toggle} style={({pressed})=>[st.hp,pressed&&{opacity:.78,transform:[{scale:.985}]}]} android_ripple={null}><Text dataSet={on&&T.kz?{ul:1}:undefined} style={[st.t,glow]}>{label}</Text>{T.kz?null:T.ios?<Animated.View style={chev}>{T.kz?null:<Feather name="chevron-right" size={18} color={T.mu}/>}</Animated.View>:null}</Pressable>}
+      {headNode?headNode({toggle,on}):<Pressable onPress={toggle} style={({pressed})=>[st.hp,pressed&&{opacity:.78,transform:[{scale:.985}]}]} android_ripple={null}><Text style={[st.t,glow]}>{label}</Text>{T.kz?null:T.ios?<Animated.View style={chev}>{T.kz?null:<Feather name="chevron-right" size={18} color={T.mu}/>}</Animated.View>:null}</Pressable>}
     </Animated.View>
     <Animated.View style={[st.box,box]} pointerEvents={on?'auto':'none'}>
       <Animated.View style={[st.inner,inner,pad!=null&&{padding:pad}]} onLayout={e=>{const h=e.nativeEvent.layout.height;if(Math.abs(h-H)>0.5){Hr.current=h;setH(h)}}}>
         {typeof children==='function'?children({close:()=>go(0)}):children}
       </Animated.View>
     </Animated.View>
-  {depth===0?<KzLine/>:null}</View></Depth.Provider>});
+  </View></Depth.Provider>});
 const st=dyn(()=>iosMerge({
   head:{minHeight:PH,backgroundColor:T.pill,borderWidth:1,borderColor:T.lineHi,borderRadius:R,overflow:'hidden'},
   hp:{minHeight:PH-2,paddingVertical:0,alignItems:'center',justifyContent:'center'},

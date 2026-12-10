@@ -151,13 +151,12 @@ export function SettingsView({sub}){
   const [r,g,b]=hex2rgb(L.accent);const [h,sa,li]=rgb2hsl(r,g,b);const fromRgb=(R,G,B)=>pick('#'+hex2(R)+hex2(G)+hex2(B));
   const presets=['#dadada','#ff453a','#ff9f0a','#ffd60a','#30d158','#0a84ff','#bf5af2','#ff375f'];
   return <Card style={{padding:0,overflow:'hidden'}}>
-    <View style={{flexDirection:'row',borderBottomWidth:1,borderColor:T.line}}>{['Color','Glow','Look','Style'].map(x=><Pressable key={x} onPress={()=>setTab(x)} style={{flex:1,paddingVertical:14,alignItems:'center',backgroundColor:tab===x?T.chip:'transparent'}}><Text style={{color:tab===x?T.tx:T.mu,fontWeight:'800',fontSize:10,letterSpacing:1.2,textTransform:'uppercase'}}>{x}</Text></Pressable>)}</View>
+    <View style={{flexDirection:'row',borderBottomWidth:1,borderColor:T.line}}>{['Color','Glow','Look'].map(x=><Pressable key={x} onPress={()=>setTab(x)} style={{flex:1,paddingVertical:14,alignItems:'center',backgroundColor:tab===x?T.chip:'transparent'}}><Text style={{color:tab===x?T.tx:T.mu,fontWeight:'800',fontSize:10,letterSpacing:1.2,textTransform:'uppercase'}}>{x}</Text></Pressable>)}</View>
     <View style={{padding:12}}>
     {tab==='Color'?<ColorPanel L={L} setL={setL} pick={pick} hex={hex} setHex={setHex}/>:null}
     {tab==='Background'?<View style={{flexDirection:'row',gap:8}}>{[['Designed','designed'],['Plain','plain']].map(([n,v])=><Chip key={v} label={n} on={L.bg===v} onPress={()=>setL({bg:v})}/>)}</View>:null}
     {tab==='Style'?<View><View style={{flexDirection:'row',gap:8}}>{[['Classic','classic'],['iOS','ios'],['Testing','kz']].map(([n,v])=><Chip key={v} label={n} on={(L.ui||'classic')===v} onPress={()=>setL({ui:v})}/>)}</View>
       {L.ui==='ios'?<View style={{flexDirection:'row',flexWrap:'wrap',gap:8,marginTop:12}}>{[['Boxed','box'],['No outer cards','inset'],['Edge to edge','full'],['Apple Music','apple']].map(([n,v])=><Chip key={v} label={n} on={(L.lay||'box')===v} onPress={()=>setL({lay:v})}/>)}</View>:null}</View>:null}
-    {tab==='Style'?<View><Text style={{color:T.mu,fontWeight:'800',fontSize:10,letterSpacing:1.2,marginBottom:8}}>Sections open as</Text><View style={{flexDirection:'row',gap:8}}>{[['Popup','pop'],['Collapsible','col']].map(([n,v])=><Chip key={v} label={n} on={(L.pop||'pop')===v} onPress={()=>setL({pop:v})}/>)}</View></View>:null}
     {tab==='Glow'?<View style={{flexDirection:'row',gap:8}}>{[['Off',false],['On',true]].map(([n,v])=><Chip key={n} label={n} on={L.glow===v} onPress={()=>setL({glow:v})}/>)}</View>:null}
     {tab==='Look'?<View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>{[['Off',false],['On',true]].map(([n,v])=><Chip key={n} label={'Auto fade '+n} on={!!L.fade===v} onPress={()=>setL({fade:v})}/>)}</View>:null}
     </View></Card>}
