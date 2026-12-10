@@ -187,10 +187,10 @@ function ColorPanel({L,setL,pick}){
   const setRGB=(R,G,B)=>P('#'+hex2(R)+hex2(G)+hex2(B));
   React.useEffect(()=>setHx(L.accent),[L.accent]);
   const chp=(id,label)=><Pressable key={id} onPress={()=>{if(id==='fade')setL({fade:!L.fade});else{setMode(id);if(L.fade)setL({fade:false})}}} style={[{flex:1,flexDirection:'row',alignItems:'center',justifyContent:'center',backgroundColor:T.pill,borderWidth:1,borderColor:T.lineHi,borderRadius:18,paddingVertical:10,paddingHorizontal:6},(id==='fade'?!!L.fade:(!L.fade&&mode===id))&&{borderColor:'#fff',borderWidth:2}]}><WheelDot/><Text style={[{color:T.tx,fontWeight:'800',fontSize:10.5,letterSpacing:1,textTransform:'uppercase',textAlign:'center'},glow]}>{label}</Text></Pressable>;
-  const HI=['#ffffff','#ff453a','#ff9f0a','#ffd60a','#30d158','#0a84ff','#bf5af2','#ff375f'];
+  const HI=['auto','#ffffff','#ff453a','#ff9f0a','#ffd60a','#30d158','#0a84ff','#bf5af2','#ff375f'];
   return <View>
-    <Text style={{color:T.mu,fontWeight:'800',fontSize:10,letterSpacing:1.2,marginBottom:8}}>Highlight color (tabs, underline, selected)</Text>
-    <View style={{flexDirection:'row',justifyContent:'space-between',marginBottom:16}}>{HI.map(c=><Pressable key={c} onPress={()=>setL({hi:c})} style={{width:32,height:32,borderRadius:16,backgroundColor:c,borderWidth:(L.hi||'#ffffff')===c?3:1,borderColor:(L.hi||'#ffffff')===c?'#7d7f85':'rgba(255,255,255,.2)'}}/>)}</View>
+    <Text style={{color:T.mu,fontWeight:'800',fontSize:10,letterSpacing:1.2,marginBottom:8}}>Highlight color (auto follows background / song)</Text>
+    <View style={{flexDirection:'row',justifyContent:'space-between',marginBottom:16}}>{HI.map(c=>{const cur=(L.hi||'auto')===c;return <Pressable key={c} onPress={()=>setL({hi:c})} style={{width:32,height:32,borderRadius:16,backgroundColor:c==='auto'?T.hi:c,alignItems:'center',justifyContent:'center',borderWidth:cur?3:1,borderColor:cur?'#7d7f85':'rgba(255,255,255,.2)'}}>{c==='auto'?<Text style={{color:'#0a0a0a',fontSize:8,fontWeight:'800'}}>AUTO</Text>:null}</Pressable>})}</View>
     <Text style={{color:T.mu,fontWeight:'800',fontSize:10,letterSpacing:1.2,marginBottom:8}}>Background color</Text>
     <View style={{flexDirection:'row',gap:8,marginBottom:12}}>{chp('custom','Custom\ncolor')}{chp('saved','Saved\ncolors')}{chp('fade','Auto\nfade')}</View>
     <View style={{flexDirection:'row',alignItems:'center',backgroundColor:T.input,borderRadius:14,padding:12,borderWidth:1,borderColor:T.line}}>
