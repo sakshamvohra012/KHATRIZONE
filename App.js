@@ -47,6 +47,15 @@ function Shell(){
   if(!booted||UI.ios!==ios||UI.lay!==lay||UI.kz!==kz){UI.ios=ios;UI.lay=lay;UI.kz=kz;applyTheme(s.look.accent,s.look.glow);booted=true}
   useEffect(()=>{try{if(typeof document!=='undefined')document.documentElement.classList.toggle('kz-ios',ios);document.documentElement.classList.toggle('kz-new',kz)}catch(e){}},[ios,kz]);
   useEffect(()=>{try{document.documentElement.style.setProperty('--kz-hi',T.hi)}catch(e){}});
+  // home-screen icon: same logo on the background colour that is selected now (iOS reads it when "Add to Home Screen" is used)
+  useEffect(()=>{try{if(typeof document==='undefined')return;const [r0,g0,b0]=hex2rgb(s.look.accent);const [h0,s0]=rgb2hsl(r0,g0,b0);
+    const glow='hsl('+Math.round(h0)+' '+Math.round(Math.min(100,s0*.56))+'% 16.5%)';
+    const mk=(getComputedStyle(document.documentElement).getPropertyValue('--kz-mask')||'').match(/url\(["']?([^"')]+)["']?\)/);if(!mk)return;
+    const m=new window.Image(),lg=new window.Image();let n=0;const go=()=>{if(++n<2)return;const S=180,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');
+      x.fillStyle='#0a0a0a';x.fillRect(0,0,S,S);const t=document.createElement('canvas');t.width=t.height=S;const y=t.getContext('2d');y.fillStyle=glow;y.fillRect(0,0,S,S);y.globalCompositeOperation='destination-in';y.drawImage(m,0,0,S,S);x.drawImage(t,0,0);
+      const w=S*.84,hh=w*lg.naturalHeight/lg.naturalWidth;x.drawImage(lg,(S-w)/2,(S-hh)/2,w,hh);
+      const u=c.toDataURL('image/png');let l=document.querySelector('link[rel="apple-touch-icon"]');if(!l){l=document.createElement('link');l.rel='apple-touch-icon';document.head.appendChild(l)}l.href=u}
+    m.onload=go;lg.onload=go;m.src=mk[1];lg.src='logo.png'}catch(e){}},[s.look.accent]);
   // ----- colour change: tween the accent (≈450ms) and recolour the whole app
   const cur=useRef(hex2rgb(s.look.accent));
   const P=usePlayer();useArtColor(P&&P.cur,P&&P.cur?photoUri(P.cur):null);const song=P&&P.cur?songHex(P.cur):null;
