@@ -50,16 +50,16 @@ export function KzCalendar({date,setDate}){
   const dd=new Date(date+'T00:00:00');const txt=MN[dd.getMonth()].charAt(0)+MN[dd.getMonth()].slice(1).toLowerCase()+' '+dd.getDate()+' '+dd.getFullYear();
   const toggle=()=>{if(!open){const d=new Date(date+'T00:00:00');setView([d.getFullYear(),d.getMonth()])}setOpen(!open)};
   return <View style={{alignItems:'center'}}>
-    <Pressable onPress={toggle} style={{paddingTop:10.24,paddingBottom:15.12,paddingHorizontal:14,alignItems:'center',justifyContent:'center'}}><Text dataSet={open?{ul:1}:undefined} style={{color:'#fff',fontSize:15,fontWeight:'700'}}>{txt}</Text></Pressable>
+    <Pressable onPress={toggle} style={{paddingTop:10.24,paddingBottom:15.12,paddingHorizontal:14,alignItems:'center',justifyContent:'center'}}><Text dataSet={open?{ul:1}:undefined} style={{color:T.tx,fontSize:15,fontWeight:'700'}}>{txt}</Text></Pressable>
     <div style={{display:'grid',gridTemplateRows:open?'1fr':'0fr',transition:'grid-template-rows .85s cubic-bezier(.32,.72,0,1)',alignSelf:'stretch',width:'100%'}}>
       <div style={{overflow:'hidden',minHeight:0}}>
         <div style={{opacity:open?1:0,transform:open?'none':'translateY(-8px)',transition:open?'opacity .7s ease .15s, transform .85s cubic-bezier(.32,.72,0,1)':'opacity .45s ease, transform .85s cubic-bezier(.32,.72,0,1)',pointerEvents:open?'auto':'none'}}>
     <View style={{alignSelf:'stretch',paddingTop:8,paddingBottom:10}} onTouchStart={e=>{sx.current=e.nativeEvent.pageX;sy.current=e.nativeEvent.pageY}} onTouchEnd={e=>{const dx=e.nativeEvent.pageX-sx.current,dy=e.nativeEvent.pageY-sy.current;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.5)shift(dx<0?1:-1)}}>
-      <View style={{flexDirection:'row',marginBottom:6}}>{['M','T','W','T','F','S','S'].map((w,i)=><Text key={i} style={{flex:1,textAlign:'center',color:'#7d7f85',fontSize:10,fontWeight:'700'}}>{w}</Text>)}</View>
+      <View style={{flexDirection:'row',marginBottom:6}}>{['M','T','W','T','F','S','S'].map((w,i)=><Text key={i} style={{flex:1,textAlign:'center',color:T.mu,fontSize:10,fontWeight:'700'}}>{w}</Text>)}</View>
       <div key={y+'-'+m} style={{animation:'kzcal .28s cubic-bezier(.2,.8,.2,1) both'}}>{Array.from({length:rows},(_,r)=><View key={r} style={{flexDirection:'row',marginTop:4}}>{cells.slice(r*7,r*7+7).map(c=>{const sel=c.k===date,td=c.k===today;
         return <Pressable key={c.k} onPress={()=>{setDate(c.k);if(c.out)setView([+c.k.slice(0,4),+c.k.slice(5,7)-1])}} style={{flex:1,alignItems:'center'}}>
           <View style={{width:32,height:32,borderRadius:16,alignItems:'center',justifyContent:'center',backgroundColor:sel?T.hi:td?'rgba(255,255,255,.16)':'transparent'}}>
-            <Text style={{color:sel?'#0c0c0d':c.out?'rgba(255,255,255,.26)':'#fff',fontSize:13,fontWeight:sel?'800':'600'}}>{c.n}</Text></View></Pressable>})}</View>)}</div></View>
+            <Text style={{color:sel?'#0c0c0d':c.out?'rgba(255,255,255,.26)':T.tx,fontSize:13,fontWeight:sel?'800':'600'}}>{c.n}</Text></View></Pressable>})}</View>)}</div></View>
         </div></div></div>
     <View style={{height:1,alignSelf:'stretch',marginHorizontal:0,backgroundColor:'#38383a'}}/>
   </View>}
