@@ -57,6 +57,7 @@ html:not(.intro-done) #kz-logo{opacity:0 !important}
 <link rel="preload" href="./logo.png" as="image" />
 <style>html.kz-sa,html.kz-sa body,html.kz-sa #root{height:var(--kz-vh) !important}html.kz-sa body{bottom:auto !important}</style>
 <script>(function(){var d=document.documentElement;function f(){try{var sa=navigator.standalone||matchMedia("(display-mode: standalone)").matches;if(!sa)return;var p=innerHeight>=innerWidth;var sh=p?Math.max(screen.height,screen.width):Math.min(screen.height,screen.width);var h=Math.max(innerHeight,sh);d.style.setProperty("--kz-vh",h+"px");d.classList.add("kz-sa")}catch(e){}}f();addEventListener("resize",f);addEventListener("orientationchange",function(){setTimeout(f,300)})})();</script>
+<script>(function(){var n=0;function chk(){if(n>2)return;try{var cur=(Array.prototype.map.call(document.scripts,function(s){return s.src}).join(" ").match(/index-[a-f0-9]+\.js/)||[])[0];if(!cur)return;fetch("./index.html?c="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/index-[a-f0-9]+\.js/);if(m&&m[0]!==cur){n++;location.replace(location.pathname+"?v="+Date.now())}}).catch(function(){})}catch(e){}}addEventListener("load",function(){setTimeout(chk,1500)});document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()})})();</script>
 </head>
 <body>
 <script>
