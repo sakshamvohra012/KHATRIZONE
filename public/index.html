@@ -55,6 +55,8 @@ html.kz-pre #intro.leaving::after{opacity:0}
 html:not(.intro-done) #kz-logo{opacity:0 !important}
 </style>
 <link rel="preload" href="./logo.png" as="image" />
+<style>html.kz-sa,html.kz-sa body,html.kz-sa #root{height:var(--kz-vh) !important}html.kz-sa body{bottom:auto !important}</style>
+<script>(function(){var d=document.documentElement;function f(){try{var sa=navigator.standalone||matchMedia("(display-mode: standalone)").matches;if(!sa)return;var p=innerHeight>=innerWidth;var sh=p?Math.max(screen.height,screen.width):Math.min(screen.height,screen.width);var h=Math.max(innerHeight,sh);d.style.setProperty("--kz-vh",h+"px");d.classList.add("kz-sa")}catch(e){}}f();addEventListener("resize",f);addEventListener("orientationchange",function(){setTimeout(f,300)})})();</script>
 </head>
 <body>
 <script>
