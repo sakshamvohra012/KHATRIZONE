@@ -70,7 +70,7 @@ export function TaskPill({t,date}){
   const redo=()=>set(p=>({tasks:p.tasks.map(x=>x.id===t.id&&x.redo&&x.redo.length?{...x,...x.redo[x.redo.length-1],redo:x.redo.slice(0,-1),hist:[...(x.hist||[]),snap(x)]}:x)}));
   const now=()=>Date.now();
   const head=({toggle,on})=><Pressable onPress={toggle} style={T.kz?{paddingVertical:15.12}:T.ios?{paddingVertical:14}:{padding:12}}><View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center'}}>
-    <View style={{flex:1}}><Text dataSet={on?{ul:1}:undefined} style={T.ios?{color:T.tx,fontSize:16,fontWeight:'600',textAlign:'left',alignSelf:'flex-start'}:[lbl(),glow]}>{t.title}</Text>
+    <View style={{flex:1}}><Text style={T.ios?{color:T.tx,fontSize:16,fontWeight:'600',textAlign:'left',alignSelf:'flex-start'}:[lbl(),glow]}>{t.title}</Text>
       <Text style={{color:T.ios?T.mu:T.tx,fontSize:T.ios?13:10,fontWeight:T.ios?'500':'700',marginTop:5}}>{t.status==='running'?cl(minOf(t.aStart))+' – ___  |  ':cl(t.start)+(t.end!=null?' – '+cl(t.end)+'  |  '+fmtDur(dur(t)):'')}{t.status==='running'?<Elapsed from={t.aStart}/>:null}</Text>
       {t.note&&!T.kz?<Text style={{color:T.mu,fontSize:10,marginTop:4}}>{t.note}</Text>:null}</View>
     <View style={{backgroundColor:col,borderRadius:12,paddingVertical:4,paddingHorizontal:10}}><Text style={{color:'#fff',fontWeight:'800',fontSize:9,letterSpacing:1,textTransform:'uppercase'}}>{label}</Text></View></View></Pressable>;
@@ -158,7 +158,7 @@ function MetricForm({onSave,close}){const [n,setN]=useState('');const [u,setU]=u
   return <View><FL>Name</FL><BF placeholder="e.g. Waist" value={n} onChangeText={setN}/><FL>Unit</FL><BF placeholder="e.g. cm" value={u} onChangeText={setU}/>
     <SaveRow onCancel={close} onSave={()=>{if(!n.trim())return;onSave({id:uid(),name:n.trim(),unit:u.trim(),recs:[]});setN('');setU('');close()}}/></View>}
 function MetricRow({m,date,onRec}){const [v,setV]=useState('');const last=m.recs[m.recs.length-1];
-  return <Pill style={{marginBottom:T.ios?0:8}} label={m.name} headNode={({toggle,on})=>T.ios?<Pressable onPress={toggle} style={{paddingVertical:14,flexDirection:'row',justifyContent:'space-between',alignItems:'center'}}><Text dataSet={on?{ul:1}:undefined} style={{color:T.tx,fontWeight:'600',fontSize:16}}>{m.name}</Text><Text style={{color:T.mu,fontWeight:'500',fontSize:15}}>{last?last.v+' '+m.unit:'No records'}</Text></Pressable>:<Pressable onPress={toggle} style={{paddingVertical:12,paddingHorizontal:14}}>
+  return <Pill style={{marginBottom:T.ios?0:8}} label={m.name} headNode={({toggle,on})=>T.ios?<Pressable onPress={toggle} style={{paddingVertical:14,flexDirection:'row',justifyContent:'space-between',alignItems:'center'}}><Text style={{color:T.tx,fontWeight:'600',fontSize:16}}>{m.name}</Text><Text style={{color:T.mu,fontWeight:'500',fontSize:15}}>{last?last.v+' '+m.unit:'No records'}</Text></Pressable>:<Pressable onPress={toggle} style={{paddingVertical:12,paddingHorizontal:14}}>
       <Text style={[{color:T.tx,fontWeight:'800',fontSize:14,textAlign:'center'},glow]}>{m.name.toUpperCase()}</Text><Text style={{color:T.mu,fontWeight:'700',fontSize:9,letterSpacing:1}}>{last?last.v+' '+m.unit:'NO RECORDS'}</Text></Pressable>}>
     {({close})=><View><FL>Value ({m.unit})</FL><BF keyboardType="numeric" value={v} onChangeText={setV} placeholder="0"/>
       {m.recs.slice(-5).reverse().map((r,i)=><Row key={i} a={r.date} b={r.v+' '+m.unit}/>)}
