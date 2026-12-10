@@ -72,7 +72,7 @@ function Shell(){
   const body=[<Daily sub={sb} date={date} setDate={setDate}/>,<Fitness sub={sb} date={date} setDate={setDate}/>,<Money sub={sb} date={date} setDate={setDate}/>,<Disco sub={sb}/>,<MusicView sub={sb}/>,<SettingsView sub={sb}/>][t];
   if(kz){try{const [r0,g0,b0]=hex2rgb(window.__kzAcc||s.look.accent);const [h0,s0]=rgb2hsl(r0,g0,b0);const sa=Math.round(Math.min(100,s0*1.1)),hh=Math.round(h0);
     document.documentElement.style.setProperty('--kz-glow',`hsl(${hh} ${Math.round(Math.min(100,s0*.56))}% 16.5%)`)}catch(e){}}
-  return <View style={{flex:1,backgroundColor:kz?'transparent':'#000',paddingTop:ins.top}} onTouchStart={()=>track(u=>({...u,taps:u.taps+1}))}>
+  return <View style={{flex:1,backgroundColor:kz?'transparent':'#000',paddingTop:ins.top+(kz?14:0)}} onTouchStart={()=>track(u=>({...u,taps:u.taps+1}))}>
     {s.look.bg==='designed'&&!ios?<Bg w={W} h={Hh} v={themeVersion()}/>:null}
     <SongBg t={P&&P.cur} w={W} h={Hh}/>
     <StatusBar style="light"/>
