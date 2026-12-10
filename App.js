@@ -102,7 +102,7 @@ function Shell(){
 </View>}
       <View style={{padding:kz?20:ios?(s.look.lay==='full'?0:16):14,marginTop:kz?-15.12:0}}><Fader k={t+'-'+sb} onSwap={()=>svr.current&&svr.current.scrollTo({y:0,animated:false})}>{body}</Fader></View></ScrollView>
     <MiniPlayer/>
-    <View style={[st.nav,T.apple?{marginHorizontal:12,marginBottom:Math.max(ins.bottom,8),paddingBottom:6,paddingHorizontal:6}:{paddingBottom:kz?12:Math.max(ins.bottom,6)}]}>{TABS.map((x,i)=><Pressable key={x.k} onPress={()=>{if(i!==t)tick();setT(i)}} style={[st.nt,T.apple&&{paddingVertical:7,borderRadius:28},T.apple&&i===t&&{backgroundColor:'rgba(0,0,0,.55)'}]}>
+    <View style={[st.nav,T.apple?{marginHorizontal:12,marginBottom:Math.max(ins.bottom,8),paddingBottom:6,paddingHorizontal:6}:{paddingBottom:kz?26:Math.max(ins.bottom,6)}]}>{TABS.map((x,i)=><Pressable key={x.k} onPress={()=>{if(i!==t)tick();setT(i)}} style={[st.nt,T.apple&&{paddingVertical:7,borderRadius:28},T.apple&&i===t&&{backgroundColor:'rgba(0,0,0,.55)'}]}>
       <Ic name={x.i} size={ios?23:21} color={i===t?(ios?acc:T.tx):T.mu}/><Text style={[st.nl,{color:i===t?(ios?acc:T.tx):T.mu},i===t&&glow]}>{ios?x.l.split('\n')[0]:x.l}</Text><View style={[st.nul,{backgroundColor:i===t?acc:'transparent'},i===t&&T.glowOn&&{shadowColor:acc,shadowOpacity:.9,shadowRadius:7,shadowOffset:{width:0,height:0}}]}/></Pressable>)}</View>
     <PillSheetHost/><FullPlayer/><SheetHost/>
   </View>}
