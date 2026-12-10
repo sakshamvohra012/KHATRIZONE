@@ -57,7 +57,7 @@ html.kz-pre #intro.leaving::after{opacity:0}
 #intro img{z-index:2}
 html:not(.intro-done) #kz-logo{opacity:0 !important}
 @keyframes kzin{from{opacity:0}to{opacity:1}}
-html:not(.intro-done) #root{opacity:0}html.intro-done #root{will-change:opacity}
+
 #intro{pointer-events:none}
 </style>
 <link rel="preload" href="./logo.png" as="image" />
@@ -75,17 +75,16 @@ document.documentElement.style.setProperty('--kz-glow','hsl('+Math.round(hh)+' '
 <div id="intro"><img src="./logo.png" alt="KhatriZone" draggable="false" /></div>
 <script>
 (function(){var HOLD=2200,FLIGHT=900;var intro=document.getElementById('intro');if(!intro)return;var img=intro.querySelector('img');
-var fin=0;function finish(){if(fin)return;fin=1;var root=document.getElementById('root');var d=document.documentElement;
- if(root&&root.animate){root.style.opacity='0';d.classList.add('intro-done');
-  var a=root.animate([{opacity:0},{opacity:1}],{duration:1500,delay:100,easing:'cubic-bezier(0.3,0.1,0.3,1)',fill:'both'});
-  var done=function(){root.style.opacity='';try{a.cancel()}catch(e){}if(intro.parentNode)intro.parentNode.removeChild(intro)};a.onfinish=done;a.oncancel=done;setTimeout(done,2200)}
- else{d.classList.add('intro-done');if(intro.parentNode)intro.parentNode.removeChild(intro)}}
+var fin=0;function finish(){if(fin)return;fin=1;var d=document.documentElement;
+ var rm=function(){if(intro.parentNode)intro.parentNode.removeChild(intro)};
+ d.classList.add('intro-done');
+ if(intro.animate){var a=intro.animate([{opacity:1},{opacity:0}],{duration:1500,delay:80,easing:'cubic-bezier(0.4,0,0.2,1)',fill:'both'});a.onfinish=rm;a.oncancel=rm;setTimeout(rm,2400)}else rm()}
 function go(){var t=document.getElementById('kz-logo');var r=t&&t.getBoundingClientRect();
  if(!r||!r.width){if(performance.now()>HOLD+7000)return finish();return setTimeout(go,80)}
  var red=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;if(red||!img.animate)return finish();
  var f=img.getBoundingClientRect();img.style.animation='none';img.style.opacity='1';img.style.transformOrigin='0 0';
  var m=img.animate([{transform:'translate(0,0) scale(1)'},{transform:'translate('+(r.left-f.left)+'px,'+(r.top-f.top)+'px) scale('+(r.width/f.width)+')'}],{duration:FLIGHT,easing:'cubic-bezier(0.65,0.05,0.2,1)',fill:'forwards'});
- m.onfinish=finish;m.oncancel=finish}
+ m.onfinish=finish;m.oncancel=finish;setTimeout(finish,FLIGHT+60)}
 setTimeout(go,Math.max(0,HOLD-performance.now()));setTimeout(finish,HOLD+FLIGHT+2500)})();
 </script>
 <noscript>KHATRI ZONE needs JavaScript.</noscript>
