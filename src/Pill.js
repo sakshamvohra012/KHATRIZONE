@@ -6,7 +6,7 @@ import {T,glow,dyn,PH,iosMerge} from './theme';
 import {tick} from './haptic';
 import {Feather} from '@expo/vector-icons';
 import {SheetPortal} from './PillSheet';
-const KzLine=()=>T.kz?<View style={{height:1,backgroundColor:'#38383a'}}/>:null;
+const KzLine=({on})=>T.kz?<View style={{height:on?2:1,marginTop:on?-1:0,backgroundColor:on?'#fff':'#38383a'}}/>:null;
 const CORNER=330,R=16;
 // Duration scales with the box height so every pill opens/closes at the same visual speed (big pill = longer, small = shorter)
 const totalMs=h=>CORNER+Math.max(340,Math.min(1500,h*3.6));
@@ -36,7 +36,7 @@ export const Pill=forwardRef(function Pill({label,children,style,small,headNode,
       {headNode?headNode({toggle,on}):<Pressable onPress={toggle} style={({pressed})=>[st.hp,pressed&&{opacity:.78}]} android_ripple={null}><Text style={[st.t,glow]}>{label}</Text>{T.kz?null:<Feather name="chevron-right" size={18} color={T.mu}/>}</Pressable>}
     </Animated.View>
     {on?<SheetPortal title={label||''} onClose={()=>go(0)}><Depth.Provider value={depth+1}>{typeof children==='function'?children({close:()=>go(0)}):children}</Depth.Provider></SheetPortal>:null}
-    <KzLine/>
+    <KzLine on={on}/>
   </View></Depth.Provider>;
   return <Depth.Provider value={depth+1}><View style={[style,bleed&&{marginHorizontal:-16},T.kz&&{marginTop:0,marginBottom:0}]}>
     <Animated.View style={[st.head,head,chip&&{borderRadius:16},top&&{paddingHorizontal:nobleed?22:16}]}>
