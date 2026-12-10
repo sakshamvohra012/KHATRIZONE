@@ -42,7 +42,7 @@ function Shell(){
   const svr=useRef(null);
   useAutoSync();
   useEffect(()=>{try{if(typeof window!=='undefined')window.__kzOk=true}catch(e){}},[]);
-  const kz=true;const ios=true;T.hi=(()=>{const hv=s.look.hi;if(hv&&hv!=='auto')return hv;try{const [r0,g0,b0]=hex2rgb((typeof window!=='undefined'&&window.__kzAcc)||s.look.accent);const [h0,s0]=rgb2hsl(r0,g0,b0);return s0<12?'#ffffff':hsl2hex(h0,Math.max(62,Math.min(100,s0)),74)}catch(e){return '#ffffff'}})();
+  const kz=true;const ios=true;T.nopop=s.look.pop==='col';T.hi=(()=>{const hv=s.look.hi;if(hv&&hv!=='auto')return hv;try{const [r0,g0,b0]=hex2rgb((typeof window!=='undefined'&&window.__kzAcc)||s.look.accent);const [h0,s0]=rgb2hsl(r0,g0,b0);return s0<12?'#ffffff':hsl2hex(h0,Math.max(62,Math.min(100,s0)),74)}catch(e){return '#ffffff'}})();
   const lay=kz?'inset':(s.look.lay||'box');
   if(!booted||UI.ios!==ios||UI.lay!==lay||UI.kz!==kz){UI.ios=ios;UI.lay=lay;UI.kz=kz;applyTheme(s.look.accent,s.look.glow);booted=true}
   useEffect(()=>{try{if(typeof document!=='undefined')document.documentElement.classList.toggle('kz-ios',ios);document.documentElement.classList.toggle('kz-new',kz)}catch(e){}},[ios,kz]);

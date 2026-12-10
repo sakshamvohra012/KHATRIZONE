@@ -111,7 +111,7 @@ export function Daily({sub,date,setDate}){
   return <View>
     <Card>
       <DatePill date={date} setDate={setDate} style={{marginBottom:10}}/>
-      {T.kz?<View style={{height:0,overflow:'hidden'}}>
+      {T.kz?<View style={T.nopop?undefined:{height:0,overflow:'hidden'}}>
         <Pill ref={addRef} headNode={()=>null} label="Add task">{({close})=><TaskForm date={date} close={close} onSave={t=>set(p=>({tasks:[...p.tasks,t]}))}/>}</Pill>
         <Pill ref={jumpRef} headNode={()=>null} label="Jump tasks">{({close})=><JumpForm tasks={day} onJump={jump} close={close}/>}</Pill></View>:
         <Pill label="+ Add task" style={{marginBottom:10}}>{({close})=><TaskForm date={date} close={close} onSave={t=>set(p=>({tasks:[...p.tasks,t]}))}/>}</Pill>}
