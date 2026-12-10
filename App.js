@@ -42,10 +42,11 @@ function Shell(){
   const svr=useRef(null);
   useAutoSync();
   useEffect(()=>{try{if(typeof window!=='undefined')window.__kzOk=true}catch(e){}},[]);
-  const kz=true;const ios=true;
+  const kz=true;const ios=true;T.hi=s.look.hi||'#ffffff';
   const lay=kz?'inset':(s.look.lay||'box');
   if(!booted||UI.ios!==ios||UI.lay!==lay||UI.kz!==kz){UI.ios=ios;UI.lay=lay;UI.kz=kz;applyTheme(s.look.accent,s.look.glow);booted=true}
   useEffect(()=>{try{if(typeof document!=='undefined')document.documentElement.classList.toggle('kz-ios',ios);document.documentElement.classList.toggle('kz-new',kz)}catch(e){}},[ios,kz]);
+  useEffect(()=>{try{document.documentElement.style.setProperty('--kz-hi',s.look.hi||'#ffffff')}catch(e){}},[s.look.hi]);
   // ----- colour change: tween the accent (≈450ms) and recolour the whole app
   const cur=useRef(hex2rgb(s.look.accent));
   const P=usePlayer();useArtColor(P&&P.cur,P&&P.cur?photoUri(P.cur):null);const song=P&&P.cur?songHex(P.cur):null;
@@ -68,7 +69,7 @@ function Shell(){
   useEffect(()=>()=>{if(raf.current)cancelAnimationFrame(raf.current);raf.current=0},[]);
   useEffect(()=>{const i=setInterval(()=>{const h=new Date().getHours();const n=TABS[t].l.replace('\n',' ');track(u=>({...u,hours:{...u.hours,[h]:(u.hours?.[h]||0)+1},sections:{...u.sections,[n]:((u.sections||{})[n]||0)+1}}))},1000);return()=>clearInterval(i)},[t]);
   useEffect(()=>{const n=TABS[t].l.replace('\n',' ');track(u=>({...u,visits:{...u.visits,[n]:((u.visits||{})[n]||0)+1}}))},[t]);
-  const tab=TABS[t];const sb=sub[t];const acc=T.accent;
+  const tab=TABS[t];const sb=sub[t];const acc=kz?T.hi:T.accent;
   const body=[<Daily sub={sb} date={date} setDate={setDate}/>,<Fitness sub={sb} date={date} setDate={setDate}/>,<Money sub={sb} date={date} setDate={setDate}/>,<Disco sub={sb}/>,<MusicView sub={sb}/>,<SettingsView sub={sb}/>][t];
   if(kz){try{const [r0,g0,b0]=hex2rgb(window.__kzAcc||s.look.accent);const [h0,s0]=rgb2hsl(r0,g0,b0);const sa=Math.round(Math.min(100,s0*1.1)),hh=Math.round(h0);
     document.documentElement.style.setProperty('--kz-glow',`hsl(${hh} ${Math.round(Math.min(100,s0*.56))}% 16.5%)`)}catch(e){}}
@@ -80,7 +81,7 @@ function Shell(){
     {kz?<View>
       <View style={{alignItems:'center',height:72,justifyContent:'center'}}><Image nativeID="kz-logo" source={{uri:'logo-h.png'}} style={{width:150,height:66}} resizeMode="contain"/></View>
       <Text style={{color:'#fff',fontSize:24,fontWeight:'800',paddingHorizontal:20,paddingTop:6,paddingBottom:10}}>{tab.l.replace('\n',' ')}</Text>
-      <View style={{flexDirection:'row',marginHorizontal:20,marginTop:7.56,borderBottomWidth:1,borderColor:'#38383a'}}>{tab.subs.map(([n,ic],i)=><Pressable key={n} onPress={()=>setSub(a=>a.map((x,j)=>j===t?i:x))} style={{flex:1,alignItems:'center',paddingBottom:9,borderBottomWidth:2,borderColor:i===sb?'#fff':'transparent',marginBottom:-1}}><Ic name={ic} size={17} color={i===sb?'#fff':'#7d7f85'}/><Text style={{color:i===sb?'#fff':'#7d7f85',fontSize:11,fontWeight:'700',marginTop:5,textAlign:'center'}} numberOfLines={1}>{n}</Text></Pressable>)}</View></View>:
+      <View style={{flexDirection:'row',marginHorizontal:20,marginTop:7.56,borderBottomWidth:1,borderColor:'#38383a'}}>{tab.subs.map(([n,ic],i)=><Pressable key={n} onPress={()=>setSub(a=>a.map((x,j)=>j===t?i:x))} style={{flex:1,alignItems:'center',paddingBottom:9,borderBottomWidth:2,borderColor:i===sb?T.hi:'transparent',marginBottom:-1}}><Ic name={ic} size={17} color={i===sb?T.hi:'#7d7f85'}/><Text style={{color:i===sb?T.hi:'#7d7f85',fontSize:11,fontWeight:'700',marginTop:5,textAlign:'center'}} numberOfLines={1}>{n}</Text></Pressable>)}</View></View>:
     ios?<View>
       <View style={{flexDirection:'row',alignItems:'flex-end',justifyContent:'space-between',paddingHorizontal:20,paddingTop:6,paddingBottom:12}}>
         <Text style={{color:T.tx,fontSize:30,fontWeight:'700',flexShrink:1}} numberOfLines={1}>{tab.l.replace('\n',' ')}</Text>

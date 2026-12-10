@@ -58,7 +58,7 @@ export function KzCalendar({date,setDate}){
       <View style={{flexDirection:'row',marginBottom:6}}>{['M','T','W','T','F','S','S'].map((w,i)=><Text key={i} style={{flex:1,textAlign:'center',color:'#7d7f85',fontSize:10,fontWeight:'700'}}>{w}</Text>)}</View>
       <div key={y+'-'+m} style={{animation:'kzcal .28s cubic-bezier(.2,.8,.2,1) both'}}>{Array.from({length:rows},(_,r)=><View key={r} style={{flexDirection:'row',marginTop:4}}>{cells.slice(r*7,r*7+7).map(c=>{const sel=c.k===date,td=c.k===today;
         return <Pressable key={c.k} onPress={()=>{setDate(c.k);if(c.out)setView([+c.k.slice(0,4),+c.k.slice(5,7)-1])}} style={{flex:1,alignItems:'center'}}>
-          <View style={{width:32,height:32,borderRadius:16,alignItems:'center',justifyContent:'center',backgroundColor:sel?'#fff':td?'rgba(255,255,255,.16)':'transparent'}}>
+          <View style={{width:32,height:32,borderRadius:16,alignItems:'center',justifyContent:'center',backgroundColor:sel?T.hi:td?'rgba(255,255,255,.16)':'transparent'}}>
             <Text style={{color:sel?'#0c0c0d':c.out?'rgba(255,255,255,.26)':'#fff',fontSize:13,fontWeight:sel?'800':'600'}}>{c.n}</Text></View></Pressable>})}</View>)}</div></View>
         </div></div></div>
     <View style={{height:1,alignSelf:'stretch',marginHorizontal:0,backgroundColor:'#38383a'}}/>
