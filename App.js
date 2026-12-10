@@ -42,7 +42,7 @@ function Shell(){
   const svr=useRef(null);
   useAutoSync();
   useEffect(()=>{try{if(typeof window!=='undefined')window.__kzOk=true}catch(e){}},[]);
-  const kz=true;const ios=true;T.hi=(()=>{const hv=s.look.hi;if(hv&&hv!=='auto')return hv;try{const [r0,g0,b0]=hex2rgb((typeof window!=='undefined'&&window.__kzAcc)||s.look.accent);const [h0,s0]=rgb2hsl(r0,g0,b0);return s0<12?'#ffffff':hsl2hex(h0,Math.max(62,Math.min(100,s0)),74)}catch(e){return '#ffffff'}})();
+  const kz=true;const ios=true;T.bp=s.look.btn==='pills';T.hi=(()=>{const hv=s.look.hi;if(hv&&hv!=='auto')return hv;try{const [r0,g0,b0]=hex2rgb((typeof window!=='undefined'&&window.__kzAcc)||s.look.accent);const [h0,s0]=rgb2hsl(r0,g0,b0);return s0<12?'#ffffff':hsl2hex(h0,Math.max(62,Math.min(100,s0)),74)}catch(e){return '#ffffff'}})();
   const lay=kz?'inset':(s.look.lay||'box');
   if(!booted||UI.ios!==ios||UI.lay!==lay||UI.kz!==kz){UI.ios=ios;UI.lay=lay;UI.kz=kz;applyTheme(s.look.accent,s.look.glow);booted=true}
   useEffect(()=>{try{if(typeof document!=='undefined')document.documentElement.classList.toggle('kz-ios',ios);document.documentElement.classList.toggle('kz-new',kz)}catch(e){}},[ios,kz]);
@@ -90,7 +90,7 @@ function Shell(){
     {kz?<View>
       <View style={{alignItems:'center',height:72,justifyContent:'center'}}><Image nativeID="kz-logo" source={{uri:'logo-h.png'}} style={{width:150,height:66}} resizeMode="contain"/></View>
       <Text style={{color:T.tx,fontSize:24,fontWeight:'800',paddingHorizontal:20,paddingTop:6,paddingBottom:10}}>{tab.l.replace('\n',' ')}</Text>
-      <View style={{flexDirection:'row',marginHorizontal:20,marginTop:7.56,borderBottomWidth:1,borderColor:'#38383a'}}>{tab.subs.map(([n,ic],i)=><Pressable key={n} onPress={()=>setSub(a=>a.map((x,j)=>j===t?i:x))} style={{flex:1,alignItems:'center',paddingBottom:9,borderBottomWidth:2,borderColor:i===sb?T.hi:'transparent',marginBottom:-1}}><Ic name={ic} size={17} color={i===sb?T.hi:T.mu}/><Text style={{color:i===sb?T.hi:T.mu,fontSize:11,fontWeight:'700',marginTop:5,textAlign:'center'}} numberOfLines={1}>{n}</Text></Pressable>)}</View></View>:
+      <View style={{flexDirection:'row',marginHorizontal:T.bp?17:20,marginTop:7.56,borderBottomWidth:T.bp?0:1,borderColor:'#38383a'}}>{tab.subs.map(([n,ic],i)=><Pressable key={n} onPress={()=>setSub(a=>a.map((x,j)=>j===t?i:x))} style={T.bp?{flex:1,alignItems:'center',paddingVertical:8,marginHorizontal:3,marginBottom:2,borderRadius:22,borderWidth:1,borderColor:i===sb?T.hi:'rgba(255,255,255,.14)',backgroundColor:i===sb?'rgba(255,255,255,.12)':'transparent'}:{flex:1,alignItems:'center',paddingBottom:9,borderBottomWidth:2,borderColor:i===sb?T.hi:'transparent',marginBottom:-1}}><Ic name={ic} size={17} color={i===sb?T.hi:T.mu}/><Text style={{color:i===sb?T.hi:T.mu,fontSize:11,fontWeight:'700',marginTop:5,textAlign:'center'}} numberOfLines={1}>{n}</Text></Pressable>)}</View></View>:
     ios?<View>
       <View style={{flexDirection:'row',alignItems:'flex-end',justifyContent:'space-between',paddingHorizontal:20,paddingTop:6,paddingBottom:12}}>
         <Text style={{color:T.tx,fontSize:30,fontWeight:'700',flexShrink:1}} numberOfLines={1}>{tab.l.replace('\n',' ')}</Text>
@@ -112,7 +112,7 @@ function Shell(){
 </View>}
       <View style={{padding:kz?20:ios?(s.look.lay==='full'?0:16):14,marginTop:kz?-15.12:0}}><Fader k={t+'-'+sb} onSwap={()=>svr.current&&svr.current.scrollTo({y:0,animated:false})}>{body}</Fader>{t===5?<Text style={{color:T.mu,fontSize:10,textAlign:'center',marginTop:18,textTransform:'none'}}>{'Version '+((typeof document!=='undefined'&&document.querySelector('meta[name="kz-build"]')&&document.querySelector('meta[name="kz-build"]').content)||'dev')}</Text>:null}</View></ScrollView>
     <MiniPlayer/>
-    <View style={[st.nav,T.apple?{marginHorizontal:12,marginBottom:Math.max(ins.bottom,8),paddingBottom:6,paddingHorizontal:6}:{paddingBottom:kz?26:Math.max(ins.bottom,6)}]}>{TABS.map((x,i)=><Pressable key={x.k} onPress={()=>{if(i!==t)tick();setT(i)}} style={[st.nt,T.apple&&{paddingVertical:7,borderRadius:28},T.apple&&i===t&&{backgroundColor:'rgba(0,0,0,.55)'}]}>
+    <View style={[st.nav,T.apple?{marginHorizontal:12,marginBottom:Math.max(ins.bottom,8),paddingBottom:6,paddingHorizontal:6}:{paddingBottom:kz?26:Math.max(ins.bottom,6)}]}>{TABS.map((x,i)=><Pressable key={x.k} onPress={()=>{if(i!==t)tick();setT(i)}} style={[st.nt,T.apple&&{paddingVertical:7,borderRadius:28},T.apple&&i===t&&{backgroundColor:'rgba(0,0,0,.55)'},T.bp&&{borderRadius:26,marginHorizontal:2,paddingVertical:4,borderWidth:1,borderColor:i===t?acc:'transparent',backgroundColor:i===t?'rgba(255,255,255,.1)':'transparent'}]}>
       <Ic name={x.i} size={ios?23:21} color={i===t?(ios?acc:T.tx):T.mu}/><Text style={[st.nl,{color:i===t?(ios?acc:T.tx):T.mu},i===t&&glow]}>{ios?x.l.split('\n')[0]:x.l}</Text><View style={[st.nul,{backgroundColor:i===t?acc:'transparent'},i===t&&T.glowOn&&{shadowColor:acc,shadowOpacity:.9,shadowRadius:7,shadowOffset:{width:0,height:0}}]}/></Pressable>)}</View>
     <PillSheetHost/><FullPlayer/><SheetHost/>
   </View>}
