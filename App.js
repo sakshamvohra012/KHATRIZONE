@@ -78,7 +78,7 @@ function Shell(){
     <StatusBar style="light"/>
     <ScrollView ref={svr} automaticallyAdjustKeyboardInsets scrollEnabled={scrollOn} style={{flex:1}} contentContainerStyle={{paddingBottom:36}} keyboardShouldPersistTaps="handled">
     {kz?<View>
-      <View style={{alignItems:'center',height:72,justifyContent:'center'}}><Image nativeID="kz-logo" source={{uri:'logo.png'}} style={{width:150,height:66}} resizeMode="contain"/></View>
+      <View style={{alignItems:'center',height:72,justifyContent:'center'}}><Image nativeID="kz-logo" source={{uri:'logo-h.png'}} style={{width:150,height:66}} resizeMode="contain"/></View>
       <Text style={{color:'#fff',fontSize:24,fontWeight:'800',paddingHorizontal:20,paddingTop:6,paddingBottom:10}}>{tab.l.replace('\n',' ')}</Text>
       <View style={{flexDirection:'row',marginHorizontal:20,marginTop:7.56,borderBottomWidth:1,borderColor:'#38383a'}}>{tab.subs.map(([n,ic],i)=><Pressable key={n} onPress={()=>setSub(a=>a.map((x,j)=>j===t?i:x))} style={{flex:1,alignItems:'center',paddingBottom:9,borderBottomWidth:2,borderColor:i===sb?'#fff':'transparent',marginBottom:-1}}><Ic name={ic} size={17} color={i===sb?'#fff':'#7d7f85'}/><Text style={{color:i===sb?'#fff':'#7d7f85',fontSize:11,fontWeight:'700',marginTop:5,textAlign:'center'}} numberOfLines={1}>{n}</Text></Pressable>)}</View></View>:
     ios?<View>
