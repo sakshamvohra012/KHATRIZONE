@@ -50,7 +50,7 @@ export function KzCalendar({date,setDate}){
   const dd=new Date(date+'T00:00:00');const txt=MN[dd.getMonth()].charAt(0)+MN[dd.getMonth()].slice(1).toLowerCase()+' '+dd.getDate()+' '+dd.getFullYear();
   const toggle=()=>{if(!open){const d=new Date(date+'T00:00:00');setView([d.getFullYear(),d.getMonth()])}setOpen(!open)};
   return <View style={{alignItems:'center'}}>
-    <Pressable onPress={toggle} style={{paddingTop:10.24,paddingBottom:15.12,paddingHorizontal:14,alignItems:'center',justifyContent:'center'}}><Text dataSet={open?{ul:1}:undefined} style={{color:T.tx,fontSize:15,fontWeight:'700'}}>{txt}</Text></Pressable>
+    <Pressable onPress={toggle} style={{paddingTop:10.24,paddingBottom:15.12,paddingHorizontal:14,alignItems:'center',justifyContent:'center'}}><Text dataSet={open?{ul:1}:undefined} style={{color:open?T.hi:T.tx,opacity:open?1:.55,fontSize:15,fontWeight:'700'}}>{txt}</Text></Pressable>
     <div style={{display:'grid',gridTemplateRows:open?'1fr':'0fr',transition:'grid-template-rows .85s cubic-bezier(.32,.72,0,1)',alignSelf:'stretch',width:'100%'}}>
       <div style={{overflow:'hidden',minHeight:0}}>
         <div style={{opacity:open?1:0,transform:open?'none':'translateY(-8px)',transition:open?'opacity .7s ease .15s, transform .85s cubic-bezier(.32,.72,0,1)':'opacity .45s ease, transform .85s cubic-bezier(.32,.72,0,1)',pointerEvents:open?'auto':'none'}}>
