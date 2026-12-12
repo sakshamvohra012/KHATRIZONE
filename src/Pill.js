@@ -32,11 +32,11 @@ export const Pill=forwardRef(function Pill({label,children,style,small,headNode,
   const inner=useAnimatedStyle(()=>({opacity:interpolate(p.value,[sp.value+(1-sp.value)*0.35,1],[0,1],Extrapolation.CLAMP)}));
   const sheetMode=T.ios&&depth===0;
   if(sheetMode)return <Depth.Provider value={depth+1}><View style={[style,bleed&&{marginHorizontal:-16},T.kz&&{marginTop:0,marginBottom:0}]}>
-    <Animated.View style={[st.head,head,chip&&{borderRadius:16},top&&{paddingHorizontal:nobleed?22:16},T.bp&&{borderRadius:26,borderWidth:1,borderColor:'rgba(255,255,255,.18)',backgroundColor:'rgba(255,255,255,.06)',marginVertical:6}]}>
+    <Animated.View style={[st.head,head,chip&&{borderRadius:16},top&&{paddingHorizontal:nobleed?22:16}]}>
       {headNode?headNode({toggle,on}):<Pressable onPress={toggle} style={({pressed})=>[st.hp,pressed&&{opacity:.78}]} android_ripple={null}><Text style={[st.t,glow]}>{label}</Text>{T.kz?null:<Feather name="chevron-right" size={18} color={T.mu}/>}</Pressable>}
     </Animated.View>
     {on?<SheetPortal title={label||''} onClose={()=>go(0)}><Depth.Provider value={depth+1}>{typeof children==='function'?children({close:()=>go(0)}):children}</Depth.Provider></SheetPortal>:null}
-    {T.bp?null:<KzLine/>}
+    <KzLine/>
   </View></Depth.Provider>;
   return <Depth.Provider value={depth+1}><View style={[style,bleed&&{marginHorizontal:-16},T.kz&&{marginTop:0,marginBottom:0}]}>
     <Animated.View style={[st.head,head,chip&&{borderRadius:16},top&&{paddingHorizontal:nobleed?22:16}]}>
