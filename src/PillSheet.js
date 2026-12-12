@@ -16,7 +16,7 @@ export function PillSheetHost(){
   const [,r]=useState(0);useEffect(()=>{const f=()=>r(x=>x+1);subs.add(f);return()=>subs.delete(f)},[]);
   const {height:H}=useWindowDimensions();const ins=useSafeAreaInsets();
   const a=useSharedValue(0);const [mnt,setMnt]=useState(false);const last=useRef(st);if(st.id)last.current=st;const open=!!st.id;
-  useEffect(()=>{if(open){setMnt(true);a.value=withTiming(1,{duration:380,easing:Easing.out(Easing.cubic)})}else{a.value=withTiming(0,{duration:260,easing:Easing.in(Easing.cubic)},fin=>{if(fin)runOnJS(setMnt)(false)})}},[open]);
+  useEffect(()=>{if(open){setMnt(true);a.value=withTiming(1,{duration:T.calQuick?650:620,easing:T.calQuick?Easing.bezier(.32,.72,0,1):Easing.out(Easing.cubic)})}else{a.value=withTiming(0,{duration:T.calQuick?450:430,easing:T.calQuick?Easing.bezier(.32,.72,0,1):Easing.in(Easing.cubic)},fin=>{if(fin)runOnJS(setMnt)(false)})}},[open]);
   const bd=useAnimatedStyle(()=>({opacity:a.value*(T.kz?0.7:0.55)}));const pn=useAnimatedStyle(()=>({transform:[{translateY:(1-a.value)*H}]}));
   useEffect(()=>{if(open&&T.kz)kzPopFixSoon()},[open,st.title]);
   if(!mnt)return null;const cur=last.current;const close=()=>{cur.close&&cur.close()};

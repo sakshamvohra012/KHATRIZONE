@@ -1,4 +1,5 @@
 import React,{useState} from 'react';
+import {createPortal} from 'react-dom';
 import {View,Text,Pressable,TextInput} from 'react-native';
 import {Feather} from '@expo/vector-icons';
 import {Pill} from './Pill';
@@ -41,19 +42,62 @@ export function Calendar({date,onPick}){
     {Array.from({length:cells.length/7},(_,r)=><View key={r} style={{flexDirection:'row',marginTop:6}}>{cells.slice(r*7,r*7+7).map((c,i)=>{const k=c?y+'-'+pad(m+1)+'-'+pad(c):null;const sel=k===date,td=k===today;
       return <Pressable key={i} disabled={!c} onPress={()=>onPick(k)} style={{flex:1,alignItems:'center',paddingVertical:7}}>
         {c?<View style={[{width:30,height:30,borderRadius:15,alignItems:'center',justifyContent:'center'},sel&&{backgroundColor:T.track}]}><Text style={[{color:td?'#30d158':T.tx,fontWeight:'800',fontSize:13,lineHeight:30,height:30,width:30,textAlign:'center',textAlignVertical:'center',includeFontPadding:false,paddingTop:0,paddingBottom:0,top:0.8},glow]}>{c}</Text></View>:null}</Pressable>})}</View>)}</View>}
+
+const WCOL=({items,idx,onIdx})=>{const ref=React.useRef(),tm=React.useRef();
+  React.useLayoutEffect(()=>{if(ref.current)ref.current.scrollTop=idx*40},[]);
+  return <div ref={ref} className="kzwheel" onScroll={e=>{const el=e.currentTarget;clearTimeout(tm.current);tm.current=setTimeout(()=>onIdx(Math.max(0,Math.min(items.length-1,Math.round(el.scrollTop/40)))),70)}} style={{flex:1,height:160,overflowY:'auto',scrollSnapType:'y mandatory',textAlign:'center',position:'relative',zIndex:2,scrollbarWidth:'none',WebkitOverflowScrolling:'touch'}}>
+    <div style={{height:60}}/>{items.map((x,i)=><div key={i} onClick={()=>{ref.current.scrollTo({top:i*40,behavior:'smooth'})}} style={{height:40,lineHeight:'40px',scrollSnapAlign:'center',fontSize:i===idx?18:15,fontWeight:i===idx?800:600,color:i===idx?T.tx:T.mu,transition:'font-size .12s'}}>{x}</div>)}<div style={{height:60}}/></div>};
+function DateWheel({date,origin,label,onDone,onClose}){
+  const d0=new Date(date+'T00:00:00');const y1=1900,y2=2100;const years=Array.from({length:y2-y1+1},(_,i)=>y1+i);
+  const [di,setDi]=useState(d0.getDate()-1);const [mi,setMi]=useState(d0.getMonth());const [yi,setYi]=useState(Math.max(0,Math.min(years.length-1,d0.getFullYear()-y1)));
+  const days=Array.from({length:31},(_,i)=>i+1);const ms=MN.map(x=>x.charAt(0)+x.slice(1).toLowerCase());
+  const wrap=React.useRef(),card=React.useRef(),ghost=React.useRef(),bd=React.useRef(),geo=React.useRef({});const [shown,setShown]=useState(false);const busy=React.useRef(true);
+  const lt=T.light;const glass=lt?'rgb(250,250,252)':'rgb(28,28,32)';
+  const SL='cubic-bezier(.32,.72,0,1)',SM='cubic-bezier(.32,.72,0,1)';
+  const band=()=>{const g=geo.current;return 'inset('+g.iy+'px '+g.ix+'px '+g.iy+'px '+g.ix+'px round 14px)'};
+  const T1=(fn,ms)=>setTimeout(fn,ms);
+  React.useLayoutEffect(()=>{const wr=wrap.current,el=card.current,gh=ghost.current,b=bd.current;if(!el||!gh)return;const vw=window.innerWidth,vh=window.innerHeight;const o=origin||{left:vw/2-150,top:vh/2-20,width:300,height:40};
+    const w=Math.min(Math.max(o.width,300),360);wr.style.width=w+'px';wr.style.left=(vw-w)/2+'px';const h=el.offsetHeight;wr.style.top=Math.max(12,(vh-h)/2)+'px';
+    const dy=(vh/2)-(o.top+o.height/2),dx=(vw/2)-(o.left+o.width/2);const bw=Math.min(w,250);geo.current={dy,dx,ix:(w-bw)/2,iy:(h-40)/2};
+    wr.style.visibility='hidden';el.style.clipPath=band();
+    gh.style.transition='none';gh.style.transform='none';gh.style.opacity='1';gh.getBoundingClientRect();
+    requestAnimationFrame(()=>{b.style.background='rgba(0,0,0,.25)';gh.style.transition='transform .55s '+SL;gh.style.transform='translate('+dx+'px,'+dy+'px) scale(1.1)';wr.style.transform='scale(.93)';
+      T1(()=>{wr.style.visibility='visible';gh.style.transition='opacity .3s ease .1s';gh.style.opacity='0';wr.getBoundingClientRect();wr.style.transition='transform .55s '+SM;wr.style.transform='scale(1)';el.style.transition='clip-path .5s '+SM;el.style.clipPath='inset(0px 0px 0px 0px round 22px)';setShown(true);busy.current=false},170)})},[]);
+  const lbl=React.useRef();const close=(cb,nl)=>{if(busy.current)return;busy.current=true;if(nl&&lbl.current)lbl.current.textContent=nl;const wr=wrap.current,el=card.current,gh=ghost.current,b=bd.current;const g=geo.current;setShown(false);
+    T1(()=>{wr.style.transition='transform .4s '+SM;wr.style.transform='scale(.95)';el.style.transition='clip-path .4s cubic-bezier(.4,0,.2,1)';el.style.clipPath=band()},80);
+    T1(()=>{wr.style.transition='opacity .3s ease, transform .4s '+SM;wr.style.opacity='0';gh.style.transition='none';gh.style.opacity='1';gh.style.transform='translate('+g.dx+'px,'+g.dy+'px) scale(1.1)';gh.getBoundingClientRect();b.style.background='rgba(0,0,0,0)';
+      requestAnimationFrame(()=>{gh.style.transition='transform .55s '+SL;gh.style.transform='translate('+g.dx+'px,'+g.dy+'px) scale(1.1)';gh.getBoundingClientRect();gh.style.transform='none'})},200);
+    T1(cb,820)};
+  const done=()=>{const y=y1+yi;const dim=new Date(y,mi+1,0).getDate();const dd2=new Date(y,mi,Math.min(di+1,dim));const k=ds(dd2);close(()=>onDone(k),ms[dd2.getMonth()]+' '+dd2.getDate()+' '+dd2.getFullYear())};
+  const ttl=ms[mi]+' '+(di+1)+' '+(y1+yi);const o=origin;
+  return createPortal(<div ref={bd} onClick={()=>close(onClose)} style={{position:'fixed',inset:0,zIndex:99999,background:'rgba(0,0,0,0)',transition:'background .5s ease'}}>
+    <style>{'.kzwheel::-webkit-scrollbar{display:none}'}</style>
+    <div ref={ghost} style={{position:'absolute',left:o?o.left:0,top:o?o.top:0,width:o?o.width:300,height:o?o.height:40,boxSizing:'border-box',display:'flex',alignItems:'center',justifyContent:'center',pointerEvents:'none',fontFamily:'Inter,-apple-system,system-ui,sans-serif',color:T.hi,fontSize:15,fontWeight:700,textTransform:'uppercase',filter:'drop-shadow(0 6px 10px rgba(0,0,0,.35))'}}>
+      <Feather name="chevron-left" size={20} color={T.hi} style={{marginRight:12}}/><Feather name="calendar" size={17} color={T.hi} style={{marginRight:8}}/><span ref={lbl}>{label}</span><Feather name="chevron-right" size={20} color={T.hi} style={{marginLeft:12}}/></div>
+    <div ref={wrap} onClick={e=>e.stopPropagation()} style={{position:'absolute',filter:'drop-shadow(0 26px 38px rgba(0,0,0,.5)) drop-shadow(0 5px 10px rgba(0,0,0,.3))'}}>
+    <div ref={card} style={{boxSizing:'border-box',width:'100%',background:glass,backdropFilter:'blur(40px) saturate(1.9)',WebkitBackdropFilter:'blur(40px) saturate(1.9)',border:'1px solid '+(lt?'rgba(255,255,255,.7)':'rgba(255,255,255,.14)'),borderRadius:22,padding:'12px 10px 8px',fontFamily:'Inter,-apple-system,system-ui,sans-serif'}}>
+      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'0 8px 6px',opacity:shown?1:0,transition:'opacity .3s ease .18s'}}>
+        <div onClick={()=>close(onClose)} style={{color:T.mu,fontWeight:600,fontSize:14,cursor:'pointer',padding:'4px 2px'}}>Cancel</div>
+        <div style={{color:T.tx,fontWeight:700,fontSize:14}}>{ttl}</div>
+        <div onClick={done} style={{color:T.hi,fontWeight:800,fontSize:14,cursor:'pointer',padding:'4px 2px'}}>Done</div></div>
+      <div style={{position:'relative',display:'flex',opacity:shown?1:0,transition:'opacity .35s ease .22s',WebkitMaskImage:'linear-gradient(transparent,#000 28%,#000 72%,transparent)',maskImage:'linear-gradient(transparent,#000 28%,#000 72%,transparent)'}}>
+        <div style={{position:'absolute',left:4,right:4,top:60,height:40,borderRadius:11,background:lt?'rgba(0,0,0,.07)':'rgba(255,255,255,.12)',zIndex:1,pointerEvents:'none'}}/>
+        <WCOL items={days} idx={di} onIdx={setDi}/><WCOL items={ms} idx={mi} onIdx={setMi}/><WCOL items={years} idx={yi} onIdx={setYi}/></div>
+    </div></div></div>,document.body)}
 export function KzCalendar({date,setDate,onOpen}){
-  const [open,setOpen]=useState(false);const [view,setView]=useState(()=>{const d=new Date(date+'T00:00:00');return [d.getFullYear(),d.getMonth()]});
+  const [open,setOpen]=useState(false);const [pick,setPick]=useState(false);const [origin,setOrigin]=useState(null);const hdr=React.useRef();const hx=React.useRef(0),hy=React.useRef(0);const [view,setView]=useState(()=>{const d=new Date(date+'T00:00:00');return [d.getFullYear(),d.getMonth()]});
   const today=ds(new Date());const [y,m]=view;const sx=React.useRef(0),sy=React.useRef(0);
   const first=(new Date(y,m,1).getDay()+6)%7;const n=new Date(y,m+1,0).getDate();const rows=Math.ceil((first+n)/7);
   const cells=Array.from({length:rows*7},(_,i)=>{const d=new Date(y,m,1-first+i);return {k:ds(d),n:d.getDate(),out:d.getMonth()!==m}});
   const shift=d=>{const x=new Date(y,m+d,1);setView([x.getFullYear(),x.getMonth()])};
   const dd=new Date(date+'T00:00:00');const txt=MN[dd.getMonth()].charAt(0)+MN[dd.getMonth()].slice(1).toLowerCase()+' '+dd.getDate()+' '+dd.getFullYear();
+  const act=k=>{if(open)shift(k);else setDate(ds(new Date(dd.getFullYear(),dd.getMonth(),dd.getDate()+k)))};
   const toggle=()=>{if(!open){const d=new Date(date+'T00:00:00');setView([d.getFullYear(),d.getMonth()])}setOpen(!open);onOpen&&onOpen(!open)};
-  return <View style={{alignItems:'stretch',paddingTop:10,paddingBottom:13.4}}><div style={{borderRadius:10,overflow:'hidden',background:T.hi+'14'}}>
-    <Pressable onPress={toggle} style={{alignSelf:'stretch'}}><div style={{display:'flex',alignItems:'center',justifyContent:'center',padding:'9px 0',background:open?T.hi:'transparent',transition:'background .55s cubic-bezier(.32,.72,0,1)'}}><Feather name="calendar" size={17} color={open?T.onhi:T.hi} style={{marginRight:8}}/><Text dataSet={open?{ul:1,kzh:1}:{kzh:1}} style={{color:open?T.onhi:T.hi,fontSize:15,fontWeight:"700"}}>{txt}</Text></div></Pressable>
-    <div style={{display:'grid',gridTemplateRows:open?'1fr':'0fr',transition:'grid-template-rows .85s cubic-bezier(.32,.72,0,1)',alignSelf:'stretch',width:'100%'}}>
+  return <View style={{alignItems:'stretch',paddingTop:10,paddingBottom:13.4}}>{pick?<DateWheel date={date} origin={origin} label={open?MN[m].charAt(0)+MN[m].slice(1).toLowerCase()+' '+y:txt} onDone={k=>{setDate(k);setPick(false);const d=new Date(k+'T00:00:00');setView([d.getFullYear(),d.getMonth()])}} onClose={()=>setPick(false)}/>:null}<div style={{borderRadius:10,overflow:'hidden',background:T.hi+'14'}}>
+    <Pressable onPress={toggle} onLongPress={()=>{setOrigin(hdr.current?hdr.current.getBoundingClientRect():null);setPick(true)}} delayLongPress={450} onTouchStart={e=>{hx.current=e.nativeEvent.pageX;hy.current=e.nativeEvent.pageY}} onTouchEnd={e=>{const dx=e.nativeEvent.pageX-hx.current,dy=e.nativeEvent.pageY-hy.current;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.5)act(dx<0?1:-1)}} style={{alignSelf:'stretch'}}><div ref={hdr} style={{display:'flex',alignItems:'center',justifyContent:'center',padding:'9px 0',opacity:pick?0:1,background:open?T.hi:'transparent',transition:T.calQuick?'background .55s cubic-bezier(.32,.72,0,1)':'background .9s cubic-bezier(.4,0,.2,1)'}}><Pressable onPress={()=>act(-1)} hitSlop={8} style={{paddingHorizontal:6,marginRight:4}}><Feather name="chevron-left" size={20} color={open?T.onhi:T.hi}/></Pressable><Feather name="calendar" size={17} color={open?T.onhi:T.hi} style={{marginRight:8}}/><Text dataSet={{kzh:1}} style={{color:open?T.onhi:T.hi,fontSize:15,fontWeight:"700"}}>{open?MN[m].charAt(0)+MN[m].slice(1).toLowerCase()+' '+y:txt}</Text><Pressable onPress={()=>act(1)} hitSlop={8} style={{paddingHorizontal:6,marginLeft:4}}><Feather name="chevron-right" size={20} color={open?T.onhi:T.hi}/></Pressable></div></Pressable>
+    <div style={{display:'grid',gridTemplateRows:open?'1fr':'0fr',transition:T.calQuick?'grid-template-rows .85s cubic-bezier(.32,.72,0,1)':'grid-template-rows 1.2s cubic-bezier(.4,0,.2,1)',alignSelf:'stretch',width:'100%'}}>
       <div style={{overflow:'hidden',minHeight:0}}>
-        <div style={{opacity:open?1:0,transform:open?'none':'translateY(-8px)',transition:open?'opacity .7s ease .15s, transform .85s cubic-bezier(.32,.72,0,1)':'opacity .45s ease, transform .85s cubic-bezier(.32,.72,0,1)',pointerEvents:open?'auto':'none'}}>
+        <div style={{opacity:open?1:0,transform:open?'none':'translateY(-8px)',transition:T.calQuick?(open?'opacity .7s ease .15s, transform .85s cubic-bezier(.32,.72,0,1)':'opacity .45s ease, transform .85s cubic-bezier(.32,.72,0,1)'):(open?'opacity 1.1s ease .25s, transform 1.2s cubic-bezier(.4,0,.2,1)':'opacity .7s ease, transform 1.2s cubic-bezier(.4,0,.2,1)'),pointerEvents:open?'auto':'none'}}>
     <View style={{alignSelf:'stretch',paddingTop:10,paddingBottom:12,paddingHorizontal:8}} onTouchStart={e=>{sx.current=e.nativeEvent.pageX;sy.current=e.nativeEvent.pageY}} onTouchEnd={e=>{const dx=e.nativeEvent.pageX-sx.current,dy=e.nativeEvent.pageY-sy.current;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.5)shift(dx<0?1:-1)}}>
       <View style={{flexDirection:'row',marginBottom:6}}>{['M','T','W','T','F','S','S'].map((w,i)=><Text key={i} style={{flex:1,textAlign:'center',color:T.mu,fontSize:10,fontWeight:'700'}}>{w}</Text>)}</View>
       <div key={y+'-'+m} style={{animation:'kzcal .28s cubic-bezier(.2,.8,.2,1) both'}}>{Array.from({length:rows},(_,r)=><View key={r} style={{flexDirection:'row',marginTop:4}}>{cells.slice(r*7,r*7+7).map(c=>{const sel=c.k===date,td=c.k===today;

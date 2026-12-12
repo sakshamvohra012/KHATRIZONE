@@ -110,6 +110,7 @@ function IosNow({P,S,set,t,W,H,ins,pan,rootSt,setSOn}){
   const dotsBtn=<Pressable onPress={()=>P.setSheet(t.id)} hitSlop={10} style={{width:34,height:34,borderRadius:17,backgroundColor:'rgba(255,255,255,.2)',alignItems:'center',justifyContent:'center'}}><Feather name="more-horizontal" size={20} color="#fff"/></Pressable>;
   return <Animated.View style={[s.root,rootSt,{backgroundColor:bot}]} {...pan.panHandlers}>
     <LinearGradient colors={[top,mid,bot]} locations={[0,0.55,1]} style={{position:'absolute',left:0,right:0,top:0,bottom:0}}/>
+    <SongBg t={t} w={W} h={H}/>
     <View style={{alignItems:'center',paddingTop:ins.top+8}}><Pressable onPress={()=>P.setFs(false)} hitSlop={{top:12,bottom:14,left:60,right:60}}><View style={{width:70,height:5,borderRadius:3,backgroundColor:'rgba(255,255,255,.4)'}}/></Pressable>
       <Pressable onPress={P.close} hitSlop={10} style={{position:'absolute',right:18,top:ins.top+2,width:32,height:32,borderRadius:16,backgroundColor:'rgba(255,255,255,.2)',alignItems:'center',justifyContent:'center'}}><Feather name="x" size={17} color="#fff"/></Pressable></View>
     {view?<View style={{flex:1,paddingTop:14}}>

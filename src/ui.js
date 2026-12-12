@@ -52,7 +52,7 @@ const s=dyn(()=>iosMerge({
   statn:{color:T.tx,fontWeight:'800',fontSize:20,textTransform:'uppercase'},statl:{color:T.mu,fontWeight:'700',fontSize:8.5,letterSpacing:1.5,textTransform:'uppercase',marginTop:3},
   row:{flexDirection:'row',justifyContent:'space-between',paddingVertical:8,borderBottomWidth:StyleSheet.hairlineWidth,borderColor:T.line},
   ra:{color:T.tx,fontSize:11.5,fontWeight:'600'},rb:{color:T.tx,fontSize:11.5,fontWeight:'800',textTransform:'uppercase'},
-  sec:{color:T.mu,fontWeight:'800',fontSize:9,letterSpacing:2,textTransform:'uppercase',marginTop:18,marginBottom:6},
+  sec:{color:T.hi,fontWeight:'800',fontSize:9,letterSpacing:2,textTransform:'uppercase',marginTop:18,marginBottom:6},
   empty:{color:T.mu,fontWeight:'700',fontSize:11,letterSpacing:1,textTransform:'uppercase',textAlign:'center',marginVertical:10},
   ring:{width:62,height:62,borderRadius:31,borderWidth:5,borderColor:T.track,alignItems:'center',justifyContent:'center'},
   ringt:{color:T.tx,fontWeight:'800',fontSize:14},big:{color:T.tx,fontWeight:'800',fontSize:22},

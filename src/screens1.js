@@ -1,4 +1,4 @@
-import React,{useState,useRef} from 'react';
+import React,{useState,useRef,useEffect} from 'react';
 import {View,Text,Pressable,StyleSheet} from 'react-native';
 import {Card,Title,Cap,Btn,Chip,Field,Stat,Grid,Row,Sec,Empty,KzLine,Ring,fmtDur} from './ui';
 import {Feather} from '@expo/vector-icons';
@@ -9,15 +9,15 @@ import {kzPopFixSoon} from './popbg';
 import {FL,BF,QChips,SaveRow,DateField,TimeField,DatePill,parseTime,fmtTime,ds,addDays,pad,longDate} from './forms';
 
 const cl=m=>fmtTime(m).replace(/^0/,'');
-const DEMO_SET=[['Morning workout',420,480],['Breakfast & plan the day',495,525],['Deep work',540,660],['Lunch break',780,840],['Evening walk',1080,1110]];
-const demosFor=d=>DEMO_SET.map(([title,start,end],i)=>({id:'demo-'+d+'-'+i,title,start,end,status:'pending',demo:true,date:d}));
+const DEMO_SET=[['Morning workout',420,480],['Breakfast & plan the day',495,525],['Deep work',540,660],['Lunch break',780,840],['Evening walk',1080,1110],['Team catch-up call',660,690],['Reply to emails',690,720],['Study session',900,1000],['Gym stretching',1140,1170],['Dinner',1215,1260],['Read a book',1290,1335],['Plan tomorrow',1350,1380]];
+const demosFor=d=>[].map(([title,start,end],i)=>({id:'demo-'+d+'-'+i,title,start,end,status:'pending',demo:true,date:d}));
 const DEMO={id:'demo',title:'Demo task',start:540,end:600,note:'This is a demo. Add a task to hide it.',status:'pending',demo:true};
 const dur=t=>t.end==null?0:Math.max(0,t.end-t.start);
 const num=t=>parseFloat(t)||0;
 const lbl=()=>({color:T.tx,fontWeight:'800',fontSize:12,letterSpacing:1,textTransform:'uppercase'});
 
 export function TaskCard({t,onStatus,onDel}){
-  const col=t.status==='done'?'#30d158':t.status==='running'?'#ff9f0a':T.red;
+  const col=t.status==='done'?'#22c55e':t.status==='running'?'#cfe8ff':'#e5383b';
   return <View style={T.ios?{paddingVertical:T.kz?15.12:14,paddingHorizontal:0,borderBottomWidth:T.kz?1:StyleSheet.hairlineWidth,borderBottomColor:T.kz?T.sep:T.line}:{backgroundColor:T.row,borderWidth:1,borderColor:T.line,borderRadius:14,padding:12,marginBottom:8}}>
     <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center'}}>
       <View style={{flex:1}}><Text style={T.ios?{color:T.tx,fontSize:16,fontWeight:'600',textAlign:'left'}:[lbl(),glow]}>{t.title}</Text>
@@ -71,19 +71,28 @@ function Chip2({label,onPress,dim,round,on}){return <Pressable onPress={onPress}
 const RowL=({a,children,last})=><View style={{flexDirection:'row',alignItems:'center',paddingVertical:9,borderBottomWidth:last?0:StyleSheet.hairlineWidth,borderColor:T.line}}><Text style={{color:T.mu,fontWeight:'800',fontSize:10,letterSpacing:1.3,width:86,textTransform:'uppercase'}}>{a}</Text><View style={{flex:1,flexDirection:'row',justifyContent:'space-between',alignItems:'center'}}>{children}</View></View>;
 const Val=({children})=><Text style={[{color:T.tx,fontWeight:'800',fontSize:13,letterSpacing:.5,textTransform:'uppercase'},glow]}>{children}</Text>;
 function Elapsed({from}){const [n,setN]=useState(Date.now());React.useEffect(()=>{const i=setInterval(()=>setN(Date.now()),1000);return()=>clearInterval(i)},[]);return <>{hms(n-from)}</>}
+const stCol=(t,date)=>{if(t.status==='done')return '#22c55e';if(t.status==='running')return '#cfe8ff';try{const [y,m,d]=String(t.date||date).split('-').map(Number);if(Date.now()<new Date(y,m-1,d,0,0).getTime()+(t.start||0)*60000)return '#fbbf24'}catch(e){}return '#e5383b'};
 export function TaskPill({t,date}){
   const {s,set}=useStore();const [mode,setMode]=useState(null);const [note,setNote]=useState(t.note||'');
-  const col=t.status==='done'?'#30d158':t.status==='running'?'#ff9f0a':T.red;const label=t.status==='running'?'ongoing':t.status;
+  const [,tick]=useState(0);useEffect(()=>{const i=setInterval(()=>tick(x=>x+1),1000);return()=>clearInterval(i)},[]);
+  const upcoming=t.status==='pending'&&(()=>{try{const [y,m,d]=String(t.date||date).split('-').map(Number);return Date.now()<new Date(y,m-1,d,0,0).getTime()+(t.start||0)*60000}catch(e){return false}})();
+  const abs=x=>{try{const [y,m,d]=String(x.date||date).split('-').map(Number);return new Date(y,m-1,d).getTime()+(x.start||0)*60000}catch(e){return 0}};
+  const nowT=Date.now(),pend=(s.tasks||[]).filter(x=>x.status==='pending'),fut=pend.filter(x=>abs(x)>nowT),pastL=pend.filter(x=>abs(x)<=nowT);
+  const nextId=fut.length?fut.reduce((a,b)=>abs(b)<abs(a)?b:a).id:null,lateId=pastL.length?pastL.reduce((a,b)=>abs(b)>abs(a)?b:a).id:null;
+  const kind=t.status!=='pending'?null:abs(t)>nowT?(t.id===nextId?'next':'up'):(t.id===lateId?'late':'miss');
+  const hm=(()=>{const m=t.start||0,h=Math.floor(m/60),r=m%60;return ((h%12)||12)+':'+String(r).padStart(2,'0')+' '+(h<12?'AM':'PM')})();
+  const col=t.status==='done'?'#22c55e':t.status==='running'?'#cfe8ff':kind==='miss'?'#e5383b':upcoming?'#fbbf24':'#e5383b';const label=t.status==='running'?'ongoing':kind==='miss'?'missed':upcoming?'upcoming':t.status;const tc=s.look.tc===undefined?'T':s.look.tc;const bn=(()=>{const fm=m=>{const q=Math.max(0,Math.floor(m*60)),h=Math.floor(q/3600),r=Math.floor(q%3600/60),c=q%60;return [h?h+'h':'',r?r+'m':'',c?c+'s':''].filter(Boolean).join(' ')||'0s'};if(t.status==='done')return {v:fm(t.aStart&&t.aEnd?(t.aEnd-t.aStart)/60000:actualMin(t)),l:'took'};try{const [y,mo,d]=String(t.date||date).split('-').map(Number);const b0=new Date(y,mo-1,d).getTime();const st=b0+(t.start||0)*60000,en=t.end!=null?b0+t.end*60000:null,n=Date.now();if(t.status==='running')return {v:fm((n-(t.aStart||n))/60000),l:'ongoing'};if(kind==='up')return {v:'in '+fm((st-n)/60000),l:''};if(kind==='miss')return {v:'Missed',l:fm((n-st)/60000)+' late'};return n<st?{v:fm((st-n)/60000),l:'to go'}:{v:fm((n-st)/60000),l:'late'}}catch(e){return {v:'',l:label}}})();
+  const tl=(()=>{if(t.status==='done')return 'done';if(t.status==='running')return 'ongoing';try{const [y,m,d]=String(t.date||date).split('-').map(Number);const dm=Math.round((new Date(y,m-1,d).getTime()+(t.start||0)*60000-Date.now())/60000),a=Math.abs(dm),h=Math.floor(a/60),r=a%60,f=h?h+'h'+(r?' '+r+'m':''):r+'m';return dm>0?'in '+f:'late '+f}catch(e){return label}})();
   // demo task becomes a real task the first time you act on it
   const apply=(fn)=>{const id=t.id;set(p=>{const list=p.tasks.some(x=>x.id===id)?p.tasks:[...p.tasks,{...t,demo:false,date}];return {tasks:list.map(x=>{if(x.id!==id)return x;const n=fn(x);return {...x,...n,hist:[...(x.hist||[]),snap(x)].slice(-20),redo:[]}})}})};
   const undo=()=>set(p=>({tasks:p.tasks.map(x=>x.id===t.id&&x.hist&&x.hist.length?{...x,...x.hist[x.hist.length-1],hist:x.hist.slice(0,-1),redo:[...(x.redo||[]),snap(x)]}:x)}));
   const redo=()=>set(p=>({tasks:p.tasks.map(x=>x.id===t.id&&x.redo&&x.redo.length?{...x,...x.redo[x.redo.length-1],redo:x.redo.slice(0,-1),hist:[...(x.hist||[]),snap(x)]}:x)}));
   const now=()=>Date.now();
-  const head=({toggle,on})=><Pressable onPress={toggle} style={T.kz?{paddingVertical:15.12}:T.ios?{paddingVertical:14}:{padding:12}}><View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center'}}>
-    <View style={{flex:1}}><Text style={T.ios?{color:T.ct,fontSize:16,fontWeight:'600',textAlign:'left',alignSelf:'flex-start'}:[lbl(),glow]}>{t.title}</Text>
-      <Text style={{color:T.ios?T.ct:T.tx,fontSize:T.ios?13:10,fontWeight:T.ios?'500':'700',marginTop:5}}>{t.status==='running'?cl(minOf(t.aStart))+' – ___  |  ':cl(t.start)+(t.end!=null?' – '+cl(t.end)+'  |  '+fmtDur(dur(t)):'')}{t.status==='running'?<Elapsed from={t.aStart}/>:null}</Text>
+  const head=({toggle,on})=><Pressable onPress={toggle} style={[T.kz?{paddingVertical:15.12}:T.ios?{paddingVertical:14}:{padding:12},tc==='A'&&{borderLeftWidth:2,borderLeftColor:col+'aa',paddingLeft:12},tc==='B'&&{backgroundColor:col+'12',borderRadius:12,paddingHorizontal:14,marginVertical:4},tc==='E'&&{backgroundImage:'linear-gradient(90deg,'+col+'1f,transparent 45%)',borderRadius:10,paddingHorizontal:14},tc==='G'&&{borderLeftWidth:2,borderLeftColor:col+'cc',backgroundImage:'linear-gradient(90deg,'+col+'1a,transparent 60%)',paddingHorizontal:14,borderRadius:4},tc==='J'&&{paddingLeft:22},tc==='K'&&{borderWidth:1,borderColor:col+'55',borderRadius:14,paddingHorizontal:14,marginVertical:4},tc==='L'&&{borderRightWidth:2,borderRightColor:col+'aa',paddingRight:12}]}>{tc==='J'?<View style={{position:'absolute',left:3,top:0,bottom:0,width:1,backgroundColor:col+'55'}}/>:null}{tc==='J'?<View style={{position:'absolute',left:0,top:'50%',marginTop:-3.5,width:7,height:7,borderRadius:4,backgroundColor:col,boxShadow:'0 0 8px '+col}}/>:null}<View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center'}}>
+    <View style={{flex:1}}><View style={{flexDirection:'row',alignItems:'center'}}>{tc==='C'?<View style={{width:7,height:7,borderRadius:4,backgroundColor:col,marginRight:10}}/>:null}<Text style={T.ios?{color:tc==='H'?col:T.hi,fontSize:16,fontWeight:'600',textAlign:'left',alignSelf:'flex-start'}:[lbl(),glow]}>{t.title}</Text></View>{tc==='I'?<View style={{width:22,height:2,borderRadius:1,backgroundColor:col,marginTop:6}}/>:null}
+      <Text style={{color:tc==='D'?col+'dd':T.ios?T.ct:T.tx,fontSize:T.ios?13:10,fontWeight:T.ios?'500':'700',marginTop:5}}>{t.status==='running'?cl(minOf(t.aStart))+' – ___  |  ':cl(t.start)+(t.end!=null?' – '+cl(t.end)+'  |  '+(s.look.caps==='normal'?fmtDur(dur(t)).toLowerCase():fmtDur(dur(t))):'')}{t.status==='running'?<Elapsed from={t.aStart}/>:null}{tc==='Q'?<Text style={{color:col,fontWeight:'800'}}>{'   ·   '+label}</Text>:null}</Text>
       {t.note&&!T.kz?<Text style={{color:T.mu,fontSize:10,marginTop:4}}>{t.note}</Text>:null}</View>
-    <StatusBadge col={col} label={label}/></View></Pressable>;
+    {tc==='T'?<View style={{marginLeft:10,alignItems:'flex-end',flexDirection:t.status==='done'?'column-reverse':'column'}}><Text style={{color:col,fontWeight:'800',fontSize:kind==='up'?14:19,lineHeight:22,opacity:kind==='up'?.65:1}}>{bn.v}</Text><Text style={{color:col,fontWeight:'800',fontSize:8.5,letterSpacing:1.3,textTransform:'uppercase',marginTop:t.status==='done'?0:2,marginBottom:t.status==='done'?2:0}}>{bn.l}</Text></View>:tc==='Q'?null:tc==='O'?<Feather name={t.status==='done'?'check-circle':t.status==='running'?'play-circle':upcoming?'clock':'alert-circle'} size={20} color={col} style={{marginLeft:10}}/>:tc==='N'?<View style={{flexDirection:'row',alignItems:'center',marginLeft:10}}><View style={{width:6,height:6,borderRadius:3,backgroundColor:col,marginRight:7}}/><Text style={{color:col,fontWeight:'800',fontSize:10.5,letterSpacing:1.4,textTransform:'uppercase'}}>{label}</Text></View>:tc==='R'?<View style={{marginLeft:10,borderWidth:1,borderColor:col+'88',borderRadius:8,paddingVertical:2,paddingHorizontal:7}}><Text style={{color:col,fontWeight:'800',fontSize:9,letterSpacing:1.2,textTransform:'uppercase'}}>{label}</Text></View>:tc?<Text style={{color:col,fontWeight:'800',fontSize:10.5,letterSpacing:1.4,textTransform:'uppercase',marginLeft:10}}>{tc==='P'?tl:label}</Text>:<StatusBadge col={col} label={label}/>}</View></Pressable>;
   return <Pill style={{marginBottom:T.ios?0:8}} headNode={head}>{({close})=><View>
     <RowL a="Scheduled"><Val>{cl(t.start)}{t.end!=null?' – '+cl(t.end):''}</Val><Val>{t.end!=null?fmtDur(dur(t)):''}</Val></RowL>
     <RowL a="Actual">{t.status==='pending'?<Val>Not started</Val>:t.status==='running'?<><Val>{cl(minOf(t.aStart))} – ___</Val><Val><Elapsed from={t.aStart}/></Val></>:<><Val>{t.aStart?cl(minOf(t.aStart))+' – '+cl(minOf(t.aEnd)):cl(t.start)+(t.end!=null?' – '+cl(t.end):'')}</Val><Val>{fmtDur(actualMin(t))}</Val></>}</RowL>
@@ -102,7 +111,7 @@ export function TaskPill({t,date}){
 export function Daily({sub,date,setDate}){
   const {s,set}=useStore();
   const [menu,setMenu]=useState(false);const [calOpen,setCalOpen]=useState(false);const [pop,setPop]=useState(0);const sel=menu||pop>0;const popSt=on=>setPop(c=>Math.max(0,c+(on?1:-1)));const addRef=useRef(null),jumpRef=useRef(null);
-  const day=[...s.tasks.filter(t=>t.date===date),...(T.kz?demosFor(date).filter(d=>!s.tasks.some(x=>x.id===d.id)):[])].sort((a,b)=>a.start-b.start);const list=T.kz?day:(s.tasks.length?day:[DEMO]);
+  const day=[...s.tasks.filter(t=>t.date===date&&!String(t.id).startsWith('demo-')),...(T.kz?demosFor(date).filter(d=>!s.tasks.some(x=>x.id===d.id)):[])].sort((a,b)=>a.start-b.start);const list=T.kz?day:(s.tasks.length?day:[DEMO]);
   const sched=list.reduce((a,t)=>a+dur(t),0);const done=list.filter(t=>t.status==='done');const run=list.filter(t=>t.status==='running');
   const pct=list.length?Math.min(100,(done.length+run.length*0.5)/list.length*100):0;const doneMin=done.reduce((a,t)=>a+(t.aStart&&t.aEnd?actualMin(t):dur(t)),0);
   const cycle=t=>{const n={pending:'running',running:'done',done:'pending'}[t.status];set(p=>({tasks:(p.tasks.some(x=>x.id===t.id)?p.tasks:[...p.tasks,{...t,demo:false}]).map(x=>x.id===t.id?{...x,status:n}:x)}))};
@@ -129,10 +138,10 @@ export function Daily({sub,date,setDate}){
         <View>
         <Pressable onPress={()=>{setMenu(m=>!m);kzPopFixSoon()}} hitSlop={8} style={{width:44,height:32,alignItems:'center',justifyContent:'center',marginRight:0}}><Feather name="more-horizontal" size={22} color={calOpen?T.onhi:sel?T.hi:T.un}/></Pressable>
         {menu?<><div onClick={()=>setMenu(false)} style={{position:'fixed',top:0,left:0,right:0,bottom:0,zIndex:-1}}/>
-        <div style={{position:'absolute',right:0,top:38,width:196,zIndex:5,transformOrigin:'top right',animation:'kzmenu .18s cubic-bezier(.2,.8,.2,1) both'}}>
+        <div style={{position:'absolute',right:0,top:38,width:196,zIndex:5,transformOrigin:'top right',animation:(T.calQuick?'kzmenu .5s cubic-bezier(.32,.72,0,1) both':'kzmenu .38s cubic-bezier(.4,0,.2,1) both')}}>
         <View dataSet={{kzpop:'menu'}} style={{borderRadius:18,backgroundColor:T.sheet,borderWidth:1,borderColor:T.sep,overflow:'hidden',shadowColor:T.hi,shadowOpacity:.22,shadowRadius:22,shadowOffset:{width:0,height:10}}}>
           {[['Add task','plus',addRef],['Jump tasks','skip-forward',jumpRef]].map(([n,ic,r],i)=><Pressable key={n} onPress={()=>{setMenu(false);setTimeout(()=>r.current&&r.current.open(),0)}} style={({pressed})=>({flexDirection:'row',alignItems:'center',paddingHorizontal:16,paddingVertical:15,borderTopWidth:i?1:0,borderTopColor:T.sep,backgroundColor:pressed?T.sep:'transparent'})}><Feather name={ic} size={17} color={T.hi}/><Text style={{color:T.ct,fontSize:13,fontWeight:'800',letterSpacing:1.2,textTransform:'uppercase',marginLeft:13}}>{n}</Text></Pressable>)}</View></div></>:null}</View></View>:null}
-      {list.map((t,i)=><View key={t.id}>{T.kz&&i?<View style={{height:1,backgroundColor:T.sep,marginHorizontal:2}}/>:null}<TaskPill t={t} date={date}/></View>)}
+      {list.map((t,i)=><View key={t.id}>{T.kz&&i?((s.look.tc===undefined?'T':s.look.tc)==='F'?<div style={{height:1,margin:'0 2px',background:'linear-gradient(90deg,'+stCol(list[i-1],date)+'00,'+stCol(list[i-1],date)+'88,'+stCol(list[i-1],date)+'00)'}}/>:<View style={{height:1,backgroundColor:T.sep,marginHorizontal:2}}/>):null}<TaskPill t={t} date={date}/></View>)}
       {T.kz&&!list.length?<Text style={{color:T.ct,fontSize:T.ios?16:15,fontWeight:T.ios?'600':'700',textAlign:'center',paddingTop:15.12,paddingBottom:16.6}}>No tasks added</Text>:null}
       {T.kz&&!list.length?<KzLine/>:null}
       {T.kz?null:<Pill label="Jump tasks" style={{marginTop:2}}>{({close})=><JumpForm tasks={day} onJump={jump} close={close}/>}</Pill>}
