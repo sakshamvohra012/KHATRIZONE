@@ -92,7 +92,7 @@ export function TaskPill({t,date}){
 export function Daily({sub,date,setDate}){
   const {s,set}=useStore();
   const [menu,setMenu]=useState(false);const addRef=useRef(null),jumpRef=useRef(null);
-  const day=s.tasks.filter(t=>t.date===date).sort((a,b)=>a.start-b.start);const list=s.tasks.length?day:[DEMO];
+  const day=s.tasks.filter(t=>t.date===date).sort((a,b)=>a.start-b.start);const list=T.kz?day:(s.tasks.length?day:[DEMO]);
   const sched=list.reduce((a,t)=>a+dur(t),0);const done=list.filter(t=>t.status==='done');const run=list.filter(t=>t.status==='running');
   const doneMin=done.reduce((a,t)=>a+(t.aStart&&t.aEnd?actualMin(t):dur(t)),0);
   const cycle=t=>{if(t.demo)return;const n={pending:'running',running:'done',done:'pending'}[t.status];set(p=>({tasks:p.tasks.map(x=>x.id===t.id?{...x,status:n}:x)}))};
@@ -122,6 +122,7 @@ export function Daily({sub,date,setDate}){
         {menu?<View style={{position:'absolute',right:0,top:34,width:190,borderRadius:14,backgroundColor:'rgba(28,28,30,0.96)',borderWidth:1,borderColor:'rgba(255,255,255,0.12)',overflow:'hidden',shadowColor:'#000',shadowOpacity:.5,shadowRadius:16,shadowOffset:{width:0,height:8}}}>
           {[['Add task','plus',addRef],['Jump tasks','skip-forward',jumpRef]].map(([n,ic,r],i)=><Pressable key={n} onPress={()=>{setMenu(false);setTimeout(()=>r.current&&r.current.open(),0)}} style={{flexDirection:'row',alignItems:'center',paddingHorizontal:16,paddingVertical:14,borderTopWidth:i?1:0,borderTopColor:'rgba(255,255,255,0.12)'}}><Feather name={ic} size={16} color="#fff"/><Text style={{color:'#fff',fontSize:15,fontWeight:'700',marginLeft:12}}>{n}</Text></Pressable>)}</View>:null}</View></View>:null}
       {list.map(t=><TaskPill key={t.id} t={t} date={date}/>)}
+      {T.kz&&!list.length?<Text style={{color:T.tx,fontSize:15,fontWeight:'700',textAlign:'center',paddingVertical:26}}>No tasks added</Text>:null}
       {T.kz?null:<Pill label="Jump tasks" style={{marginTop:2}}>{({close})=><JumpForm tasks={day} onJump={jump} close={close}/>}</Pill>}
     </Card>
     <Card><Title>Today's stats overview</Title>
