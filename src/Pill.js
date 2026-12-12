@@ -6,17 +6,17 @@ import {T,glow,dyn,PH,iosMerge} from './theme';
 import {tick} from './haptic';
 import {Feather} from '@expo/vector-icons';
 import {SheetPortal} from './PillSheet';
-const KzLine=()=>T.kz?<View style={{height:1,backgroundColor:T.sep}}/>:null;
+const KzLine=()=>null;
 const CORNER=330,R=16;
 // Duration scales with the box height so every pill opens/closes at the same visual speed (big pill = longer, small = shorter)
 const totalMs=h=>CORNER+Math.max(340,Math.min(1500,h*3.6));
 // ONE shared value p (0 closed .. 1 open). Corners and box both derive from p, so reversing mid-way is seamless.
-export const Pill=forwardRef(function Pill({label,children,style,small,headNode,chip,onOpen,pad,nobleed},ref){
+export const Pill=forwardRef(function Pill({label,children,style,small,headNode,chip,onOpen,onState,pad,nobleed},ref){
   const p=useSharedValue(0);const goal=useRef(0);const [H,setH]=useState(0);const [on,setOn]=useState(false);
   const depth=useContext(Depth);const top=T.apple&&depth===0;const bleed=top&&!nobleed;
-  const sp=useSharedValue(0.34);const Hr=useRef(0);
+  const osRef=useRef(onState);osRef.current=onState;const sp=useSharedValue(0.34);const Hr=useRef(0);
   const modeRef=useRef(false);
-  const go=useCallback(t=>{goal.current=t;setOn(t===1);if(modeRef.current)return;
+  const go=useCallback(t=>{goal.current=t;setOn(t===1);if(osRef.current)osRef.current(t===1);if(modeRef.current)return;
     const D=totalMs(Hr.current||120);const s=CORNER/D;
     runOnUI(()=>{'worklet';sp.value=s;p.value=withTiming(t,{duration:Math.max(120,D*Math.abs(t-p.value)),easing:Easing.linear})})()},[p,sp]);
   modeRef.current=T.ios&&depth===0;
@@ -32,14 +32,14 @@ export const Pill=forwardRef(function Pill({label,children,style,small,headNode,
   const inner=useAnimatedStyle(()=>({opacity:interpolate(p.value,[sp.value+(1-sp.value)*0.35,1],[0,1],Extrapolation.CLAMP)}));
   const sheetMode=T.ios&&depth===0;
   if(sheetMode)return <Depth.Provider value={depth+1}><View style={[style,bleed&&{marginHorizontal:-16},T.kz&&{marginTop:0,marginBottom:0}]}>
-    <Animated.View style={[st.head,head,chip&&{borderRadius:16},top&&{paddingHorizontal:nobleed?22:16}]}>
+    <Animated.View style={[st.head,head,chip&&{borderRadius:16},top&&{paddingHorizontal:nobleed?22:16},T.tglow&&{overflow:'visible'}]}>
       {headNode?headNode({toggle,on}):<Pressable onPress={toggle} style={({pressed})=>[st.hp,pressed&&{opacity:.78}]} android_ripple={null}><Text style={[st.t,glow]}>{label}</Text>{T.kz?null:<Feather name="chevron-right" size={18} color={T.mu}/>}</Pressable>}
     </Animated.View>
     {on?<SheetPortal title={label||''} onClose={()=>go(0)}><Depth.Provider value={depth+1}>{typeof children==='function'?children({close:()=>go(0)}):children}</Depth.Provider></SheetPortal>:null}
     <KzLine/>
   </View></Depth.Provider>;
   return <Depth.Provider value={depth+1}><View style={[style,bleed&&{marginHorizontal:-16},T.kz&&{marginTop:0,marginBottom:0}]}>
-    <Animated.View style={[st.head,head,chip&&{borderRadius:16},top&&{paddingHorizontal:nobleed?22:16}]}>
+    <Animated.View style={[st.head,head,chip&&{borderRadius:16},top&&{paddingHorizontal:nobleed?22:16},T.tglow&&{overflow:'visible'}]}>
       {headNode?headNode({toggle,on}):<Pressable onPress={toggle} style={({pressed})=>[st.hp,pressed&&{opacity:.78,transform:[{scale:.985}]}]} android_ripple={null}><Text style={[st.t,glow]}>{label}</Text>{T.kz?null:T.ios?<Animated.View style={chev}>{T.kz?null:<Feather name="chevron-right" size={18} color={T.mu}/>}</Animated.View>:null}</Pressable>}
     </Animated.View>
     <Animated.View style={[st.box,box]} pointerEvents={on?'auto':'none'}>

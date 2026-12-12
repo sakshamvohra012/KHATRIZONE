@@ -4,16 +4,16 @@ import {LinearGradient} from 'expo-linear-gradient';
 import {Feather} from '@expo/vector-icons';
 import {T,glow,dyn,PH,iosMerge} from './theme';
 
-export const KzLine=()=>T.kz?<View style={{height:1,backgroundColor:T.sep}}/>:null;
+export const KzLine=()=>null;
 export const Card=({children,style})=><LinearGradient colors={T.ios&&T.lay!=='box'?['transparent','transparent']:T.card} style={[s.card,style]}>{children}</LinearGradient>;
-export const Title=({children,style})=><Text style={[s.title,glow,style]}>{children}</Text>;
+export const Title=({children,style})=><Text style={[s.title,glow,T.kz&&{color:T.hi,textAlign:'center',alignSelf:'stretch'},style]}>{children}</Text>;
 export const CapKeep=({children,style})=><Text style={[s.cap,style]}>{children}</Text>;
 export const Cap=({children,style})=>T.kz?null:<Text style={[s.cap,style]}>{children}</Text>;
 export const Btn=({label,onPress,style,small,icon})=><Pressable onPress={onPress} style={({pressed})=>[s.btn,small&&{minHeight:0,paddingVertical:9,paddingHorizontal:16},pressed&&{opacity:.72,transform:[{scale:.985}]},style]}>
   {icon?<Feather name={icon} size={14} color={T.tx} style={{marginRight:8}}/>:null}<Text style={[s.btnt,glow,small&&{fontSize:11}]}>{label}</Text></Pressable>;
-export const Chip=({label,on,onPress,style})=><Pressable onPress={onPress} style={[s.chip,on&&(T.ios?{backgroundColor:'#636366'}:{borderColor:'#fff',borderWidth:2}),style]}><Text style={[s.chipt,glow]}>{label}</Text></Pressable>;
-export const Field=({style,...p})=><TextInput placeholderTextColor="#77777c" {...p} style={[s.field,style]}/>;
-export const Stat=({n,l,style})=><View style={[s.stat,style]}><Text style={[s.statn,glow]}>{n}</Text><Text style={s.statl}>{l}</Text></View>;
+export const Chip=({label,on,onPress,style})=><Pressable onPress={onPress} style={[s.chip,on&&(T.ios?{backgroundColor:T.light?'#d6d6da':'#636366'}:{borderColor:'#fff',borderWidth:2}),style]}><Text style={[s.chipt,glow]}>{label}</Text></Pressable>;
+export const Field=({style,...p})=><TextInput placeholderTextColor="#77777c" {...p} style={[s.field,T.kz&&{borderWidth:1,borderColor:T.sep,borderRadius:14,backgroundColor:T.light?'rgba(0,0,0,.03)':'rgba(255,255,255,.03)',paddingHorizontal:14,color:T.ct},style]}/>;
+export const Stat=({n,l,style})=><View style={[s.stat,style]}><Text style={[s.statn,glow,T.kz&&{color:T.ct}]}>{n}</Text><Text style={[s.statl,T.kz&&{color:T.ct}]}>{l}</Text></View>;
 export const Grid=({children,cols=3})=>{const a=React.Children.toArray(children);const rows=[];for(let i=0;i<a.length;i+=cols)rows.push(a.slice(i,i+cols));
   return <View>{rows.map((r,i)=><View key={i} style={{flexDirection:'row',gap:8,marginTop:i?8:0}}>{r.map((c,j)=><View key={j} style={{flex:1}}>{c}</View>)}</View>)}</View>};
 export const Row=({a,b,onPress})=><Pressable onPress={onPress} style={s.row}><Text style={s.ra}>{a}</Text><Text style={[s.rb,glow]}>{b}</Text></Pressable>;

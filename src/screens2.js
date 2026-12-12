@@ -132,7 +132,7 @@ export function MiniPlayer(){const P=usePlayer();const [p,d]=usePos();if(!P||!P.
     <View style={{position:'absolute',left:0,bottom:0,height:3,width:(f*100)+'%',backgroundColor:T.accent}}/></Pressable>}
 
 export function SettingsView({sub}){
-  const {s,set}=useStore();const L=s.look;const [tab,setTab]=useState('Color');const [hex,setHex]=useState(L.accent);const [mode,setMode]=useState('custom');const [pin,setPin]=useState('');
+  const {s,set}=useStore();const L=s.look;const [tab,setTab]=useState('Mode');const [hex,setHex]=useState(L.accent);const [mode,setMode]=useState('custom');const [pin,setPin]=useState('');
   const setL=o=>set(p=>({look:{...p.look,...o}}));const pick=c=>{setL({accent:c,fade:false});setHex(c)};
   const dayN=['MON','TUE','WED','THU','FRI','SAT','SUN'];const fm=n=>new Date(n).toLocaleString();
   if(sub===1){const u=s.usage;const days=Object.keys(u.days);const hrs=[...Array(24)].map((_,h)=>u.hours?.[h]||0);const hmx=Math.max(1,...hrs);const peak=hrs.indexOf(Math.max(...hrs));
@@ -151,13 +151,15 @@ export function SettingsView({sub}){
   const [r,g,b]=hex2rgb(L.accent);const [h,sa,li]=rgb2hsl(r,g,b);const fromRgb=(R,G,B)=>pick('#'+hex2(R)+hex2(G)+hex2(B));
   const presets=['#dadada','#ff453a','#ff9f0a','#ffd60a','#30d158','#0a84ff','#bf5af2','#ff375f'];
   return <Card style={{padding:0,overflow:'hidden'}}>
-    <View style={{flexDirection:'row',borderBottomWidth:1,borderColor:T.line}}>{['Color','Glow','Look'].map(x=><Pressable key={x} onPress={()=>setTab(x)} style={{flex:1,paddingVertical:14,alignItems:'center',backgroundColor:tab===x?T.chip:'transparent'}}><Text style={{color:tab===x?T.tx:T.mu,fontWeight:'800',fontSize:10,letterSpacing:1.2,textTransform:'uppercase'}}>{x}</Text></Pressable>)}</View>
+    <View style={{flexDirection:'row',borderBottomWidth:1,borderColor:T.line}}>{['Mode','Color','Glow','Look'].map(x=><Pressable key={x} onPress={()=>setTab(x)} style={{flex:1,paddingVertical:14,alignItems:'center',backgroundColor:tab===x?T.chip:'transparent'}}><Text style={{color:tab===x?T.tx:T.mu,fontWeight:'800',fontSize:10,letterSpacing:1.2,textTransform:'uppercase'}}>{x}</Text></Pressable>)}</View>
     <View style={{padding:12}}>
+    {tab==='Mode'?<View style={{flexDirection:'row',gap:8}}>{[['Glow','glow'],['Dark','dark'],['Light','light']].map(([n,v])=><Chip key={v} label={n} on={(L.mode||'glow')===v} onPress={()=>setL(v==='glow'?{mode:v}:{mode:v,accent:'#dadada',fade:false,hi:'auto'})}/>)}</View>:null}
     {tab==='Color'?<ColorPanel L={L} setL={setL} pick={pick} hex={hex} setHex={setHex}/>:null}
     {tab==='Background'?<View style={{flexDirection:'row',gap:8}}>{[['Designed','designed'],['Plain','plain']].map(([n,v])=><Chip key={v} label={n} on={L.bg===v} onPress={()=>setL({bg:v})}/>)}</View>:null}
     {tab==='Style'?<View><View style={{flexDirection:'row',gap:8}}>{[['Classic','classic'],['iOS','ios'],['Testing','kz']].map(([n,v])=><Chip key={v} label={n} on={(L.ui||'classic')===v} onPress={()=>setL({ui:v})}/>)}</View>
       {L.ui==='ios'?<View style={{flexDirection:'row',flexWrap:'wrap',gap:8,marginTop:12}}>{[['Boxed','box'],['No outer cards','inset'],['Edge to edge','full'],['Apple Music','apple']].map(([n,v])=><Chip key={v} label={n} on={(L.lay||'box')===v} onPress={()=>setL({lay:v})}/>)}</View>:null}</View>:null}
-    {tab==='Glow'?<View style={{flexDirection:'row',gap:8}}>{[['Off',false],['On',true]].map(([n,v])=><Chip key={n} label={n} on={L.glow===v} onPress={()=>setL({glow:v})}/>)}</View>:null}
+    {tab==='Glow'?<View><View style={{flexDirection:'row',gap:8}}>{[['Off',false],['On',true]].map(([n,v])=><Chip key={n} label={n} on={L.glow===v} onPress={()=>setL({glow:v})}/>)}</View>
+      <Text style={{color:T.mu,fontWeight:'800',fontSize:10,letterSpacing:1.2,marginTop:16,marginBottom:8}}>Text & icon glow</Text><View style={{flexDirection:'row',gap:8}}>{[['Off',false],['On',true]].map(([n,v])=><Chip key={n} label={n} on={!!L.tglow===v} onPress={()=>setL({tglow:v})}/>)}</View></View>:null}
     {tab==='Look'?<View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>{[['Off',false],['On',true]].map(([n,v])=><Chip key={n} label={'Auto fade '+n} on={!!L.fade===v} onPress={()=>setL({fade:v})}/>)}</View>:null}
     </View></Card>}
 

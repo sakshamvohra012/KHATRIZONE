@@ -8,6 +8,8 @@ import {T,glow} from './theme';
 import {FL,BF,QChips,SaveRow,DateField,TimeField,DatePill,parseTime,fmtTime,ds,addDays,pad,longDate} from './forms';
 
 const cl=m=>fmtTime(m).replace(/^0/,'');
+const DEMO_SET=[['Morning workout',420,480],['Breakfast & plan the day',495,525],['Deep work',540,660],['Lunch break',780,840],['Evening walk',1080,1110]];
+const demosFor=d=>DEMO_SET.map(([title,start,end],i)=>({id:'demo-'+d+'-'+i,title,start,end,status:'pending',demo:true,date:d}));
 const DEMO={id:'demo',title:'Demo task',start:540,end:600,note:'This is a demo. Add a task to hide it.',status:'pending',demo:true};
 const dur=t=>t.end==null?0:Math.max(0,t.end-t.start);
 const num=t=>parseFloat(t)||0;
@@ -56,7 +58,10 @@ const hms=ms=>{const t=Math.max(0,Math.floor(ms/1000));return pad(Math.floor(t/3
 const actualMin=t=>t.aStart&&t.aEnd?Math.max(0,Math.round((t.aEnd-t.aStart)/60000)):t.status==='done'?dur(t):0;
 const SNAP=['status','aStart','aEnd','note','title','start','end','date'];
 const snap=t=>{const o={};SNAP.forEach(k=>o[k]=t[k]);return o};
-function Chip2({label,onPress,dim,round,on}){return <Pressable onPress={onPress} disabled={dim} style={[{backgroundColor:T.chip,borderWidth:1,borderColor:T.lineHi,borderRadius:16,paddingVertical:8,paddingHorizontal:round?0:13,minWidth:round?38:0,height:round?38:undefined,alignItems:'center',justifyContent:'center',opacity:dim?.45:1},on&&{borderColor:'#fff'}]}>
+const StatusBadge=({col,label})=>T.kz?<View style={{flexDirection:'row',alignItems:'center',backgroundColor:col+'1f',borderWidth:1,borderColor:col+'66',borderRadius:20,paddingVertical:5,paddingLeft:9,paddingRight:12,boxShadow:'0 0 14px '+col+'2e, inset 0 0 10px '+col+'14'}}>
+  <View style={{width:6,height:6,borderRadius:3,backgroundColor:col,marginRight:7,boxShadow:'0 0 7px '+col}}/><Text style={{color:col,fontWeight:'800',fontSize:10,letterSpacing:1.3,textTransform:'uppercase'}}>{label}</Text></View>:
+  <View style={{backgroundColor:col,borderRadius:12,paddingVertical:4,paddingHorizontal:10}}><Text style={{color:'#fff',fontWeight:'800',fontSize:9,letterSpacing:1,textTransform:'uppercase'}}>{label}</Text></View>;
+function Chip2({label,onPress,dim,round,on}){return <Pressable onPress={onPress} disabled={dim} style={[{backgroundColor:T.chip,borderWidth:1,borderColor:T.lineHi,borderRadius:16,paddingVertical:8,paddingHorizontal:round?0:13,minWidth:round?38:0,height:round?38:undefined,alignItems:'center',justifyContent:'center',opacity:dim?.45:1},on&&{borderColor:T.light?'#000':'#fff'}]}>
   <Text style={[{color:T.tx,fontWeight:'800',fontSize:11,letterSpacing:1,textTransform:'uppercase'},glow]}>{label}</Text></Pressable>}
 const RowL=({a,children,last})=><View style={{flexDirection:'row',alignItems:'center',paddingVertical:9,borderBottomWidth:last?0:StyleSheet.hairlineWidth,borderColor:T.line}}><Text style={{color:T.mu,fontWeight:'800',fontSize:10,letterSpacing:1.3,width:86,textTransform:'uppercase'}}>{a}</Text><View style={{flex:1,flexDirection:'row',justifyContent:'space-between',alignItems:'center'}}>{children}</View></View>;
 const Val=({children})=><Text style={[{color:T.tx,fontWeight:'800',fontSize:13,letterSpacing:.5,textTransform:'uppercase'},glow]}>{children}</Text>;
@@ -70,10 +75,10 @@ export function TaskPill({t,date}){
   const redo=()=>set(p=>({tasks:p.tasks.map(x=>x.id===t.id&&x.redo&&x.redo.length?{...x,...x.redo[x.redo.length-1],redo:x.redo.slice(0,-1),hist:[...(x.hist||[]),snap(x)]}:x)}));
   const now=()=>Date.now();
   const head=({toggle,on})=><Pressable onPress={toggle} style={T.kz?{paddingVertical:15.12}:T.ios?{paddingVertical:14}:{padding:12}}><View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center'}}>
-    <View style={{flex:1}}><Text style={T.ios?{color:T.tx,fontSize:16,fontWeight:'600',textAlign:'left',alignSelf:'flex-start'}:[lbl(),glow]}>{t.title}</Text>
-      <Text style={{color:T.ios?T.mu:T.tx,fontSize:T.ios?13:10,fontWeight:T.ios?'500':'700',marginTop:5}}>{t.status==='running'?cl(minOf(t.aStart))+' – ___  |  ':cl(t.start)+(t.end!=null?' – '+cl(t.end)+'  |  '+fmtDur(dur(t)):'')}{t.status==='running'?<Elapsed from={t.aStart}/>:null}</Text>
+    <View style={{flex:1}}><Text style={T.ios?{color:T.ct,fontSize:16,fontWeight:'600',textAlign:'left',alignSelf:'flex-start'}:[lbl(),glow]}>{t.title}</Text>
+      <Text style={{color:T.ios?T.ct:T.tx,fontSize:T.ios?13:10,fontWeight:T.ios?'500':'700',marginTop:5}}>{t.status==='running'?cl(minOf(t.aStart))+' – ___  |  ':cl(t.start)+(t.end!=null?' – '+cl(t.end)+'  |  '+fmtDur(dur(t)):'')}{t.status==='running'?<Elapsed from={t.aStart}/>:null}</Text>
       {t.note&&!T.kz?<Text style={{color:T.mu,fontSize:10,marginTop:4}}>{t.note}</Text>:null}</View>
-    <View style={{backgroundColor:col,borderRadius:12,paddingVertical:4,paddingHorizontal:10}}><Text style={{color:'#fff',fontWeight:'800',fontSize:9,letterSpacing:1,textTransform:'uppercase'}}>{label}</Text></View></View></Pressable>;
+    <StatusBadge col={col} label={label}/></View></Pressable>;
   return <Pill style={{marginBottom:T.ios?0:8}} headNode={head}>{({close})=><View>
     <RowL a="Scheduled"><Val>{cl(t.start)}{t.end!=null?' – '+cl(t.end):''}</Val><Val>{t.end!=null?fmtDur(dur(t)):''}</Val></RowL>
     <RowL a="Actual">{t.status==='pending'?<Val>Not started</Val>:t.status==='running'?<><Val>{cl(minOf(t.aStart))} – ___</Val><Val><Elapsed from={t.aStart}/></Val></>:<><Val>{t.aStart?cl(minOf(t.aStart))+' – '+cl(minOf(t.aEnd)):cl(t.start)+(t.end!=null?' – '+cl(t.end):'')}</Val><Val>{fmtDur(actualMin(t))}</Val></>}</RowL>
@@ -91,11 +96,11 @@ export function TaskPill({t,date}){
 
 export function Daily({sub,date,setDate}){
   const {s,set}=useStore();
-  const [menu,setMenu]=useState(false);const addRef=useRef(null),jumpRef=useRef(null);
-  const day=s.tasks.filter(t=>t.date===date).sort((a,b)=>a.start-b.start);const list=T.kz?day:(s.tasks.length?day:[DEMO]);
+  const [menu,setMenu]=useState(false);const [calOpen,setCalOpen]=useState(false);const [pop,setPop]=useState(0);const sel=menu||pop>0;const popSt=on=>setPop(c=>Math.max(0,c+(on?1:-1)));const addRef=useRef(null),jumpRef=useRef(null);
+  const day=[...s.tasks.filter(t=>t.date===date),...(T.kz?demosFor(date).filter(d=>!s.tasks.some(x=>x.id===d.id)):[])].sort((a,b)=>a.start-b.start);const list=T.kz?day:(s.tasks.length?day:[DEMO]);
   const sched=list.reduce((a,t)=>a+dur(t),0);const done=list.filter(t=>t.status==='done');const run=list.filter(t=>t.status==='running');
-  const doneMin=done.reduce((a,t)=>a+(t.aStart&&t.aEnd?actualMin(t):dur(t)),0);
-  const cycle=t=>{if(t.demo)return;const n={pending:'running',running:'done',done:'pending'}[t.status];set(p=>({tasks:p.tasks.map(x=>x.id===t.id?{...x,status:n}:x)}))};
+  const pct=list.length?Math.min(100,(done.length+run.length*0.5)/list.length*100):0;const doneMin=done.reduce((a,t)=>a+(t.aStart&&t.aEnd?actualMin(t):dur(t)),0);
+  const cycle=t=>{const n={pending:'running',running:'done',done:'pending'}[t.status];set(p=>({tasks:(p.tasks.some(x=>x.id===t.id)?p.tasks:[...p.tasks,{...t,demo:false}]).map(x=>x.id===t.id?{...x,status:n}:x)}))};
   const del=t=>{if(t.demo)return;set(p=>({tasks:p.tasks.filter(x=>x.id!==t.id)}))};
   if(sub===1)return <View>
     <Pill label="+ Save a new task" style={{marginBottom:10}}>{({close})=><TaskForm date={date} withDate={false} close={close} onSave={t=>set(p=>({saved:[...p.saved,t]}))}/>}</Pill>
@@ -110,27 +115,24 @@ export function Daily({sub,date,setDate}){
   const jump=(sel,m)=>set(p=>({tasks:p.tasks.map(t=>t.date===date&&(sel==='all'||t.id===sel)?{...t,start:Math.max(0,t.start+m),end:t.end!=null?Math.max(0,t.end+m):null}:t)}));
   return <View>
     <Card>
-      <DatePill date={date} setDate={setDate} style={{marginBottom:10}}/>
+      <DatePill date={date} setDate={setDate} style={{marginBottom:10}} onOpen={setCalOpen}/>
       {T.kz?<View style={{height:0,overflow:'hidden'}}>
-        <Pill ref={addRef} headNode={()=>null} label="Add task">{({close})=><TaskForm date={date} close={close} onSave={t=>set(p=>({tasks:[...p.tasks,t]}))}/>}</Pill>
-        <Pill ref={jumpRef} headNode={()=>null} label="Jump tasks">{({close})=><JumpForm tasks={day} onJump={jump} close={close}/>}</Pill></View>:
+        <Pill ref={addRef} onState={popSt} headNode={()=>null} label="Add task">{({close})=><TaskForm date={date} close={close} onSave={t=>set(p=>({tasks:[...p.tasks,t]}))}/>}</Pill>
+        <Pill ref={jumpRef} onState={popSt} headNode={()=>null} label="Jump tasks">{({close})=><JumpForm tasks={day} onJump={jump} close={close}/>}</Pill></View>:
         <Pill label="+ Add task" style={{marginBottom:10}}>{({close})=><TaskForm date={date} close={close} onSave={t=>set(p=>({tasks:[...p.tasks,t]}))}/>}</Pill>}
-      {T.kz?<View style={{flexDirection:'row',justifyContent:'flex-end',alignItems:'center',paddingTop:9.14,marginBottom:-6.02,zIndex:30}}>
-        <Text pointerEvents="none" style={{position:'absolute',left:0,right:0,top:9.14,height:32,lineHeight:32,textAlign:'center',color:T.tx,fontSize:15,fontWeight:'700'}}>Tasks</Text>
+      {T.kz?<View style={{position:'absolute',top:13,right:4,flexDirection:'row',justifyContent:'flex-end',alignItems:'center',zIndex:30}}>
         <View>
-        <Pressable onPress={()=>setMenu(m=>!m)} hitSlop={8} style={{width:44,height:32,alignItems:'center',justifyContent:'center',marginRight:-10}}><Feather name="more-horizontal" size={22} color={T.tx}/></Pressable>
-        {menu?<View style={{position:'absolute',right:0,top:34,width:190,borderRadius:14,backgroundColor:'rgba(28,28,30,0.96)',borderWidth:1,borderColor:'rgba(255,255,255,0.12)',overflow:'hidden',shadowColor:'#000',shadowOpacity:.5,shadowRadius:16,shadowOffset:{width:0,height:8}}}>
-          {[['Add task','plus',addRef],['Jump tasks','skip-forward',jumpRef]].map(([n,ic,r],i)=><Pressable key={n} onPress={()=>{setMenu(false);setTimeout(()=>r.current&&r.current.open(),0)}} style={{flexDirection:'row',alignItems:'center',paddingHorizontal:16,paddingVertical:14,borderTopWidth:i?1:0,borderTopColor:'rgba(255,255,255,0.12)'}}><Feather name={ic} size={16} color="#fff"/><Text style={{color:'#fff',fontSize:15,fontWeight:'700',marginLeft:12}}>{n}</Text></Pressable>)}</View>:null}</View></View>:null}
-      {list.map(t=><TaskPill key={t.id} t={t} date={date}/>)}
-      {T.kz&&!list.length?<Text style={{color:T.tx,fontSize:15,fontWeight:'700',textAlign:'center',paddingVertical:26}}>No tasks added</Text>:null}
+        <Pressable onPress={()=>setMenu(m=>!m)} hitSlop={8} style={{width:44,height:32,alignItems:'center',justifyContent:'center',marginRight:0}}><Feather name="more-horizontal" size={22} color={calOpen?T.onhi:sel?T.hi:T.un}/></Pressable>
+        {menu?<><div onClick={()=>setMenu(false)} style={{position:'fixed',top:0,left:0,right:0,bottom:0,zIndex:-1}}/>
+        <div style={{position:'absolute',right:0,top:38,width:196,zIndex:5,transformOrigin:'top right',animation:'kzmenu .18s cubic-bezier(.2,.8,.2,1) both'}}>
+        <View style={{borderRadius:18,backgroundColor:T.sheet,borderWidth:1,borderColor:T.sep,overflow:'hidden',shadowColor:T.hi,shadowOpacity:.22,shadowRadius:22,shadowOffset:{width:0,height:10}}}>
+          {[['Add task','plus',addRef],['Jump tasks','skip-forward',jumpRef]].map(([n,ic,r],i)=><Pressable key={n} onPress={()=>{setMenu(false);setTimeout(()=>r.current&&r.current.open(),0)}} style={({pressed})=>({flexDirection:'row',alignItems:'center',paddingHorizontal:16,paddingVertical:15,borderTopWidth:i?1:0,borderTopColor:T.sep,backgroundColor:pressed?T.sep:'transparent'})}><Feather name={ic} size={17} color={T.hi}/><Text style={{color:T.ct,fontSize:13,fontWeight:'800',letterSpacing:1.2,textTransform:'uppercase',marginLeft:13}}>{n}</Text></Pressable>)}</View></div></>:null}</View></View>:null}
+      {list.map((t,i)=><View key={t.id}>{T.kz&&i?<View style={{height:1,backgroundColor:T.sep,marginHorizontal:2}}/>:null}<TaskPill t={t} date={date}/></View>)}
+      {T.kz&&!list.length?<Text style={{color:T.ct,fontSize:T.ios?16:15,fontWeight:T.ios?'600':'700',textAlign:'center',paddingTop:15.12,paddingBottom:16.6}}>No tasks added</Text>:null}
       {T.kz&&!list.length?<KzLine/>:null}
       {T.kz?null:<Pill label="Jump tasks" style={{marginTop:2}}>{({close})=><JumpForm tasks={day} onJump={jump} close={close}/>}</Pill>}
     </Card>
-    <Card><Title>Today's stats overview</Title>
-      <Grid><Stat n={fmtDur(sched)} l="Scheduled"/><Stat n={fmtDur(doneMin)} l="Completed"/><Stat n={fmtDur(sched-doneMin)} l="Remaining"/>
-      <Stat n={done.length+'/'+list.length} l="Tasks"/><Stat n={run.length} l="Running"/><Stat n={done.length} l="Done"/></Grid>
-      <View style={{height:5,borderRadius:3,backgroundColor:T.track,marginTop:12}}><View style={{height:5,borderRadius:3,backgroundColor:T.mu,width:(sched?doneMin/sched*100:0)+'%'}}/></View>
-      <Cap style={{textAlign:'center',marginTop:8}}>{sched?Math.round(doneMin/sched*100):0}% of scheduled time completed</Cap><KzLine/></Card></View>}
+</View>}
 
 // ---------- Fitness
 const parseEx=lines=>{let sets=0,reps=0,vol=0;lines.forEach(l=>{const body=l.includes(':')?l.split(':').slice(1).join(':'):l;(body.match(/(\d+)\s*[x×]\s*(\d+(?:\.\d+)?)/gi)||[]).forEach(m=>{const [r,w]=m.split(/[x×]/i).map(parseFloat);sets++;reps+=r;vol+=r*w})});return {sets,reps,vol}};
