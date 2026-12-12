@@ -4,7 +4,7 @@ import {LinearGradient} from 'expo-linear-gradient';
 import {Feather} from '@expo/vector-icons';
 import {T,glow,dyn,PH,iosMerge} from './theme';
 
-export const KzLine=()=>T.kz?<View style={{height:1,backgroundColor:'#38383a'}}/>:null;
+export const KzLine=()=>T.kz?<View style={{height:1,backgroundColor:T.sep}}/>:null;
 export const Card=({children,style})=><LinearGradient colors={T.ios&&T.lay!=='box'?['transparent','transparent']:T.card} style={[s.card,style]}>{children}</LinearGradient>;
 export const Title=({children,style})=><Text style={[s.title,glow,style]}>{children}</Text>;
 export const CapKeep=({children,style})=><Text style={[s.cap,style]}>{children}</Text>;

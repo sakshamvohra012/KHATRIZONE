@@ -6,7 +6,7 @@ import {T,glow,dyn,PH,iosMerge} from './theme';
 import {tick} from './haptic';
 import {Feather} from '@expo/vector-icons';
 import {SheetPortal} from './PillSheet';
-const KzLine=()=>T.kz?<View style={{height:1,backgroundColor:'#38383a'}}/>:null;
+const KzLine=()=>T.kz?<View style={{height:1,backgroundColor:T.sep}}/>:null;
 const CORNER=330,R=16;
 // Duration scales with the box height so every pill opens/closes at the same visual speed (big pill = longer, small = shorter)
 const totalMs=h=>CORNER+Math.max(340,Math.min(1500,h*3.6));

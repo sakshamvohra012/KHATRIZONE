@@ -12,7 +12,7 @@ let ver=0;export const themeVersion=()=>ver;
 const TOK={bg0:[22.7,15,88],bg1:[5.9,4.2,75],bg2:[2,1.4,80],cardT:[16.5,11.5,55],cardB:[11,7.2,55],pill:[13.7,9.8,55],row:[11,7.8,55],input:[8.6,5.6,55],stat:[12.5,9,55],chip:[15,10.5,55],box:[10,6.8,55],nav:[4,3.6,50],track:[23,17,50],tx:[96,84,85],mu:[62,58,48]};
 export const UI={ios:false,lay:'box',kz:false};
 export function applyTheme(accent,glowOn=true){
-  if(UI.kz){applyIos('#ffffff');T.kz=true;T.accent='#ffffff';T.ks=0;T.nav='rgba(0,0,0,0.3)';T.card=['transparent','transparent'];T.box='transparent';T.pill='transparent';T.row='transparent';T.input='transparent';T.stat='transparent';T.chip='rgba(255,255,255,0.08)';T.line='rgba(255,255,255,0.12)';T.lineHi='rgba(255,255,255,0.14)';{const [kr,kg,kb]=hex2rgb(accent);const [kh,ks2]=rgb2hsl(kr,kg,kb);const tn=ks2>=12;T.tx=tn?hsl2hex(kh,Math.min(75,ks2),90):'#ffffff';T.mu=T.tx}return}
+  if(UI.kz){applyIos('#ffffff');T.kz=true;T.accent='#ffffff';T.ks=0;T.nav='rgba(0,0,0,0.3)';T.card=['transparent','transparent'];T.box='transparent';T.pill='transparent';T.row='transparent';T.input='transparent';T.stat='transparent';T.chip='rgba(255,255,255,0.08)';T.line='rgba(255,255,255,0.12)';T.lineHi='rgba(255,255,255,0.14)';{const [kr,kg,kb]=hex2rgb(accent);const [kh,ks2]=rgb2hsl(kr,kg,kb);const tn=ks2>=12;T.tx=tn?hsl2hex(kh,Math.min(75,ks2),90):'#ffffff';T.mu=T.tx;T.sep=tn?hsl2hex(kh,Math.min(45,ks2*.6),27):'#38383a';T.line=T.sep;T.lineHi=T.sep}return}
   if(UI.ios)return applyIos(accent);
   T.R=16;T.RC=24;T.ios=false;
   const [r,g,b]=hex2rgb(accent);const [h,s0]=rgb2hsl(r,g,b);const ks=Math.max(0,Math.min(1,s0/100*1.08));

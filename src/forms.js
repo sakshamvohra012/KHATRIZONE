@@ -61,7 +61,7 @@ export function KzCalendar({date,setDate}){
           <View style={{width:32,height:32,borderRadius:16,alignItems:'center',justifyContent:'center',backgroundColor:sel?T.hi:td?'rgba(255,255,255,.16)':'transparent'}}>
             <Text style={{color:sel?'#0c0c0d':c.out?'rgba(255,255,255,.26)':T.tx,fontSize:13,fontWeight:sel?'800':'600'}}>{c.n}</Text></View></Pressable>})}</View>)}</div></View>
         </div></div></div>
-    <View style={{height:1,alignSelf:'stretch',marginHorizontal:0,backgroundColor:'#38383a'}}/>
+    <View style={{height:1,alignSelf:'stretch',marginHorizontal:0,backgroundColor:T.sep}}/>
   </View>}
 export function DatePill({date,setDate,style}){
   if(T.kz)return <KzCalendar date={date} setDate={setDate}/>;
