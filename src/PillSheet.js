@@ -25,7 +25,7 @@ export function PillSheetHost(){
     <Animated.View dataSet={T.kz?{kzpop:'sheet'}:undefined} style={[{backgroundColor:T.kz?T.sheet:'#1c1c1e',borderTopLeftRadius:T.kz?24:14,borderTopRightRadius:T.kz?24:14,maxHeight:H*0.92,paddingBottom:ins.bottom+8},T.kz&&{borderTopWidth:1,borderColor:T.sep,shadowColor:T.hi,shadowOpacity:.18,shadowRadius:24,shadowOffset:{width:0,height:-6}},pn]}>
       <View style={{alignItems:'center',paddingTop:8}}><View style={{width:40,height:5,borderRadius:3,backgroundColor:T.kz?T.sep:'rgba(255,255,255,.25)'}}/></View>
       <View style={{height:48,justifyContent:'center'}}>
-        <Text numberOfLines={1} style={[{color:T.tx,fontSize:17,fontWeight:'600',textAlign:'center',marginHorizontal:80},T.kz&&{color:T.hi,fontSize:13,fontWeight:'800',letterSpacing:1.6,textTransform:'uppercase'}]}>{(cur.title||'').replace(/^\+\s*/,'')}</Text>
+        <Text dataSet={{kzh:1}} numberOfLines={1} style={[{color:T.tx,fontSize:17,fontWeight:'600',textAlign:'center',marginHorizontal:80},T.kz&&{color:T.hi,fontSize:13,fontWeight:'800',letterSpacing:1.6,textTransform:'uppercase'}]}>{(cur.title||'').replace(/^\+\s*/,'')}</Text>
         <Pressable onPress={close} hitSlop={10} style={{position:'absolute',right:16,height:48,justifyContent:'center'}}><Text style={[{color:T.accent,fontSize:17,fontWeight:'600'},T.kz&&{color:T.hi,fontSize:13,fontWeight:'800',letterSpacing:1.2,textTransform:'uppercase'}]}>Done</Text></Pressable></View>
       <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{padding:16,paddingTop:4,paddingBottom:30}}>{cur.el}</ScrollView>
     </Animated.View></View>}

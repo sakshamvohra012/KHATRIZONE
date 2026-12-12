@@ -6,7 +6,7 @@ import {T,glow,dyn,PH,iosMerge} from './theme';
 
 export const KzLine=()=>null;
 export const Card=({children,style})=><LinearGradient colors={T.ios&&T.lay!=='box'?['transparent','transparent']:T.card} style={[s.card,style]}>{children}</LinearGradient>;
-export const Title=({children,style})=><Text style={[s.title,glow,T.kz&&{color:T.hi,textAlign:'center',alignSelf:'stretch'},style]}>{children}</Text>;
+export const Title=({children,style})=><Text dataSet={{kzh:1}} style={[s.title,glow,T.kz&&{color:T.hi,textAlign:'center',alignSelf:'stretch'},style]}>{children}</Text>;
 export const CapKeep=({children,style})=><Text style={[s.cap,style]}>{children}</Text>;
 export const Cap=({children,style})=>T.kz?null:<Text style={[s.cap,style]}>{children}</Text>;
 export const Btn=({label,onPress,style,small,icon})=><Pressable onPress={onPress} style={({pressed})=>[s.btn,small&&{minHeight:0,paddingVertical:9,paddingHorizontal:16},pressed&&{opacity:.72,transform:[{scale:.985}]},style]}>
@@ -17,7 +17,7 @@ export const Stat=({n,l,style})=><View style={[s.stat,style]}><Text style={[s.st
 export const Grid=({children,cols=3})=>{const a=React.Children.toArray(children);const rows=[];for(let i=0;i<a.length;i+=cols)rows.push(a.slice(i,i+cols));
   return <View>{rows.map((r,i)=><View key={i} style={{flexDirection:'row',gap:8,marginTop:i?8:0}}>{r.map((c,j)=><View key={j} style={{flex:1}}>{c}</View>)}</View>)}</View>};
 export const Row=({a,b,onPress})=><Pressable onPress={onPress} style={s.row}><Text style={s.ra}>{a}</Text><Text style={[s.rb,glow]}>{b}</Text></Pressable>;
-export const Sec=({children})=><Text style={s.sec}>{children}</Text>;
+export const Sec=({children})=><Text dataSet={{kzh:1}} style={s.sec}>{children}</Text>;
 export const Empty=({children})=>T.kz?null:<Text style={s.empty}>{children}</Text>;
 export const Ring=({pc,big,sub,sub2})=>{const p=Math.max(0,Math.min(100,pc||0));
   return <View style={{flexDirection:'row',alignItems:'center',marginVertical:6}}>

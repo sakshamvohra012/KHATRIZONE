@@ -160,7 +160,8 @@ export function SettingsView({sub}){
       {L.ui==='ios'?<View style={{flexDirection:'row',flexWrap:'wrap',gap:8,marginTop:12}}>{[['Boxed','box'],['No outer cards','inset'],['Edge to edge','full'],['Apple Music','apple']].map(([n,v])=><Chip key={v} label={n} on={(L.lay||'box')===v} onPress={()=>setL({lay:v})}/>)}</View>:null}</View>:null}
     {tab==='Glow'?<View><View style={{flexDirection:'row',gap:8}}>{[['Off',false],['On',true]].map(([n,v])=><Chip key={n} label={n} on={L.glow===v} onPress={()=>setL({glow:v})}/>)}</View>
       <Text style={{color:T.mu,fontWeight:'800',fontSize:10,letterSpacing:1.2,marginTop:16,marginBottom:8}}>Text & icon glow</Text><View style={{flexDirection:'row',gap:8}}>{[['Off',false],['On',true]].map(([n,v])=><Chip key={n} label={n} on={!!L.tglow===v} onPress={()=>setL({tglow:v})}/>)}</View></View>:null}
-    {tab==='Look'?<View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>{[['Off',false],['On',true]].map(([n,v])=><Chip key={n} label={'Auto fade '+n} on={!!L.fade===v} onPress={()=>setL({fade:v})}/>)}</View>:null}
+    {tab==='Look'?<View><View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>{[['Off',false],['On',true]].map(([n,v])=><Chip key={n} label={'Auto fade '+n} on={!!L.fade===v} onPress={()=>setL({fade:v})}/>)}</View>
+      <Text style={{color:T.mu,fontWeight:'800',fontSize:10,letterSpacing:1.2,marginTop:16,marginBottom:8}}>Text case</Text><View style={{flexDirection:'row',gap:8}}>{[['All capital','all'],['Normal','normal']].map(([n,v])=><Chip key={v} label={n} on={(L.caps||'all')===v} onPress={()=>setL({caps:v})}/>)}</View></View>:null}
     </View></Card>}
 
 const PRESETS=['#dadada','#e5384b','#ff6b35','#f5a623','#f7d33a','#7ed321','#2ecc71','#1abc9c','#17c3e8','#3b82f6','#6366f1','#8b5cf6','#c026d3','#ec4899','#f43f5e','#94a3b8','#ffffff'];

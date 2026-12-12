@@ -33,14 +33,14 @@ export const Pill=forwardRef(function Pill({label,children,style,small,headNode,
   const sheetMode=T.ios&&depth===0;
   if(sheetMode)return <Depth.Provider value={depth+1}><View style={[style,bleed&&{marginHorizontal:-16},T.kz&&{marginTop:0,marginBottom:0}]}>
     <Animated.View style={[st.head,head,chip&&{borderRadius:16},top&&{paddingHorizontal:nobleed?22:16},T.tglow&&{overflow:'visible'}]}>
-      {headNode?headNode({toggle,on}):<Pressable onPress={toggle} style={({pressed})=>[st.hp,pressed&&{opacity:.78}]} android_ripple={null}><Text style={[st.t,glow]}>{label}</Text>{T.kz?null:<Feather name="chevron-right" size={18} color={T.mu}/>}</Pressable>}
+      {headNode?headNode({toggle,on}):<Pressable onPress={toggle} style={({pressed})=>[st.hp,pressed&&{opacity:.78}]} android_ripple={null}><Text dataSet={{kzh:1}} style={[st.t,glow]}>{label}</Text>{T.kz?null:<Feather name="chevron-right" size={18} color={T.mu}/>}</Pressable>}
     </Animated.View>
     {on?<SheetPortal title={label||''} onClose={()=>go(0)}><Depth.Provider value={depth+1}>{typeof children==='function'?children({close:()=>go(0)}):children}</Depth.Provider></SheetPortal>:null}
     <KzLine/>
   </View></Depth.Provider>;
   return <Depth.Provider value={depth+1}><View style={[style,bleed&&{marginHorizontal:-16},T.kz&&{marginTop:0,marginBottom:0}]}>
     <Animated.View style={[st.head,head,chip&&{borderRadius:16},top&&{paddingHorizontal:nobleed?22:16},T.tglow&&{overflow:'visible'}]}>
-      {headNode?headNode({toggle,on}):<Pressable onPress={toggle} style={({pressed})=>[st.hp,pressed&&{opacity:.78,transform:[{scale:.985}]}]} android_ripple={null}><Text style={[st.t,glow]}>{label}</Text>{T.kz?null:T.ios?<Animated.View style={chev}>{T.kz?null:<Feather name="chevron-right" size={18} color={T.mu}/>}</Animated.View>:null}</Pressable>}
+      {headNode?headNode({toggle,on}):<Pressable onPress={toggle} style={({pressed})=>[st.hp,pressed&&{opacity:.78,transform:[{scale:.985}]}]} android_ripple={null}><Text dataSet={{kzh:1}} style={[st.t,glow]}>{label}</Text>{T.kz?null:T.ios?<Animated.View style={chev}>{T.kz?null:<Feather name="chevron-right" size={18} color={T.mu}/>}</Animated.View>:null}</Pressable>}
     </Animated.View>
     <Animated.View style={[st.box,box]} pointerEvents={on?'auto':'none'}>
       <Animated.View style={[st.inner,inner,pad!=null&&{padding:pad}]} onLayout={e=>{const h=e.nativeEvent.layout.height;if(Math.abs(h-H)>0.5){Hr.current=h;setH(h)}}}>
