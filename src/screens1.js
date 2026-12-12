@@ -115,8 +115,8 @@ export function Daily({sub,date,setDate}){
         <Pill ref={addRef} headNode={()=>null} label="Add task">{({close})=><TaskForm date={date} close={close} onSave={t=>set(p=>({tasks:[...p.tasks,t]}))}/>}</Pill>
         <Pill ref={jumpRef} headNode={()=>null} label="Jump tasks">{({close})=><JumpForm tasks={day} onJump={jump} close={close}/>}</Pill></View>:
         <Pill label="+ Add task" style={{marginBottom:10}}>{({close})=><TaskForm date={date} close={close} onSave={t=>set(p=>({tasks:[...p.tasks,t]}))}/>}</Pill>}
-      {T.kz?<View style={{flexDirection:'row',justifyContent:'flex-end',alignItems:'center',paddingTop:15.12,marginBottom:-12,zIndex:30}}>
-        <Text pointerEvents="none" style={{position:'absolute',left:0,right:0,top:15.12,height:32,lineHeight:32,textAlign:'center',color:T.tx,fontSize:15,fontWeight:'700'}}>Tasks</Text>
+      {T.kz?<View style={{flexDirection:'row',justifyContent:'flex-end',alignItems:'center',paddingTop:18.9,marginBottom:-15.78,zIndex:30}}>
+        <Text pointerEvents="none" style={{position:'absolute',left:0,right:0,top:18.9,height:32,lineHeight:32,textAlign:'center',color:T.tx,fontSize:15,fontWeight:'700'}}>Tasks</Text>
         <View>
         <Pressable onPress={()=>setMenu(m=>!m)} hitSlop={8} style={{width:44,height:32,alignItems:'center',justifyContent:'center',marginRight:-10}}><Feather name="more-horizontal" size={22} color={T.tx}/></Pressable>
         {menu?<View style={{position:'absolute',right:0,top:34,width:190,borderRadius:14,backgroundColor:'rgba(28,28,30,0.96)',borderWidth:1,borderColor:'rgba(255,255,255,0.12)',overflow:'hidden',shadowColor:'#000',shadowOpacity:.5,shadowRadius:16,shadowOffset:{width:0,height:8}}}>
