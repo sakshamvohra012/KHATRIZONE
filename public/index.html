@@ -59,6 +59,7 @@ html.kz-pre #intro::before{background:#0a0a0a}
 html.kz-pre #intro::after{content:'';position:absolute;inset:0;z-index:1;background:var(--kz-glow,#132042);-webkit-mask:var(--kz-mask) 0 0/100% 100% no-repeat;mask:var(--kz-mask) 0 0/100% 100% no-repeat;transition:opacity .45s ease}
 html.kz-pre #intro.leaving::after{opacity:0}
 #intro img{z-index:2}
+@keyframes kzshine{0%{transform:translateX(-120%)}60%,100%{transform:translateX(380%)}}
 @keyframes kzpulse{0%,100%{box-shadow:0 0 5px 0 var(--pc),0 0 0 0 transparent;opacity:1}50%{box-shadow:0 0 9px 1px var(--pc),0 0 0 4px transparent;opacity:.55}}
 @keyframes kzmenu{from{opacity:0;transform:translateY(-6px) scale(.95)}to{opacity:1;transform:none}}
 html:not(.intro-done) #kz-logo{opacity:0 !important}
