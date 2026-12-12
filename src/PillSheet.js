@@ -4,6 +4,7 @@ import {View,Text,Pressable,ScrollView,useWindowDimensions} from 'react-native';
 import Animated,{useSharedValue,useAnimatedStyle,withTiming,Easing,runOnJS} from 'react-native-reanimated';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {T} from './theme';
+import {kzPopFixSoon} from './popbg';
 let st={id:null,title:'',el:null,close:null};const subs=new Set();
 const put=p=>{st={...st,...p};subs.forEach(f=>f())};
 export const sheetBus={clear:id=>{if(st.id===id){st={id:null,title:'',el:null,close:null};subs.forEach(f=>f())}}};
@@ -17,10 +18,11 @@ export function PillSheetHost(){
   const a=useSharedValue(0);const [mnt,setMnt]=useState(false);const last=useRef(st);if(st.id)last.current=st;const open=!!st.id;
   useEffect(()=>{if(open){setMnt(true);a.value=withTiming(1,{duration:380,easing:Easing.out(Easing.cubic)})}else{a.value=withTiming(0,{duration:260,easing:Easing.in(Easing.cubic)},fin=>{if(fin)runOnJS(setMnt)(false)})}},[open]);
   const bd=useAnimatedStyle(()=>({opacity:a.value*(T.kz?0.7:0.55)}));const pn=useAnimatedStyle(()=>({transform:[{translateY:(1-a.value)*H}]}));
+  useEffect(()=>{if(open&&T.kz)kzPopFixSoon()},[open,st.title]);
   if(!mnt)return null;const cur=last.current;const close=()=>{cur.close&&cur.close()};
   return <View style={{position:'absolute',left:0,right:0,top:0,bottom:0,zIndex:50,justifyContent:'flex-end'}}>
     <Animated.View style={[{position:'absolute',left:0,right:0,top:0,bottom:0,backgroundColor:'#000'},bd]}><Pressable style={{flex:1}} onPress={close}/></Animated.View>
-    <Animated.View style={[{backgroundColor:T.kz?T.sheet:'#1c1c1e',borderTopLeftRadius:T.kz?24:14,borderTopRightRadius:T.kz?24:14,maxHeight:H*0.92,paddingBottom:ins.bottom+8},T.kz&&{borderTopWidth:1,borderColor:T.sep,shadowColor:T.hi,shadowOpacity:.18,shadowRadius:24,shadowOffset:{width:0,height:-6}},pn]}>
+    <Animated.View dataSet={T.kz?{kzpop:'sheet'}:undefined} style={[{backgroundColor:T.kz?T.sheet:'#1c1c1e',borderTopLeftRadius:T.kz?24:14,borderTopRightRadius:T.kz?24:14,maxHeight:H*0.92,paddingBottom:ins.bottom+8},T.kz&&{borderTopWidth:1,borderColor:T.sep,shadowColor:T.hi,shadowOpacity:.18,shadowRadius:24,shadowOffset:{width:0,height:-6}},pn]}>
       <View style={{alignItems:'center',paddingTop:8}}><View style={{width:40,height:5,borderRadius:3,backgroundColor:T.kz?T.sep:'rgba(255,255,255,.25)'}}/></View>
       <View style={{height:48,justifyContent:'center'}}>
         <Text numberOfLines={1} style={[{color:T.tx,fontSize:17,fontWeight:'600',textAlign:'center',marginHorizontal:80},T.kz&&{color:T.hi,fontSize:13,fontWeight:'800',letterSpacing:1.6,textTransform:'uppercase'}]}>{(cur.title||'').replace(/^\+\s*/,'')}</Text>

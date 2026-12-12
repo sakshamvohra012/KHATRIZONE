@@ -5,6 +5,7 @@ import {Feather} from '@expo/vector-icons';
 import {Pill} from './Pill';
 import {useStore,uid} from './store';
 import {T,glow} from './theme';
+import {kzPopFixSoon} from './popbg';
 import {FL,BF,QChips,SaveRow,DateField,TimeField,DatePill,parseTime,fmtTime,ds,addDays,pad,longDate} from './forms';
 
 const cl=m=>fmtTime(m).replace(/^0/,'');
@@ -58,9 +59,12 @@ const hms=ms=>{const t=Math.max(0,Math.floor(ms/1000));return pad(Math.floor(t/3
 const actualMin=t=>t.aStart&&t.aEnd?Math.max(0,Math.round((t.aEnd-t.aStart)/60000)):t.status==='done'?dur(t):0;
 const SNAP=['status','aStart','aEnd','note','title','start','end','date'];
 const snap=t=>{const o={};SNAP.forEach(k=>o[k]=t[k]);return o};
-const StatusBadge=({col,label})=>T.kz?<View style={{flexDirection:'row',alignItems:'center',backgroundColor:col+'1f',borderWidth:1,borderColor:col+'66',borderRadius:20,paddingVertical:5,paddingLeft:9,paddingRight:12,boxShadow:'0 0 14px '+col+'2e, inset 0 0 10px '+col+'14'}}>
-  <View style={{width:6,height:6,borderRadius:3,backgroundColor:col,marginRight:7,boxShadow:'0 0 7px '+col}}/><Text style={{color:col,fontWeight:'800',fontSize:10,letterSpacing:1.3,textTransform:'uppercase'}}>{label}</Text></View>:
-  <View style={{backgroundColor:col,borderRadius:12,paddingVertical:4,paddingHorizontal:10}}><Text style={{color:'#fff',fontWeight:'800',fontSize:9,letterSpacing:1,textTransform:'uppercase'}}>{label}</Text></View>;
+const lite=(c,k)=>{const n=parseInt(c.slice(1),16),r=n>>16&255,g=n>>8&255,b=n&255,m=v=>Math.round(v+(255-v)*k);return '#'+[m(r),m(g),m(b)].map(v=>v.toString(16).padStart(2,'0')).join('')};
+const StatusBadge=({col,label})=>{if(!T.kz)return <View style={{backgroundColor:col,borderRadius:12,paddingVertical:4,paddingHorizontal:10}}><Text style={{color:'#fff',fontWeight:'800',fontSize:9,letterSpacing:1,textTransform:'uppercase'}}>{label}</Text></View>;
+  const done=label==='done',run=label==='ongoing';const tc=T.light?col:lite(col,.3);
+  return <div style={{display:'inline-flex',alignItems:'center',gap:7,padding:done?'6px 13px 6px 9px':'6px 13px 6px 11px',borderRadius:20,background:'linear-gradient(135deg,'+col+'3a,'+col+'0d)',border:'1px solid '+col+'73',boxShadow:'0 0 16px '+col+'2e, inset 0 1px 0 '+col+'40'}}>
+    {done?<Feather name="check" size={13} color={tc}/>:<div style={{width:7,height:7,borderRadius:'50%',background:col,'--pc':col,animation:(run?'kzpulse 1s':'kzpulse 2s')+' ease-in-out infinite'}}/>}
+    <Text style={{color:tc,fontWeight:'800',fontSize:10.5,letterSpacing:1.4,textTransform:'uppercase'}}>{label}</Text></div>};
 function Chip2({label,onPress,dim,round,on}){return <Pressable onPress={onPress} disabled={dim} style={[{backgroundColor:T.chip,borderWidth:1,borderColor:T.lineHi,borderRadius:16,paddingVertical:8,paddingHorizontal:round?0:13,minWidth:round?38:0,height:round?38:undefined,alignItems:'center',justifyContent:'center',opacity:dim?.45:1},on&&{borderColor:T.light?'#000':'#fff'}]}>
   <Text style={[{color:T.tx,fontWeight:'800',fontSize:11,letterSpacing:1,textTransform:'uppercase'},glow]}>{label}</Text></Pressable>}
 const RowL=({a,children,last})=><View style={{flexDirection:'row',alignItems:'center',paddingVertical:9,borderBottomWidth:last?0:StyleSheet.hairlineWidth,borderColor:T.line}}><Text style={{color:T.mu,fontWeight:'800',fontSize:10,letterSpacing:1.3,width:86,textTransform:'uppercase'}}>{a}</Text><View style={{flex:1,flexDirection:'row',justifyContent:'space-between',alignItems:'center'}}>{children}</View></View>;
@@ -122,10 +126,10 @@ export function Daily({sub,date,setDate}){
         <Pill label="+ Add task" style={{marginBottom:10}}>{({close})=><TaskForm date={date} close={close} onSave={t=>set(p=>({tasks:[...p.tasks,t]}))}/>}</Pill>}
       {T.kz?<View style={{position:'absolute',top:13,right:4,flexDirection:'row',justifyContent:'flex-end',alignItems:'center',zIndex:30}}>
         <View>
-        <Pressable onPress={()=>setMenu(m=>!m)} hitSlop={8} style={{width:44,height:32,alignItems:'center',justifyContent:'center',marginRight:0}}><Feather name="more-horizontal" size={22} color={calOpen?T.onhi:sel?T.hi:T.un}/></Pressable>
+        <Pressable onPress={()=>{setMenu(m=>!m);kzPopFixSoon()}} hitSlop={8} style={{width:44,height:32,alignItems:'center',justifyContent:'center',marginRight:0}}><Feather name="more-horizontal" size={22} color={calOpen?T.onhi:sel?T.hi:T.un}/></Pressable>
         {menu?<><div onClick={()=>setMenu(false)} style={{position:'fixed',top:0,left:0,right:0,bottom:0,zIndex:-1}}/>
         <div style={{position:'absolute',right:0,top:38,width:196,zIndex:5,transformOrigin:'top right',animation:'kzmenu .18s cubic-bezier(.2,.8,.2,1) both'}}>
-        <View style={{borderRadius:18,backgroundColor:T.sheet,borderWidth:1,borderColor:T.sep,overflow:'hidden',shadowColor:T.hi,shadowOpacity:.22,shadowRadius:22,shadowOffset:{width:0,height:10}}}>
+        <View dataSet={{kzpop:'menu'}} style={{borderRadius:18,backgroundColor:T.sheet,borderWidth:1,borderColor:T.sep,overflow:'hidden',shadowColor:T.hi,shadowOpacity:.22,shadowRadius:22,shadowOffset:{width:0,height:10}}}>
           {[['Add task','plus',addRef],['Jump tasks','skip-forward',jumpRef]].map(([n,ic,r],i)=><Pressable key={n} onPress={()=>{setMenu(false);setTimeout(()=>r.current&&r.current.open(),0)}} style={({pressed})=>({flexDirection:'row',alignItems:'center',paddingHorizontal:16,paddingVertical:15,borderTopWidth:i?1:0,borderTopColor:T.sep,backgroundColor:pressed?T.sep:'transparent'})}><Feather name={ic} size={17} color={T.hi}/><Text style={{color:T.ct,fontSize:13,fontWeight:'800',letterSpacing:1.2,textTransform:'uppercase',marginLeft:13}}>{n}</Text></Pressable>)}</View></div></>:null}</View></View>:null}
       {list.map((t,i)=><View key={t.id}>{T.kz&&i?<View style={{height:1,backgroundColor:T.sep,marginHorizontal:2}}/>:null}<TaskPill t={t} date={date}/></View>)}
       {T.kz&&!list.length?<Text style={{color:T.ct,fontSize:T.ios?16:15,fontWeight:T.ios?'600':'700',textAlign:'center',paddingTop:15.12,paddingBottom:16.6}}>No tasks added</Text>:null}
