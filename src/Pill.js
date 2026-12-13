@@ -11,7 +11,7 @@ const CORNER=330,R=16;
 // Duration scales with the box height so every pill opens/closes at the same visual speed (big pill = longer, small = shorter)
 const totalMs=h=>CORNER+Math.max(340,Math.min(1500,h*3.6));
 // ONE shared value p (0 closed .. 1 open). Corners and box both derive from p, so reversing mid-way is seamless.
-export const Pill=forwardRef(function Pill({label,children,style,small,headNode,chip,onOpen,onState,pad,nobleed},ref){
+export const Pill=forwardRef(function Pill({label,children,style,small,headNode,chip,onOpen,onState,pad,nobleed,inline,bodyBg},ref){
   const p=useSharedValue(0);const goal=useRef(0);const [H,setH]=useState(0);const [on,setOn]=useState(false);
   const depth=useContext(Depth);const top=T.apple&&depth===0;const bleed=top&&!nobleed;
   const osRef=useRef(onState);osRef.current=onState;const sp=useSharedValue(0.34);const Hr=useRef(0);
@@ -31,16 +31,28 @@ export const Pill=forwardRef(function Pill({label,children,style,small,headNode,
   const chev=useAnimatedStyle(()=>({transform:[{rotate:(p.value*90)+'deg'}]}));
   const inner=useAnimatedStyle(()=>({opacity:interpolate(p.value,[sp.value+(1-sp.value)*0.35,1],[0,1],Extrapolation.CLAMP)}));
   const sheetMode=T.ios&&depth===0;
+  const [mt2,setMt2]=useState(false);React.useEffect(()=>{if(on){setMt2(true);return}const id=setTimeout(()=>setMt2(false),400);return()=>clearTimeout(id)},[on]);
+  const [mt,setMt]=useState(false);React.useEffect(()=>{if(on){setMt(true);return}const id=setTimeout(()=>setMt(false),340);return()=>clearTimeout(id)},[on]);
+  if(inline&&sheetMode)return <Depth.Provider value={depth+1}><View style={[style,T.kz&&{marginTop:0,marginBottom:0}]}>
+    {headNode?headNode({toggle,on,held:on||mt,hold:on||mt2}):null}
+    <div style={{display:'grid',gridTemplateRows:on?'1fr':'0fr',transition:on?'grid-template-rows .5s cubic-bezier(.32,.72,0,1), background-color .3s':'grid-template-rows .3s cubic-bezier(.4,0,.2,1), background-color .2s',...(bodyBg?{background:bodyBg,borderBottomLeftRadius:12,borderBottomRightRadius:12,marginLeft:-14,marginRight:-14,paddingLeft:14,paddingRight:14}:null)}}>
+      <div style={{overflow:'hidden',minHeight:0}}>
+        <div style={{opacity:on?1:0,transform:on?'none':'translateY(-8px)',transition:on?'opacity .45s ease .12s, transform .55s cubic-bezier(.32,.72,0,1)':'opacity .15s ease, transform .3s cubic-bezier(.4,0,.2,1)',paddingTop:2,paddingBottom:12,pointerEvents:on?'auto':'none'}}>
+          {mt?(typeof children==='function'?children({close:()=>go(0)}):children):null}
+        </div>
+      </div>
+    </div>
+  </View></Depth.Provider>;
   if(sheetMode)return <Depth.Provider value={depth+1}><View style={[style,bleed&&{marginHorizontal:-16},T.kz&&{marginTop:0,marginBottom:0}]}>
     <Animated.View style={[st.head,head,chip&&{borderRadius:16},top&&{paddingHorizontal:nobleed?22:16},T.tglow&&{overflow:'visible'}]}>
-      {headNode?headNode({toggle,on}):<Pressable onPress={toggle} style={({pressed})=>[st.hp,pressed&&{opacity:.78}]} android_ripple={null}><Text dataSet={{kzh:1}} style={[st.t,glow]}>{label}</Text>{T.kz?null:<Feather name="chevron-right" size={18} color={T.mu}/>}</Pressable>}
+      {headNode?headNode({toggle,on,held:on||mt,hold:on||mt2}):<Pressable onPress={toggle} style={({pressed})=>[st.hp,pressed&&{opacity:.78}]} android_ripple={null}><Text dataSet={{kzh:1}} style={[st.t,glow]}>{label}</Text>{T.kz?null:<Feather name="chevron-right" size={18} color={T.mu}/>}</Pressable>}
     </Animated.View>
     {on?<SheetPortal title={label||''} onClose={()=>go(0)}><Depth.Provider value={depth+1}>{typeof children==='function'?children({close:()=>go(0)}):children}</Depth.Provider></SheetPortal>:null}
     <KzLine/>
   </View></Depth.Provider>;
   return <Depth.Provider value={depth+1}><View style={[style,bleed&&{marginHorizontal:-16},T.kz&&{marginTop:0,marginBottom:0}]}>
     <Animated.View style={[st.head,head,chip&&{borderRadius:16},top&&{paddingHorizontal:nobleed?22:16},T.tglow&&{overflow:'visible'}]}>
-      {headNode?headNode({toggle,on}):<Pressable onPress={toggle} style={({pressed})=>[st.hp,pressed&&{opacity:.78,transform:[{scale:.985}]}]} android_ripple={null}><Text dataSet={{kzh:1}} style={[st.t,glow]}>{label}</Text>{T.kz?null:T.ios?<Animated.View style={chev}>{T.kz?null:<Feather name="chevron-right" size={18} color={T.mu}/>}</Animated.View>:null}</Pressable>}
+      {headNode?headNode({toggle,on,held:on||mt,hold:on||mt2}):<Pressable onPress={toggle} style={({pressed})=>[st.hp,pressed&&{opacity:.78,transform:[{scale:.985}]}]} android_ripple={null}><Text dataSet={{kzh:1}} style={[st.t,glow]}>{label}</Text>{T.kz?null:T.ios?<Animated.View style={chev}>{T.kz?null:<Feather name="chevron-right" size={18} color={T.mu}/>}</Animated.View>:null}</Pressable>}
     </Animated.View>
     <Animated.View style={[st.box,box]} pointerEvents={on?'auto':'none'}>
       <Animated.View style={[st.inner,inner,pad!=null&&{padding:pad}]} onLayout={e=>{const h=e.nativeEvent.layout.height;if(Math.abs(h-H)>0.5){Hr.current=h;setH(h)}}}>

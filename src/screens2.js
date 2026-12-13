@@ -31,7 +31,7 @@ function Notes({kind,nameS,nameP,addL,emptyL,statL,sec}){
     <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center',marginTop:20,marginBottom:10}}><Cap style={{color:T.tx}}>Collection</Cap>
       <Btn small label={all?'Collapse all':'Expand all'} onPress={()=>{const n=!all;setAll(n);const o={};list.forEach(x=>o[x.id]=n);setOpen(o)}}/></View>
     {flt.length?flt.map(x=><Pressable key={x.id} onPress={()=>setFsn(x)} onLongPress={()=>set(p=>({[kind]:p[kind].filter(y=>y.id!==x.id)}))}
-      style={{minHeight:PH,justifyContent:'center',backgroundColor:T.row,borderTopWidth:1,borderBottomWidth:1,borderColor:T.line,borderRadius:0,marginHorizontal:T.kz?-20:0,paddingHorizontal:T.kz?20:12,paddingVertical:10,marginBottom:8}}>
+      style={{minHeight:PH,justifyContent:'center',backgroundColor:T.row,borderTopWidth:1,borderBottomWidth:1,borderColor:T.line,borderRadius:0,marginHorizontal:T.kz?-14:0,paddingHorizontal:T.kz?10:12,paddingVertical:10,marginBottom:8}}>
       <Text style={[{color:T.tx,fontWeight:'800',letterSpacing:1,textTransform:'uppercase',fontSize:12},glow]}>{x.title}</Text></Pressable>)
       :<Empty>{emptyL}</Empty>}{fsn?<FullNote x={fsn} onClose={()=>setFsn(null)}/>:null}</View>}
 function FullNote({x,onClose}){
@@ -76,14 +76,14 @@ function Voice(){
       <Pressable onPress={()=>{dropFile(x.fid);set(p=>({voice:p.voice.filter(y=>y.id!==x.id)}))}}><Feather name="trash-2" size={16} color={T.mu}/></Pressable></View>)
     :<Empty>No voice notes yet. Tap + Add voice note.</Empty>}</View>}
 const dur=sec=>{sec=Math.round(sec);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),r=sec%60;return h?h+'H '+m+'M':m?m+'M '+r+'S':r+'S'};
-const Cover=({c,size=34,t})=><CoverArt t={t||{c}} size={size}/>;
+const Cover=({c,size=34,t,radius})=><CoverArt t={t||{c}} size={size} radius={radius}/>;
 export function MusicView({sub}){
   const {s,set}=useStore();const P=usePlayer();const [q,setQ]=useState('');const [f,setF]=useState('All tracks');const [open,setOpen]=useState(null);
   const play=t=>P.play(t,true);
-  const trow=({t,sub,mk})=>{const on=P.cur&&P.cur.id===t.id;return <Pressable key={mk||t.id} onPress={()=>play(t)} style={{height:T.apple?80:T.ios?58:PH,backgroundColor:T.row,borderBottomWidth:T.apple?StyleSheet.hairlineWidth:0,borderBottomColor:T.line,marginHorizontal:T.apple?-16:T.kz?-20:0,borderWidth:T.ios?0:1,borderColor:on?T.accent:T.line,borderRadius:T.ios?T.rr:16,paddingHorizontal:T.apple?16:T.kz?20:T.ios?10:8,marginBottom:T.ios&&T.lay==='full'?1:8,flexDirection:'row',alignItems:'center'}}>
-      <Cover c={t.c} t={t} size={T.apple?60:T.ios?40:30}/>
-      <View style={{flex:1,marginLeft:10}}><Text numberOfLines={1} style={[{color:on?T.accent:T.tx,fontWeight:'800',fontSize:T.apple?18:T.ios?16:12,lineHeight:T.apple?24:T.ios?20:14},glow]}>{t.title}</Text><Text numberOfLines={1} style={{color:T.mu,fontSize:T.apple?15:T.ios?13:9,lineHeight:T.apple?20:T.ios?17:11}}>{t.artist}{t.dur?' · '+fmt(t.dur):''}</Text></View>
-      <Pressable onPress={()=>P.setSheet(t.id)} hitSlop={8} style={{width:28,height:28,borderRadius:14,borderWidth:T.ios?0:1,borderColor:T.line,backgroundColor:T.ios?'transparent':T.pill,alignItems:'center',justifyContent:'center'}}><Feather name="more-horizontal" size={T.ios?18:14} color={T.mu}/></Pressable></Pressable>};
+  const trow=({t,sub,mk})=>{const kp=false;const on=P.cur&&P.cur.id===t.id;return <Pressable key={mk||t.id} onPress={()=>play(t)} style={{height:T.apple?80:T.kz?52:T.ios?58:PH,backgroundColor:kp?(T.light?'rgba(0,0,0,.05)':'rgba(255,255,255,.05)'):T.row,borderBottomWidth:T.apple?StyleSheet.hairlineWidth:0,borderBottomColor:T.line,marginHorizontal:T.apple?-16:kp?0:T.kz?-20:0,borderWidth:T.ios?0:1,borderColor:on?T.accent:T.line,borderRadius:kp?10:T.ios?T.rr:16,paddingHorizontal:T.apple?16:kp?14:T.kz?20:T.ios?10:8,marginBottom:kp?8:T.kz?0:T.ios&&T.lay==='full'?1:8,flexDirection:'row',alignItems:'center'}}>
+      <Cover c={t.c} t={t} size={T.apple?60:T.kz?36:T.ios?40:30}/>
+      <View style={{flex:1,marginLeft:10}}><Text numberOfLines={1} style={[{color:on?T.accent:T.tx,fontWeight:'800',fontSize:T.apple?18:T.kz?14.5:T.ios?16:12,lineHeight:T.apple?24:T.kz?18:T.ios?20:14},glow]}>{t.title}</Text><Text numberOfLines={1} style={{color:T.mu,fontSize:T.apple?15:T.kz?11.5:T.ios?13:9,lineHeight:T.apple?20:T.kz?14:T.ios?17:11}}>{t.artist}{t.dur?' · '+fmt(t.dur):''}</Text></View>
+      <Pressable onPress={()=>P.setSheet(t.id)} hitSlop={8} style={{marginRight:T.kz?-5:0,width:28,height:28,borderRadius:14,borderWidth:T.ios?0:1,borderColor:T.line,backgroundColor:T.ios?'transparent':T.pill,alignItems:'center',justifyContent:'center'}}><Feather name="more-horizontal" size={T.ios?18:14} color={T.mu}/></Pressable></Pressable>};
   const body=(()=>{
   if(sub===0){const tr=s.tracks.filter(t=>(t.title+t.artist).toLowerCase().includes(q.toLowerCase()));
     return <View><View style={{flexDirection:'row',gap:8}}><Field style={{flex:1,textAlign:'center',paddingVertical:0,textTransform:'uppercase',fontWeight:'700'}} placeholder="Search title or singer" value={q} onChangeText={setQ}/>
@@ -128,14 +128,14 @@ function TrackForm({onSave,close}){const cols=[['#d0176b','#3a0d5a'],['#2a8ae0',
     <View style={{alignItems:'center',marginTop:10}}><Btn small label="+ Add another composer / producer" onPress={()=>setCp([...cp,''])}/></View>
     <View style={{marginTop:10}}><Field multiline placeholder="Lyrics (optional)" value={ly} onChangeText={setLy} style={{minHeight:90,textAlign:'left',textAlignVertical:'top'}}/></View>
     <View style={{marginTop:14}}><Btn label="Add to library" onPress={save}/></View><View style={{marginTop:8}}><Btn label="Close" onPress={close}/></View></View>}
-export function MiniPlayer(){const P=usePlayer();const [p,d]=usePos();if(!P||!P.cur||P.fs)return null;const t=P.cur;const f=d?Math.min(1,p/d):0;
-  if(T.ios)return <Pressable onPress={()=>P.setFs(true)} style={{backgroundColor:T.apple?'rgba(30,30,32,.96)':'rgba(44,44,46,.97)',flexDirection:'row',alignItems:'center',height:64,marginHorizontal:T.apple?12:10,marginBottom:6,borderRadius:T.apple?32:14,overflow:'hidden',paddingLeft:T.apple?10:8}}>
-    <View style={{borderRadius:8,overflow:'hidden'}}><CoverArt t={t} size={48} radius={0}/></View>
+export function MiniPlayer(){const P=usePlayer();const [p,d]=usePos();if(!P||!P.cur)return null;const mopen=e=>{try{const el=e&&e.currentTarget;const r=el.getBoundingClientRect();const c=el.firstElementChild.getBoundingClientRect();window.__kzMini={top:r.top,x:c.left,w:c.width}}catch(x){}P.setFs(true)};const t=P.cur;const f=d?Math.min(1,p/d):0;
+  if(T.ios)return <Pressable onPress={mopen} style={T.kz?{backgroundColor:'transparent',flexDirection:'row',alignItems:'center',height:64,marginHorizontal:0,marginBottom:0,borderRadius:0,borderTopWidth:1,borderTopColor:T.sep,overflow:'hidden',paddingLeft:20}:{backgroundColor:T.apple?'rgba(30,30,32,.96)':'rgba(44,44,46,.97)',flexDirection:'row',alignItems:'center',height:64,marginHorizontal:T.apple?12:10,marginBottom:6,borderRadius:T.apple?32:14,overflow:'hidden',paddingLeft:T.apple?10:8}}>
+    <View style={{borderRadius:T.kz?3:8,overflow:'hidden'}}><CoverArt t={t} size={48} radius={0}/></View>
     <View style={{flex:1,marginLeft:12,justifyContent:'center'}}><Text numberOfLines={1} style={{color:T.tx,fontWeight:'600',fontSize:15}}>{t.title}</Text>
       <Text numberOfLines={1} style={{color:T.mu,fontSize:12,marginTop:2}}>{t.artist} · {fmt(p)} / {fmt(d)}</Text></View>
     <Pressable onPress={P.toggle} hitSlop={8} style={{width:44,height:44,alignItems:'center',justifyContent:'center'}}><MaterialCommunityIcons name={P.playing?'pause':'play'} size={30} color={T.tx}/></Pressable>
     <Pressable onPress={T.apple?P.next:P.close} hitSlop={8} style={{width:T.apple?44:36,height:44,alignItems:'center',justifyContent:'center',marginRight:T.apple?10:4}}>{T.apple?<MaterialCommunityIcons name="skip-next" size={30} color={T.tx}/>:<Feather name="x" size={18} color={T.mu}/>}</Pressable>
-    <View style={{position:'absolute',left:T.apple?30:10,right:T.apple?30:10,bottom:T.apple?3:0,height:2,backgroundColor:'rgba(255,255,255,.12)'}}><View style={{height:2,width:(f*100)+'%',backgroundColor:T.accent}}/></View></Pressable>;
+    <View style={{position:'absolute',left:T.kz?0:T.apple?30:10,right:T.kz?0:T.apple?30:10,bottom:T.apple?3:0,height:2,backgroundColor:'rgba(255,255,255,.12)'}}><View style={{height:2,width:(f*100)+'%',backgroundColor:T.accent}}/></View></Pressable>;
   return <Pressable onPress={()=>P.setFs(true)} style={{backgroundColor:'rgba(8,8,12,.97)',borderTopWidth:1,borderColor:T.lineHi,flexDirection:'row',alignItems:'center',height:72,overflow:'hidden'}}>
     <CoverArt t={t} size={72} radius={0}/>
     <View style={{flex:1,marginLeft:12,justifyContent:'center'}}><Text numberOfLines={1} style={[{color:T.accent,fontWeight:'800',fontSize:15,textTransform:'uppercase'},glow]}>{t.title}</Text>
@@ -171,7 +171,9 @@ export function SettingsView({sub}){
     {tab==='Color'?<View>{L.mode==='plain'?<View style={{marginBottom:18}}>
       <Text style={{color:T.mu,fontWeight:'800',fontSize:10,letterSpacing:1.2,marginBottom:8}}>Accent (logo, text & icons)</Text>
       <View style={{flexDirection:'row',flexWrap:'wrap',gap:11}}>{['auto','#ffffff','#000000','#ff453a','#ff9f0a','#ffd60a','#30d158','#0a84ff','#bf5af2','#ff375f'].map(c=>{const cur=(L.pacc||'auto')===c;return <Pressable key={c} onPress={()=>setL({pacc:c})} style={{width:34,height:34,borderRadius:17,backgroundColor:c==='auto'?T.hi:c,alignItems:'center',justifyContent:'center',borderWidth:cur?3:1,borderColor:cur?'#7d7f85':'rgba(128,128,128,.4)'}}>{c==='auto'?<Text style={{color:T.onhi,fontSize:8,fontWeight:'800'}}>AUTO</Text>:null}</Pressable>})}</View>
-      <Cap style={{marginTop:8}}>Auto picks white on dark backgrounds and black on light ones. Pick any color to change it. The picker below sets the background.</Cap></View>:null}
+      <Cap style={{marginTop:8}}>Auto picks white on dark backgrounds and black on light ones. Pick any color to change it. The picker below sets the background.</Cap>
+      <Text style={{color:T.mu,fontWeight:'800',fontSize:10,letterSpacing:1.2,marginTop:16,marginBottom:8}}>Auto fade · accent</Text><View style={{flexDirection:'row',gap:8}}>{[['Off',false],['On',true]].map(([n,v])=><Chip key={n} label={n} on={!!L.pfade===v} onPress={()=>setL({pfade:v})}/>)}</View>
+      <Text style={{color:T.mu,fontWeight:'800',fontSize:10,letterSpacing:1.2,marginTop:16,marginBottom:8}}>Auto fade · background</Text><View style={{flexDirection:'row',gap:8}}>{[['Off',false],['On',true]].map(([n,v])=><Chip key={n} label={n} on={!!L.bfade===v} onPress={()=>setL({bfade:v})}/>)}</View></View>:null}
       <ColorPanel L={L} setL={setL} pick={pick} hex={hex} setHex={setHex}/></View>:null}
     {tab==='Background'?<View style={{flexDirection:'row',gap:8}}>{[['Designed','designed'],['Plain','plain']].map(([n,v])=><Chip key={v} label={n} on={L.bg===v} onPress={()=>setL({bg:v})}/>)}</View>:null}
     {tab==='Style'?<View><View style={{flexDirection:'row',gap:8}}>{[['Classic','classic'],['iOS','ios'],['Testing','kz']].map(([n,v])=><Chip key={v} label={n} on={(L.ui||'classic')===v} onPress={()=>setL({ui:v})}/>)}</View>
@@ -179,7 +181,7 @@ export function SettingsView({sub}){
     {tab==='Glow'?<View><View style={{flexDirection:'row',gap:8}}>{[['Off',false],['On',true]].map(([n,v])=><Chip key={n} label={n} on={L.glow===v} onPress={()=>setL({glow:v})}/>)}</View>
       <Text style={{color:T.mu,fontWeight:'800',fontSize:10,letterSpacing:1.2,marginTop:16,marginBottom:8}}>Text & icon glow</Text><View style={{flexDirection:'row',gap:8}}>{[['Off',false],['On',true]].map(([n,v])=><Chip key={n} label={n} on={!!L.tglow===v} onPress={()=>setL({tglow:v})}/>)}</View></View>:null}
     {tab==='Look'?<View><View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>{[['Off',false],['On',true]].map(([n,v])=><Chip key={n} label={'Auto fade '+n} on={!!L.fade===v} onPress={()=>setL({fade:v})}/>)}</View>
-      <Text style={{color:T.mu,fontWeight:'800',fontSize:10,letterSpacing:1.2,marginTop:16,marginBottom:8}}>Text case</Text><View style={{flexDirection:'row',gap:8}}>{[['All capital','all'],['Normal','normal']].map(([n,v])=><Chip key={v} label={n} on={(L.caps||'all')===v} onPress={()=>setL({caps:v})}/>)}</View>
+      <Text style={{color:T.mu,fontWeight:'800',fontSize:10,letterSpacing:1.2,marginTop:16,marginBottom:8}}>Task & song bars</Text><View style={{flexDirection:'row',gap:8}}>{[['Pill','pill'],['Plain','plain']].map(([n,v])=><Chip key={v} label={n} on={(L.pl||'pill')===v} onPress={()=>setL({pl:v})}/>)}</View><Text style={{color:T.mu,fontWeight:'800',fontSize:10,letterSpacing:1.2,marginTop:16,marginBottom:8}}>Text case</Text><View style={{flexDirection:'row',gap:8}}>{[['All capital','all'],['Normal','normal']].map(([n,v])=><Chip key={v} label={n} on={(L.caps||'normal')===v} onPress={()=>setL({caps:v})}/>)}</View>
       <Text style={{color:T.mu,fontWeight:'800',fontSize:10,letterSpacing:1.2,marginTop:16,marginBottom:8}}>Animations</Text><View style={{flexDirection:'row',gap:8}}>{[['Smooth & slow','smooth'],['Quick (before)','quick']].map(([n,v])=><Chip key={v} label={n} on={(L.calanim||'smooth')===v} onPress={()=>setL({calanim:v})}/>)}</View>
       <Text style={{color:T.mu,fontWeight:'800',fontSize:10,letterSpacing:1.2,marginTop:16,marginBottom:8}}>Task status style</Text><View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>{[['Big number','T'],['Badge',''],['Line','A'],['Tint','B'],['Dot','C'],['Time','D'],['Glow','E'],['Divider','F'],['Line+Tint','G'],['Title','H'],['Bar','I'],['Rail','J'],['Border','K'],['Right','L'],['Text','M'],['Dot+Text','N'],['Icon','O'],['Time left','P'],['Inline','Q'],['Mini tag','R']].map(([n,v])=><Chip key={v||'x'} label={n} on={(L.tc===undefined?'T':L.tc)===v} onPress={()=>setL({tc:v})}/>)}</View></View>:null}
     </View></Card>}
@@ -192,12 +194,12 @@ function useDrag(onMove){const sz=useRef({w:1,h:1});const f=useRef(onMove);f.cur
   return {onLayout:e=>{sz.current={w:e.nativeEvent.layout.width||1,h:e.nativeEvent.layout.height||1}},...pr.panHandlers}}
 const cl01=x=>Math.max(0,Math.min(1,x));
 function SVBox({h,sv,onChange}){const d=useDrag((x,y)=>onChange(cl01(x),cl01(y)));
-  return <View {...d} style={{height:150,borderRadius:14,overflow:'hidden',marginTop:12,backgroundColor:hsl2hex(h,100,50)}}>
+  return <View {...d} dataSet={{noswipe:1}} style={{height:150,borderRadius:14,overflow:'hidden',marginTop:12,backgroundColor:hsl2hex(h,100,50)}}>
     <LinearGradient pointerEvents="none" start={{x:0,y:0}} end={{x:1,y:0}} colors={['#fff','rgba(255,255,255,0)']} style={{position:'absolute',left:0,right:0,top:0,bottom:0}}/>
     <LinearGradient pointerEvents="none" start={{x:0,y:0}} end={{x:0,y:1}} colors={['rgba(0,0,0,0)','#000']} style={{position:'absolute',left:0,right:0,top:0,bottom:0}}/>
     <View pointerEvents="none" style={{position:'absolute',left:(sv[0]*100)+'%',top:(100-sv[1]*100)+'%',width:18,height:18,marginLeft:-9,marginTop:-9,borderRadius:9,borderWidth:2,borderColor:'#fff',backgroundColor:'rgba(0,0,0,.15)'}}/></View>}
 function Slider({v,max,colors,onChange}){const d=useDrag(x=>onChange(cl01(x)*max));
-  return <View {...d} style={{flex:1,height:28,justifyContent:'center'}}><LinearGradient pointerEvents="none" start={{x:0,y:0}} end={{x:1,y:0}} colors={colors} style={{height:10,borderRadius:5}}/>
+  return <View {...d} dataSet={{noswipe:1}} style={{flex:1,height:28,justifyContent:'center'}}><LinearGradient pointerEvents="none" start={{x:0,y:0}} end={{x:1,y:0}} colors={colors} style={{height:10,borderRadius:5}}/>
     <View pointerEvents="none" style={{position:'absolute',left:(v/max*100)+'%',marginLeft:-10,top:4,width:20,height:20,borderRadius:10,backgroundColor:'#fff',borderWidth:1,borderColor:'rgba(0,0,0,.3)'}}/></View>}
 function Num({v,onChange,max}){return <TextInput value={String(Math.round(v))} keyboardType="numeric" onChangeText={x=>{const n=parseInt(x);onChange(isNaN(n)?0:Math.max(0,Math.min(max,n)))}} style={{width:62,height:36,backgroundColor:T.input,borderWidth:1,borderColor:T.line,borderRadius:10,color:T.tx,textAlign:'center',fontWeight:'800',fontSize:15,marginLeft:10}}/>}
 const Row3=({n,v,cols,ch})=><View style={{flexDirection:'row',alignItems:'center',marginTop:8}}><Text style={{color:T.mu,fontWeight:'800',fontSize:10,width:14}}>{n}</Text><Slider v={v} max={255} colors={cols} onChange={ch}/><Num v={v} max={255} onChange={ch}/></View>;

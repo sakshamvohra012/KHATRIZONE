@@ -1,5 +1,6 @@
 import React,{useState,useEffect,useRef} from 'react';
-import {View,Text,Alert,Share,TextInput} from 'react-native';
+import {View,Text,Share,TextInput} from 'react-native';
+import {kzAlert} from './confirm';
 import * as FS from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import * as DocumentPicker from 'expo-document-picker';
@@ -36,7 +37,7 @@ function CloudForm({close}){
   const cur={url:url.trim(),key:key.trim(),ns:ns.trim()};
   const save=async()=>{if(!ready(cur)){upd({msg:'Fill in the URL, key and sync code first.'});return}
     upd({busy:true,msg:'Testing…'});try{await testConn(cur);const c2={...c,...cur,on:true,err:''};await saveCfg(c2);upd({cfg:c2,busy:false,msg:'Connected. Now tap Upload (phone with your data) or Download (new device).'})}catch(e){upd({busy:false,msg:'Problem: '+e.message+' (check the URL, key and that you ran the SQL)'})}};
-  const ask=(txt,fn)=>Alert.alert('Cloud sync',txt,[{text:'Cancel',style:'cancel'},{text:'Continue',onPress:fn}]);
+  const ask=(txt,fn)=>kzAlert('Cloud sync',txt,[{text:'Cancel',style:'cancel'},{text:'Continue',onPress:fn}]);
   const apply=()=>{const o=parseSetupCode(code);if(!o||!o.url){upd({msg:'That setup code is not valid.'});return}setUrl(o.url);setKey(o.key);setNs(o.ns);setCode('')};
   const lines=['Keeps songs, photos, voice notes and plans the same on every phone that uses your sync code. Free Supabase account needed.','1. Create a free project at supabase.com.','2. Open SQL Editor, tap Copy setup SQL below, paste it there and tap Run.','3. Open Project Settings, then API. Copy the Project URL and the anon / publishable key.','4. Paste them below. Make up a Sync code (a secret word, the same on every device). Tap Save.','5. On the phone that has your songs: tap Upload. On every other phone: tap Download.','Keep the key and sync code private. Anyone who has all three can read your data.'];
   return <View>
@@ -63,7 +64,7 @@ export function BackupView(){
     if(DIR&&await Sharing.isAvailableAsync()){const f=FS.cacheDirectory+'khatri-zone-backup.json';await FS.writeAsStringAsync(f,body);await Sharing.shareAsync(f,{mimeType:'application/json',dialogTitle:'Save backup'})}else await Share.share({message:body})}catch(e){}};
   const restore=async()=>{try{const r=await DocumentPicker.getDocumentAsync({type:['application/json','text/plain','*/*'],copyToCacheDirectory:true});if(r.canceled)return;
     const txt=await FS.readAsStringAsync(r.assets[0].uri);const o=JSON.parse(txt);const st2=o.state||o;
-    Alert.alert('Restore backup','This replaces the data on this device with the backup. Songs/voice files are not inside a backup file; use Cloud sync for those. Continue?',[{text:'Cancel',style:'cancel'},{text:'Restore',onPress:()=>{const {usage,pin,...rest}=st2;set(rest);upd({msg:'Backup restored.'})}}])}catch(e){Alert.alert('Restore failed','That file is not a Khatri Zone backup.')}};
+    kzAlert('Restore backup','This replaces the data on this device with the backup. Songs/voice files are not inside a backup file; use Cloud sync for those. Continue?',[{text:'Cancel',style:'cancel'},{text:'Restore',onPress:()=>{const {usage,pin,...rest}=st2;set(rest);upd({msg:'Backup restored.'})}}])}catch(e){kzAlert('Restore failed','That file is not a Khatri Zone backup.')}};
   const nSec=Object.keys(s).filter(k=>k!=='usage'&&k!=='pin').length;const files=filesOf(s).length;
   const on=c.on&&ready(c);
   return <View>

@@ -67,7 +67,21 @@ html.kz-pre #intro.leaving::after{opacity:0}
 #intro img{z-index:2}
 @keyframes kzshine{0%{transform:translateX(-120%)}60%,100%{transform:translateX(380%)}}
 @keyframes kzpulse{0%,100%{box-shadow:0 0 5px 0 var(--pc),0 0 0 0 transparent;opacity:1}50%{box-shadow:0 0 9px 1px var(--pc),0 0 0 4px transparent;opacity:.55}}
+/* iOS-style press + change animations */
+#root [tabindex="0"]{transition:transform .38s cubic-bezier(.2,.9,.3,1.3),opacity .25s ease,background-color .35s ease,border-color .35s ease;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#root [tabindex="0"]:active{transform:scale(.965);opacity:.82;transition-duration:.12s,.12s,.35s,.35s}
+[data-kztp]{transition:transform .42s cubic-bezier(.2,.9,.3,1.3)}
+[data-kztp]:has(> * > [tabindex="0"]:active){transform:scale(.968);transition-duration:.12s}
+#root [data-kztp] > * > [tabindex="0"]:active{transform:none;opacity:1}
+#root [dir=auto]{transition:color .35s ease}
+@keyframes kzrise{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+.kz-rise{animation:kzrise .42s cubic-bezier(.2,.9,.3,1.1) both}
 @keyframes kzmenu{from{opacity:0;transform:translateY(-6px) scale(.95)}to{opacity:1;transform:none}}
+html.kz-nc .kz-pop,html.kz-nc .kz-pop *{text-transform:none !important}
+@keyframes kzfade{from{opacity:0}to{opacity:1}}
+@keyframes kzfadeout{from{opacity:1}to{opacity:0}}
+@keyframes kzpopout{from{opacity:1;transform:none}to{opacity:0;transform:scale(.9)}}
+@keyframes kzpopin{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:none}}
 html:not(.intro-done) #kz-logo{opacity:0 !important}
 @keyframes kzin{from{opacity:0}to{opacity:1}}
 
@@ -115,5 +129,5 @@ setTimeout(go,Math.max(0,HOLD-performance.now()));setTimeout(finish,HOLD+FLIGHT+
 </script>
 <noscript>KHATRI ZONE needs JavaScript.</noscript>
 <div id="root"><div id="boot" style="color:#888;font:600 12px -apple-system,Helvetica,sans-serif;letter-spacing:2px;text-align:center;margin:auto;padding:24px">KHATRI ZONE<br><span style="opacity:.6">LOADING…</span></div></div>
-</body>
+<script>document.addEventListener('touchstart',function(){},{passive:true})</script></body>
 </html>

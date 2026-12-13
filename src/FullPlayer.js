@@ -100,7 +100,14 @@ function IosBar({P}){const [p,d]=usePos();const [drag,setDrag]=useState(null);co
       onResponderGrant={e=>setDrag(f(e))} onResponderMove={e=>setDrag(f(e))} onResponderRelease={e=>{P.seek(f(e));setDrag(null)}}>
       <View pointerEvents="none" style={{height:drag!=null?10:6,borderRadius:5,backgroundColor:'rgba(255,255,255,.28)',overflow:'hidden'}}><View style={{height:'100%',width:(frac*100)+'%',backgroundColor:'rgba(255,255,255,.88)'}}/></View></View>
     <View style={{flexDirection:'row',justifyContent:'space-between',marginTop:2}}><Text style={{color:'rgba(255,255,255,.6)',fontSize:13,fontWeight:'500'}}>{fmt(drag!=null?drag*d:p)}</Text><Text style={{color:'rgba(255,255,255,.6)',fontSize:13,fontWeight:'500'}}>-{fmt(Math.max(0,d-(drag!=null?drag*d:p)))}</Text></View></View>}
-function IosNow({P,S,set,t,W,H,ins,pan,rootSt,setSOn}){
+function IosNow({P,S,set,t,W,H,ins,pan,rootSt,setSOn,a,dm}){
+  const mi=(typeof window!=='undefined'&&window.__kzMini)||{x:20,w:48};const cx=useSharedValue(0),cy=useSharedValue(0);const cwr=useRef(null),rtr=useRef(null);
+  const mx=useSharedValue(mi.x),mw=useSharedValue(mi.w);useEffect(()=>{mx.value=mi.x;mw.value=mi.w});
+  const fadeSt=useAnimatedStyle(()=>({opacity:Math.max(0,Math.min(1,(a.value-0.5)*2.2))}));
+  const csz=useSharedValue(300);const rdy=useSharedValue(0);
+  const morph=useAnimatedStyle(()=>{const k=1-a.value;const s=(mw.value/Math.max(1,csz.value))*k+a.value;return {opacity:rdy.value,transformOrigin:'0% 0%',transform:[{translateX:k*(mx.value-cx.value)},{translateY:k*(8-cy.value)},{scale:s}]}});
+  const measure=()=>{try{const c=cwr.current,r=c&&c.closest&&c.closest('[data-noswipe]');if(!c||!r)return;const cb=c.getBoundingClientRect?c.getBoundingClientRect():null,rb=r.getBoundingClientRect?r.getBoundingClientRect():null;if(!cb||!rb)return;const cs0=Math.min(W-56,H*0.4,420);const ty=1-a.value;cx.value=cb.left-rb.left+(cb.width-cs0)/2;cy.value=cb.top-rb.top-ty*0+(cb.height-cs0)/2;csz.value=cs0;rdy.value=1}catch(e){}};
+  React.useLayoutEffect(()=>{measure()},[]);useEffect(()=>{const id=setTimeout(measure,0);return()=>clearTimeout(id)},[]);
   const [view,setView]=useState(null);useEffect(()=>{setSOn(!view)},[view]);const lyr=lyricsOf(t);
   const c=hex2rgb(songHex(t)||'#808080');const top=hx(mixc(mixc(c,[120,120,122],.5),[0,0,0],.2)),mid=hx(mixc(c,[44,44,46],.72)),bot=hx(mixc(c,[18,18,19],.82));
   const sc=useSharedValue(P.playing?1:0.78);useEffect(()=>{sc.value=withTiming(P.playing?1:0.78,{duration:480,easing:Easing.out(Easing.cubic)})},[P.playing]);
@@ -108,11 +115,11 @@ function IosNow({P,S,set,t,W,H,ins,pan,rootSt,setSOn}){
   const shuf=S.order==='Shuffle',rep=S.repeat;
   const ib=(on,icon,fn)=><Pressable onPress={fn} hitSlop={10} style={{width:54,height:54,borderRadius:27,alignItems:'center',justifyContent:'center',backgroundColor:on?'rgba(255,255,255,.55)':'transparent'}}>{icon(on?'#2a2a2c':'rgba(255,255,255,.75)')}</Pressable>;
   const dotsBtn=<Pressable onPress={()=>P.setSheet(t.id)} hitSlop={10} style={{width:34,height:34,borderRadius:17,backgroundColor:'rgba(255,255,255,.2)',alignItems:'center',justifyContent:'center'}}><Feather name="more-horizontal" size={20} color="#fff"/></Pressable>;
-  return <Animated.View style={[s.root,rootSt,{backgroundColor:bot}]} {...pan.panHandlers}>
+  return <Animated.View dataSet={{noswipe:1}} style={[s.root,rootSt,{backgroundColor:bot}]} {...pan.panHandlers}>
     <LinearGradient colors={[top,mid,bot]} locations={[0,0.55,1]} style={{position:'absolute',left:0,right:0,top:0,bottom:0}}/>
-    <SongBg t={t} w={W} h={H}/>
-    <View style={{alignItems:'center',paddingTop:ins.top+8}}><Pressable onPress={()=>P.setFs(false)} hitSlop={{top:12,bottom:14,left:60,right:60}}><View style={{width:70,height:5,borderRadius:3,backgroundColor:'rgba(255,255,255,.4)'}}/></Pressable>
-      <Pressable onPress={P.close} hitSlop={10} style={{position:'absolute',right:18,top:ins.top+2,width:32,height:32,borderRadius:16,backgroundColor:'rgba(255,255,255,.2)',alignItems:'center',justifyContent:'center'}}><Feather name="x" size={17} color="#fff"/></Pressable></View>
+    <SongBg t={t} w={W} h={H} bare={false}/>
+    <Animated.View style={[{alignItems:'center',paddingTop:ins.top+8},fadeSt]}><Pressable onPress={()=>P.setFs(false)} hitSlop={{top:12,bottom:14,left:60,right:60}}><View style={{width:70,height:5,borderRadius:3,backgroundColor:'rgba(255,255,255,.4)'}}/></Pressable>
+      <Pressable onPress={P.close} hitSlop={10} style={{position:'absolute',right:18,top:ins.top+2,width:32,height:32,borderRadius:16,backgroundColor:'rgba(255,255,255,.2)',alignItems:'center',justifyContent:'center'}}><Feather name="x" size={17} color="#fff"/></Pressable></Animated.View>
     {view?<View style={{flex:1,paddingTop:14}}>
         <View style={{flexDirection:'row',alignItems:'center',paddingHorizontal:24,marginBottom:6}}>
           <View style={{width:56,height:56,borderRadius:8,overflow:'hidden'}}><CoverArt t={t} size={56} radius={0}/></View>
@@ -120,22 +127,22 @@ function IosNow({P,S,set,t,W,H,ins,pan,rootSt,setSOn}){
         <ScrollView style={{flex:1}} showsVerticalScrollIndicator={false} contentContainerStyle={{paddingHorizontal:view==='q'?14:4,paddingBottom:20}}>
           {view==='ly'?(lyr?<LyricsBody text={lyr}/>:<Text style={{color:'rgba(255,255,255,.6)',fontSize:17,textAlign:'center',marginTop:50}}>No lyrics yet. Add them from the … menu.</Text>):<QueueBody P={P} s={S} set={set}/>}</ScrollView></View>
     :<View style={{flex:1,paddingHorizontal:28,paddingTop:46,justifyContent:'space-between'}}>
-        <View style={{height:H*0.42,alignItems:'center',justifyContent:'center'}}>
-          <Animated.View key={'c'+t.id} entering={FadeIn.duration(450)} style={[{width:cs,height:cs,borderRadius:12,overflow:'hidden',shadowColor:'#000',shadowOpacity:.4,shadowRadius:24,shadowOffset:{width:0,height:10}},cst]}><CoverArt t={t} size={cs} radius={12}/></Animated.View></View>
-        <View>
+        <View ref={cwr} onLayout={()=>setTimeout(measure,0)} style={{height:H*0.42,alignItems:'center',justifyContent:'center'}}>
+          <Animated.View style={morph}><Animated.View key={'c'+t.id} entering={FadeIn.duration(450)} style={[{width:cs,height:cs,borderRadius:12,overflow:'hidden'},cst]}><CoverArt t={t} size={cs} radius={12}/></Animated.View></Animated.View></View>
+        <Animated.View style={fadeSt}>
           <View style={{flexDirection:'row',alignItems:'center'}}>
             <View style={{flex:1}}><Text numberOfLines={1} style={{color:'#fff',fontSize:24,fontWeight:'700'}}>{t.title}</Text><Text numberOfLines={1} style={{color:'rgba(255,255,255,.6)',fontSize:22,fontWeight:'500'}}>{t.artist||'Unknown singer'}</Text></View>{dotsBtn}</View>
           <IosBar P={P}/>
           <View style={{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:46,marginTop:18}}>
             <Pressable onPress={()=>{tick();P.prev()}} hitSlop={10}><MC name="skip-previous" size={44} color="#fff"/></Pressable>
             <Pressable onPress={()=>{thud();P.toggle()}} hitSlop={10}><MC name={P.playing?'pause':'play'} size={70} color="#fff"/></Pressable>
-            <Pressable onPress={()=>{tick();P.next()}} hitSlop={10}><MC name="skip-next" size={44} color="#fff"/></Pressable></View></View>
+            <Pressable onPress={()=>{tick();P.next()}} hitSlop={10}><MC name="skip-next" size={44} color="#fff"/></Pressable></View></Animated.View>
         <View/></View>}
-    <View style={{flexDirection:'row',justifyContent:'space-around',paddingHorizontal:34,paddingTop:10,paddingBottom:ins.bottom+14}}>
+    <Animated.View style={[{flexDirection:'row',justifyContent:'space-around',paddingHorizontal:34,paddingTop:10,paddingBottom:ins.bottom+14},fadeSt]}>
       {ib(view==='ly',col=><MC name="comment-quote" size={26} color={col}/>,()=>setView(v=>v==='ly'?null:'ly'))}
       {ib(shuf,col=><MC name="shuffle-variant" size={26} color={col}/>,()=>set({order:shuf?'Sequence':'Shuffle'}))}
       {ib(rep!=='Off',col=><MC name={rep==='Once'?'repeat-once':rep==='Off'?'repeat-off':'repeat'} size={26} color={col}/>,()=>set({repeat:{Forever:'Once',Once:'Off',Off:'Forever'}[rep]}))}
-      {ib(view==='q',col=><Feather name="list" size={26} color={col}/>,()=>setView(v=>v==='q'?null:'q'))}</View>
+      {ib(view==='q',col=><Feather name="list" size={26} color={col}/>,()=>setView(v=>v==='q'?null:'q'))}</Animated.View>
   </Animated.View>}
 
 export default function FullPlayer(){
@@ -143,27 +150,27 @@ export default function FullPlayer(){
   const lyR=useRef(null),qR=useRef(null),[sOn,setSOn]=useState(true);
   const sv=useRef(null);const ys=useRef({ly:0,q:0});
   // slide up from the bottom + fade in on open; slide down + fade out on close (kept mounted until the exit finishes)
-  const a=useSharedValue(0);const [mnt,setMnt]=useState(false);const lastT=useRef(null);if(P.cur)lastT.current=P.cur;
-  const rootSt=useAnimatedStyle(()=>({opacity:Math.min(1,a.value*1.4),transform:[{translateY:(1-a.value)*H*0.55}]}));
-  useEffect(()=>{if(P.fs&&P.cur){setMnt(true);a.value=withTiming(1,{duration:760,easing:Easing.out(Easing.cubic)})}
-    else{lyR.current&&lyR.current.close();qR.current&&qR.current.close();a.value=withTiming(0,{duration:520,easing:Easing.in(Easing.cubic)},fin=>{if(fin)runOnJS(setMnt)(false)})}},[P.fs]);
+  const a=useSharedValue(0);const fast=useRef(false);const [mnt,setMnt]=useState(false);const lastT=useRef(null);if(P.cur)lastT.current=P.cur;
+  const dm=useSharedValue(H*0.8);const rootSt=useAnimatedStyle(()=>({opacity:Math.min(1,a.value*3),transform:[{translateY:(1-a.value)*dm.value}]}));
+  useEffect(()=>{{const mi=typeof window!=='undefined'&&window.__kzMini;dm.value=mi&&mi.top>H*0.3?mi.top:H-150}if(P.fs&&P.cur){setMnt(true);a.value=withTiming(1,{duration:760,easing:Easing.out(Easing.cubic)})}
+    else{lyR.current&&lyR.current.close();qR.current&&qR.current.close();const f=fast.current;fast.current=false;a.value=withTiming(0,{duration:f?300:520,easing:f?Easing.out(Easing.cubic):Easing.in(Easing.cubic)},fin=>{if(fin)runOnJS(setMnt)(false)})}},[P.fs]);
   // swipe down (when scrolled to the top) = back button; the sheet follows the finger
   const scY=useRef(0),sOnR=useRef(true),Pr=useRef(P),Hr=useRef(H);sOnR.current=sOn;Pr.current=P;Hr.current=H;
   const pan=useRef(PanResponder.create({
     onMoveShouldSetPanResponderCapture:(e,g)=>sOnR.current&&scY.current<=2&&g.dy>12&&g.dy>Math.abs(g.dx)*1.6,
-    onPanResponderMove:(e,g)=>{a.value=Math.max(0,1-Math.max(0,g.dy)/(Hr.current*0.55))},
-    onPanResponderRelease:(e,g)=>{if(g.dy>110||g.vy>0.9)Pr.current.setFs(false);else a.value=withTiming(1,{duration:260,easing:Easing.out(Easing.cubic)})},
+    onPanResponderMove:(e,g)=>{a.value=Math.max(0,1-Math.max(0,g.dy)/dm.value)},
+    onPanResponderRelease:(e,g)=>{if(g.dy>90||(g.vy>0.45&&g.dy>20)){fast.current=true;Pr.current.setFs(false)}else a.value=withTiming(1,{duration:320,easing:Easing.out(Easing.cubic)})},
     onPanResponderTerminate:()=>{a.value=withTiming(1,{duration:260})}})).current;
   const t=P.cur||lastT.current;
   if(!mnt||!t)return null;
-  if(T.ios)return <IosNow P={P} S={S} set={set} t={t} W={W} H={H} ins={ins} pan={pan} rootSt={rootSt} setSOn={setSOn}/>;
+  if(T.ios)return <IosNow P={P} S={S} set={set} t={t} W={W} H={H} ins={ins} pan={pan} rootSt={rootSt} setSOn={setSOn} a={a} dm={dm}/>;
   const lyr=lyricsOf(t);const cs=Math.min(W*.88,H*.46,520);
   const go=(k,o)=>{if(o)setTimeout(()=>sv.current&&sv.current.scrollTo({y:Math.max(0,ys.current[k]-ins.top-70),animated:true}),80)};
   const shuf=S.order==='Shuffle',rep=S.repeat;
   const btn=(on)=>({color:on?T.accent:T.tx});
-  return <Animated.View style={[s.root,rootSt]} {...pan.panHandlers}>
+  return <Animated.View dataSet={{noswipe:1}} style={[s.root,rootSt]} {...pan.panHandlers}>
     {S.look.bg==='designed'?<Bg w={W} h={H} v={themeVersion()}/>:null}
-    <SongBg t={t} w={W} h={H}/>
+    <SongBg t={t} w={W} h={H} bare={false}/>
     <ScrollView ref={sv} scrollEnabled={sOn} onScroll={e=>{scY.current=e.nativeEvent.contentOffset.y}} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" delaysContentTouches={false} showsVerticalScrollIndicator={false} contentContainerStyle={{flexGrow:1,justifyContent:'flex-end',paddingTop:ins.top+66,paddingHorizontal:22,paddingBottom:ins.bottom+40,width:'100%',maxWidth:640,alignSelf:'center'}}>
       <View style={{alignItems:T.ios?'stretch':'center'}}>
         <Animated.View key={'c'+t.id} entering={FadeIn.duration(500)} style={[T.ios&&{alignSelf:'center',borderRadius:14,overflow:'hidden'},{width:cs,height:cs,backgroundColor:'#000',borderWidth:T.ios?0:1,borderColor:T.lineHi,shadowColor:'#000',shadowOpacity:.65,shadowRadius:30,shadowOffset:{width:0,height:10}}]}><CoverArt t={t} size={T.ios?cs:cs-2} radius={T.ios?14:0}/></Animated.View>

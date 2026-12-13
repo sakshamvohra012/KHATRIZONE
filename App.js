@@ -23,7 +23,7 @@ import {Daily,Fitness,Money} from './src/screens1';
 import {Disco,MusicView,SettingsView,MiniPlayer} from './src/screens2';
 
 const lumOf=h=>{try{const [r,g,b]=hex2rgb(h);return (0.299*r+0.587*g+0.114*b)/255}catch(e){return 0}};
-const effLook=l=>l.mode==='plain'?{...l,mode:lumOf(l.accent)>0.55?'light':'dark',bgc:l.accent,accent:(l.pacc&&l.pacc!=='auto')?l.pacc:'#dadada',fade:false}:l;
+const effLook=l=>{if(l.mode!=='plain')return l;const bgv=l.bfade&&typeof window!=='undefined'&&window.__kzBg?window.__kzBg:l.accent;return {...l,mode:lumOf(bgv)>0.55?'light':'dark',bgc:bgv,accent:(l.pacc&&l.pacc!=='auto')?l.pacc:'#dadada',fade:!!l.pfade}};
 const Dumbbell=({size,color})=>{const w=size+3,u=size/21;const gl=T.tglow?{boxShadow:'0 0 5px '+color+',0 0 11px '+color}:null;return <View style={[{width:w,height:size,alignItems:'center',justifyContent:'center',flexDirection:'row'},gl&&{filter:'drop-shadow(0 0 1px '+color+') drop-shadow(0 0 2.5px '+color+'61)'}]}>
   <View style={{width:2*u,height:7*u,backgroundColor:color,borderRadius:1}}/><View style={{width:2.4*u,height:12*u,backgroundColor:color,borderRadius:1.5,marginLeft:1.4*u}}/><View style={{width:6.4*u,height:2*u,backgroundColor:color}}/><View style={{width:2.4*u,height:12*u,backgroundColor:color,borderRadius:1.5}}/><View style={{width:2*u,height:7*u,backgroundColor:color,borderRadius:1,marginLeft:1.4*u}}/></View>};
 const Ic=({name,size,color})=>name==='rupee'?<MaterialCommunityIcons name="currency-inr" size={size+2} color={color}/>:name==='dumbbell'?<Dumbbell size={size} color={color}/>:<Feather name={name} size={size} color={color}/>;
@@ -58,37 +58,89 @@ function Shell(){
   try{const [ur,ug,ub]=hex2rgb(T.hi);const bgh=lk.bgc||(lt?'#ffffff':lk.mode==='plain'&&lk.accent==='#000000'?'#000000':'#0a0a0a');const [br,bg2,bb]=hex2rgb(bgh);const al=.45;T.un='#'+[[ur,br],[ug,bg2],[ub,bb]].map(([f,g])=>Math.round(f*al+g*(1-al)).toString(16).padStart(2,'0')).join('')}catch(e){if(lk.bgc&&lt)T.un='rgba(0,0,0,0.4)'}
   try{const bgh2=lk.bgc||(lt?'#ffffff':lk.mode==='plain'&&lk.accent==='#000000'?'#000000':'#0a0a0a');const [r6,g6,b6]=hex2rgb(T.hi),[q6,w6,e6]=hex2rgb(bgh2);T.cl2='#'+[[r6,q6],[g6,w6],[b6,e6]].map(([f,g])=>Math.round(f*.6+g*.4).toString(16).padStart(2,'0')).join('');T.tx=T.hi;T.mu=lt?'#3a3a3e':'#d9d9d9';T.ct=T.mu;const sg=T.hi+'|'+lt+'|'+T.cl2;if(UI.sg!==sg){UI.sg=sg;bumpTheme()}}catch(e){}
   useEffect(()=>{try{if(typeof document!=='undefined')document.documentElement.classList.toggle('kz-ios',ios);document.documentElement.classList.toggle('kz-new',kz)}catch(e){}},[ios,kz]);
-  useEffect(()=>{try{const m=lk.mode||'glow',d=document.documentElement;d.classList.toggle('kz-dark',m==='dark');d.classList.toggle('kz-light',m==='light');d.classList.toggle('kz-tglow',!!lk.tglow);d.classList.toggle('kz-nc',lk.caps==='normal');const c=lk.bgc||(m==='light'?'#ffffff':m==='dark'?'#000000':'#0a0a0a');d.style.background=c;if(lk.bgc)d.style.setProperty('--kz-bg',c);else d.style.removeProperty('--kz-bg');const mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.setAttribute('content',c)}catch(e){}},[lk.mode,lk.tglow,lk.bgc,lk.caps]);
+  useEffect(()=>{try{const m=lk.mode||'glow',d=document.documentElement;d.classList.toggle('kz-dark',m==='dark');d.classList.toggle('kz-light',m==='light');d.classList.toggle('kz-tglow',!!lk.tglow);d.classList.toggle('kz-nc',(lk.caps||'normal')==='normal');const c=lk.bgc||(m==='light'?'#ffffff':m==='dark'?'#000000':'#0a0a0a');d.style.background=c;if(lk.bgc)d.style.setProperty('--kz-bg',c);else d.style.removeProperty('--kz-bg');const mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.setAttribute('content',c)}catch(e){}},[lk.mode,lk.tglow,lk.bgc,lk.caps]);
   useEffect(()=>{try{document.documentElement.style.setProperty('--kz-hi',T.hi)}catch(e){}});
   // home-screen icon: same logo on the background colour that is selected now (iOS reads it when "Add to Home Screen" is used)
   useEffect(()=>{try{if(typeof document==='undefined')return;const [r0,g0,b0]=hex2rgb(lk.accent);const [h0,s0]=rgb2hsl(r0,g0,b0);
     const glow='hsl('+Math.round(h0)+' '+Math.round(Math.min(100,s0*.56))+'% 16.5%)';
     const mk=(getComputedStyle(document.documentElement).getPropertyValue('--kz-mask')||'').match(/url\(["']?([^"')]+)["']?\)/);if(!mk)return;
     const m=new window.Image(),lg=new window.Image();let n=0;const go=()=>{if(++n<2)return;const S=180,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');
-      x.fillStyle='#0a0a0a';x.fillRect(0,0,S,S);const t=document.createElement('canvas');t.width=t.height=S;const y=t.getContext('2d');y.fillStyle=glow;y.fillRect(0,0,S,S);y.globalCompositeOperation='destination-in';y.drawImage(m,0,0,S,S);x.drawImage(t,0,0);
+      x.fillStyle=lk.bgc||'#0a0a0a';x.fillRect(0,0,S,S);if(!lk.bgc){const t=document.createElement('canvas');t.width=t.height=S;const y=t.getContext('2d');y.fillStyle=glow;y.fillRect(0,0,S,S);y.globalCompositeOperation='destination-in';y.drawImage(m,0,0,S,S);x.drawImage(t,0,0)}
       const w=S*.84,hh=w*lg.naturalHeight/lg.naturalWidth;x.drawImage(lg,(S-w)/2,(S-hh)/2,w,hh);
       const u=c.toDataURL('image/png');let l=document.querySelector('link[rel="apple-touch-icon"]');if(!l){l=document.createElement('link');l.rel='apple-touch-icon';document.head.appendChild(l)}l.href=u}
-    m.onload=go;lg.onload=go;m.src=mk[1];lg.src='logo.png'}catch(e){}},[lk.accent]);
+    m.onload=go;lg.onload=go;m.src=mk[1];lg.src='logo.png'}catch(e){}},[lk.accent,lk.bgc]);
   // ----- colour change: tween the accent (≈450ms) and recolour the whole app
   const cur=useRef(hex2rgb(lk.accent));
   const P=usePlayer();useArtColor(P&&P.cur,P&&P.cur?photoUri(P.cur):null);const song=P&&P.cur?songHex(P.cur):null;
   // one smooth loop: current colour eases toward the target (selected / song / rainbow) with no restarts => no glitch
-  const tg=useRef({fade:false,hex:lk.accent,glow:lk.glow});tg.current={fade:!!lk.fade&&!song,hex:song||lk.accent,glow:lk.glow};
+  const tg=useRef({fade:false,hex:lk.accent,glow:lk.glow});tg.current={fade:!!lk.fade&&!song,bf:!!s.look.bfade&&s.look.mode==='plain',hex:song||lk.accent,glow:lk.glow};
   const raf=useRef(0);
   const kick=useCallback(()=>{if(raf.current)return;let last=Date.now(),lastDraw=0,lastKey='',hue0=Date.now();
     const loop=()=>{const now=Date.now(),dt=Math.min(100,now-last);last=now;const g=tg.current;
       let to;if(g.fade){const h=((now-hue0)/1000*18)%360;to=hex2rgb(hslh(h))}else to=hex2rgb(g.hex);
       const tau=g.fade?260:140;const al=1-Math.exp(-dt/tau);
       const c=cur.current.map((a,j)=>a+(to[j]-a)*al);cur.current=c;
-      const done=!g.fade&&c.every((v,j)=>Math.abs(v-to[j])<0.6);
+      const done=!g.fade&&!g.bf&&c.every((v,j)=>Math.abs(v-to[j])<0.6);
       if(done)cur.current=[...to];
-      const hx=toHex(...cur.current);
-      if((hx!==lastKey&&now-lastDraw>=(g.fade?60:33))||done){lastKey=hx;lastDraw=now;applyTheme(hx,g.glow);try{window.__kzAcc=hx;}catch(e){}rerender(x=>(x+1)%1e9)}
+      let hx=toHex(...cur.current);if(g.bf){const hb=((now-hue0)/1000*9+200)%360;const bg=hsl2hex(hb,50,12);try{window.__kzBg=bg}catch(e){}hx+=bg}
+      if((hx!==lastKey&&now-lastDraw>=(g.fade||g.bf?60:33))||done){lastKey=hx;lastDraw=now;const ah=hx.slice(0,7);applyTheme(ah,g.glow);try{window.__kzAcc=ah;}catch(e){}rerender(x=>(x+1)%1e9)}
       if(done){raf.current=0;return}
       raf.current=requestAnimationFrame(loop)};
     raf.current=requestAnimationFrame(loop)},[]);
-  useEffect(()=>{kick()},[lk.fade,lk.accent,lk.glow,song,ios,lay,kz]);
+  useEffect(()=>{kick()},[lk.fade,s.look.bfade,s.look.mode,lk.accent,lk.glow,song,ios,lay,kz]);
   useEffect(()=>()=>{if(raf.current)cancelAnimationFrame(raf.current);raf.current=0},[]);
+  // swipe left/right to change section: sub-tabs first, then the next/previous main section
+  const nav=useRef({});nav.current={t,sub};
+  useEffect(()=>{if(typeof document==='undefined')return;let sx=0,sy=0,ok=false,fn=false;
+    const hasText=el=>{for(const n of el.childNodes){if(n.nodeType===3&&n.textContent.trim())return true}return false};
+    const blocked=el=>{{const nv=document.getElementById('kz-nul');if(nv&&el&&nv.parentNode.contains(el))return false}if(el&&el.nodeType===1){const tg=(el.tagName||'').toLowerCase();if(['svg','path','img','canvas','video','button','a','select','label'].includes(tg)||hasText(el))return true}
+      while(el&&el!==document.body&&el!==document){if(el.nodeType===1){const tg=el.tagName;if(tg==='INPUT'||tg==='TEXTAREA'||el.getAttribute('tabindex')==='0'||el.hasAttribute('data-noswipe')||el.hasAttribute('data-kzpop'))return true;const cs=getComputedStyle(el);if(cs.position==='fixed')return true;if((cs.overflowX==='auto'||cs.overflowX==='scroll')&&el.scrollWidth>el.clientWidth+2)return true}el=el.parentNode}return false};
+    const go=dir=>{const {t:ct,sub:cs}=nav.current,n=TABS[ct].subs.length,s0=cs[ct]||0;
+      if(fn){const nt=ct+dir;if(nt>=0&&nt<TABS.length){setT(nt);setSub(a=>a.map((x,j)=>j===nt?0:x))}return}
+      if(dir>0){if(s0<n-1)setSub(a=>a.map((x,j)=>j===ct?s0+1:x));else if(ct<TABS.length-1){setT(ct+1);setSub(a=>a.map((x,j)=>j===ct+1?0:x))}}
+      else{if(s0>0)setSub(a=>a.map((x,j)=>j===ct?s0-1:x));else if(ct>0){setT(ct-1);setSub(a=>a.map((x,j)=>j===ct-1?TABS[ct-1].subs.length-1:x))}}};
+    const body=()=>document.getElementById('kz-body');
+    const can=dir=>{const {t:ct,sub:cs}=nav.current,n=TABS[ct].subs.length,s0=cs[ct]||0;if(fn)return dir>0?ct<TABS.length-1:ct>0;return dir>0?(s0<n-1||ct<TABS.length-1):(s0>0||ct>0)};
+    let drag=false,lastDx=0,vx=0,lx=0,lt0=0,safe=0;
+    const TRU='left .4s cubic-bezier(.2,.9,.25,1),transform .4s cubic-bezier(.2,.9,.25,1)';
+    let touched=[];
+    const rgb=c=>(c.match(/[\d.]+/g)||[0,0,0]).slice(0,3).map(Number);
+    const mixc=(a,b,p)=>'rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*p)).join(',')+')';
+    const tint=(row,ia,ib,p)=>{if(!row)return;const kids=[...row.children].filter(x=>x.getAttribute&&x.getAttribute('tabindex')==='0');const A=kids[ia],B=kids[ib];if(!A||!B)return;
+      const cols=el=>[...el.querySelectorAll('div')].filter(d=>d.style.color);
+      const ca=cols(A),cb=cols(B);if(!ca.length||!cb.length)return;
+      ca.concat(cb).forEach(d=>{if(d.dataset.c0===undefined){d.dataset.c0=d.style.color;touched.push(d)}});
+      const HI=rgb(ca[0].dataset.c0),UN=rgb(cb[0].dataset.c0);
+      ca.forEach(d=>{d.style.transition='none';d.style.color=mixc(HI,UN,p)});cb.forEach(d=>{d.style.transition='none';d.style.color=mixc(UN,HI,p)})};
+    const untint=(restore)=>{touched.forEach(d=>{d.style.transition='';if(restore&&d.dataset.c0!==undefined)d.style.color=d.dataset.c0;delete d.dataset.c0});touched=[]};
+    const hl=(dx,commit)=>{const W=window.innerWidth,{t:ct,sub:cs}=nav.current,n=TABS[ct].subs.length,s0=cs[ct]||0,dir=dx<0?1:-1;
+      const ul=document.getElementById('kz-ul'),nu=document.getElementById('kz-nul');const p=Math.min(1,Math.abs(dx)*.9/W*1.4);
+      const subOk=!fn&&(dir>0?s0<n-1:s0>0);if(commit===undefined){if(subOk)tint(ul&&ul.parentNode,s0,s0+dir,p);else if(!subOk&&(dir>0?ct<TABS.length-1:ct>0))tint(nu&&nu.parentNode,ct,ct+dir,p)}else if(commit===0)untint(true);else untint(false);
+      if(ul){ul.style.transition=commit===undefined?'none':TRU;ul.style.transform=commit===undefined&&subOk?'translateX('+(dir*p*100)+'%)':commit===1?ul.style.transform:'translateX(0)'}
+      if(nu){const secOk=!subOk&&(dir>0?ct<TABS.length-1:ct>0);const tw=(nu.parentNode.clientWidth-20)/TABS.length;nu.style.transition=commit===undefined?'none':TRU;nu.style.transform=commit===undefined&&secOk?'translateX('+(dir*p*tw)+'px)':commit===1?nu.style.transform:'translateX(0)'}};
+    const ts=e=>{drag=false;vx=0;lt0=0;clearTimeout(safe);if(e.touches.length!==1){ok=false;return}sx=e.touches[0].clientX;sy=e.touches[0].clientY;ok=!blocked(e.target);{const nv=document.getElementById('kz-nul');fn=!!(nv&&e.target&&nv.parentNode.contains(e.target))}};
+    const tm=e=>{if(!ok||e.touches.length!==1)return;const c=e.touches[0],dx=c.clientX-sx,dy=c.clientY-sy;
+      if(!drag){if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.5)drag=true;else{if(Math.abs(dy)>14)ok=false;return}}
+      const nw=Date.now();if(lt0&&nw>lt0){const iv=(c.clientX-lx)/(nw-lt0);vx=vx*.6+iv*.4}lx=c.clientX;lt0=nw;const el=body();if(!el)return;lastDx=dx;const W=window.innerWidth;const r=can(dx<0?1:-1)?1:.22;
+      el.style.transition='none';el.style.willChange='transform,opacity';el.style.transform='translate3d('+(dx*.9*r)+'px,0,0)';el.style.opacity=String(Math.max(.25,1-Math.abs(dx)*r/W*.9));hl(dx)};
+    const te=e=>{const was=drag;drag=false;if(!ok)return;ok=false;const el=body();const c=e.changedTouches[0],dx=c.clientX-sx,dy=c.clientY-sy;
+      const W=window.innerWidth;const dir=dx<0?1:-1;
+      const back=()=>{if(!el)return;el.style.transition='transform .4s cubic-bezier(.22,1,.36,1),opacity .3s ease';el.style.transform='translate3d(0,0,0)';el.style.opacity='1';hl(0,0)};
+      const flick=Math.abs(vx)>.35&&(vx<0)===(dx<0);if(!was||(Math.abs(dx)<Math.min(70,W*.18)&&!flick)||Math.abs(dx)<Math.abs(dy)*1.2||!can(dir)){back();safe=setTimeout(()=>{if(el){el.style.transition='none';el.style.transform='translate3d(0,0,0)';el.style.opacity='1'}hl(0,0)},700);return}
+      if(!el){go(dir);return}
+      window.__kzSwipe=1;hl(dx,1);
+      el.style.transition='transform .13s cubic-bezier(.25,.6,.5,1),opacity .13s linear';el.style.transform='translate3d('+(dir>0?-W*.4:W*.4)+'px,0,0)';el.style.opacity='0';
+      const V={};['kz-ul','kz-nul'].forEach(i=>{const x=document.getElementById(i);if(x)V[i]=x.getBoundingClientRect().left});
+      {const {t:ct,sub:cs}=nav.current,n=TABS[ct].subs.length,s0=cs[ct]||0;const subOk=!fn&&(dir>0?s0<n-1:s0>0);const ul=document.getElementById('kz-ul'),nu=document.getElementById('kz-nul');
+        if(ul&&subOk){ul.style.transition=TRU;ul.style.transform='translateX('+(dir*100)+'%)'}
+        if(nu&&!subOk){const tw=(nu.parentNode.clientWidth-20)/TABS.length;nu.style.transition=TRU;nu.style.transform='translateX('+(dir*tw)+'px)'}}
+      const pend={};['kz-ul','kz-nul'].forEach(i=>{const x=document.getElementById(i);if(!x)return;const ol=x.style.left;const ob=new MutationObserver(()=>{if(x.style.left===ol)return;ob.disconnect();pend[i]=0;const cur=x.getBoundingClientRect().left;x.style.transition='none';x.style.transform='none';const N=x.getBoundingClientRect().left;x.style.transform='translateX('+(cur-N)+'px)';void x.offsetWidth;requestAnimationFrame(()=>{x.style.transition=TRU;x.style.transform='translateX(0)'})});ob.observe(x,{attributes:true,attributeFilter:['style']});pend[i]=ob});
+      setTimeout(()=>{el.style.transition='none';el.style.transform='translate3d('+(dir>0?W*.3:-W*.3)+'px,0,0)';el.style.opacity='0';go(dir);
+        setTimeout(()=>{['kz-ul','kz-nul'].forEach(i=>{const x=document.getElementById(i);if(x&&pend[i]){pend[i].disconnect();x.style.transition=TRU;x.style.transform='translateX(0)'}});void el.offsetWidth;
+          el.style.transition='transform .4s cubic-bezier(.16,1,.3,1),opacity .22s ease-out';el.style.transform='translate3d(0,0,0)';el.style.opacity='1';setTimeout(()=>{window.__kzSwipe=0;el.style.willChange='auto'},450)},24)},130)};
+    const tc=()=>{if(drag){drag=false;ok=false;const el=body();if(el){el.style.transition='transform .4s ease,opacity .3s ease';el.style.transform='translate3d(0,0,0)';el.style.opacity='1'}hl(0,0)}};
+    document.addEventListener('touchstart',ts,{passive:true});document.addEventListener('touchmove',tm,{passive:true});document.addEventListener('touchend',te,{passive:true});document.addEventListener('touchcancel',tc,{passive:true});
+    return()=>{document.removeEventListener('touchstart',ts);document.removeEventListener('touchmove',tm);document.removeEventListener('touchend',te);document.removeEventListener('touchcancel',tc)}},[]);
   useEffect(()=>{const i=setInterval(()=>{const h=new Date().getHours();const n=TABS[t].l.replace('\n',' ');track(u=>({...u,hours:{...u.hours,[h]:(u.hours?.[h]||0)+1},sections:{...u.sections,[n]:((u.sections||{})[n]||0)+1}}))},1000);return()=>clearInterval(i)},[t]);
   useEffect(()=>{const n=TABS[t].l.replace('\n',' ');track(u=>({...u,visits:{...u.visits,[n]:((u.visits||{})[n]||0)+1}}))},[t]);
   const tab=TABS[t];const sb=sub[t];const acc=kz?T.hi:T.accent;
@@ -102,7 +154,7 @@ function Shell(){
     <ScrollView ref={svr} automaticallyAdjustKeyboardInsets scrollEnabled={scrollOn} style={{flex:1}} contentContainerStyle={{paddingBottom:36}} keyboardShouldPersistTaps="handled">
     {kz?<View>
       <View style={{alignItems:'center',height:80,paddingTop:3,justifyContent:'flex-start'}}><Image nativeID="kz-logo" source={{uri:'logo-h.png'}} style={{width:150,height:66}} resizeMode="contain"/></View>
-      <View style={{flexDirection:'row',marginHorizontal:20,marginTop:7.56}}>{tab.subs.map(([n,ic],i)=><Pressable key={n} onPress={()=>setSub(a=>a.map((x,j)=>j===t?i:x))} style={{flex:1,alignItems:'center',paddingBottom:9,borderBottomWidth:2,borderColor:i===sb?T.hi:'transparent',marginBottom:-1}}><Ic name={ic} size={17} color={i===sb?T.hi:T.un}/><Text dataSet={{kzh:1}} style={{color:i===sb?T.hi:T.un,fontSize:11,fontWeight:'700',marginTop:5,textAlign:'center'}} numberOfLines={1}>{n}</Text></Pressable>)}</View></View>:
+      <View style={{flexDirection:'row',marginHorizontal:20,marginTop:7.56}}>{tab.subs.map(([n,ic],i)=><Pressable key={n} onPress={()=>setSub(a=>a.map((x,j)=>j===t?i:x))} style={{flex:1,alignItems:'center',paddingBottom:9,borderBottomWidth:2,borderColor:'transparent',marginBottom:-1}}><Ic name={ic} size={17} color={i===sb?T.hi:T.un}/><Text dataSet={{kzh:1}} style={{color:i===sb?T.hi:T.un,fontSize:11,fontWeight:'700',marginTop:5,textAlign:'center'}} numberOfLines={1}>{n}</Text></Pressable>)}<div id="kz-ul" style={{position:'absolute',bottom:-1,height:2,width:(100/tab.subs.length)+'%',left:(sb*100/tab.subs.length)+'%',background:T.hi,transition:'left .4s cubic-bezier(.2,.9,.25,1),transform .4s cubic-bezier(.2,.9,.25,1)',pointerEvents:'none'}}/></View></View>:
     ios?<View>
       <View style={{flexDirection:'row',alignItems:'flex-end',justifyContent:'space-between',paddingHorizontal:20,paddingTop:6,paddingBottom:12}}>
         <Text style={{color:T.tx,fontSize:30,fontWeight:'700',flexShrink:1}} numberOfLines={1}>{tab.l.replace('\n',' ')}</Text>
@@ -122,10 +174,10 @@ function Shell(){
     <View style={st.subrow}>{tab.subs.map(([n,ic],i)=><Pressable key={n} onPress={()=>setSub(a=>a.map((x,j)=>j===t?i:x))} style={st.sub}>
       <View style={[st.ul,{backgroundColor:i===sb?acc:'transparent'},i===sb&&T.glowOn&&{shadowColor:acc,shadowOpacity:.9,shadowRadius:8,shadowOffset:{width:0,height:0}}]}/><Ic name={ic} size={19} color={i===sb?T.tx:T.mu}/><Text dataSet={{kzh:1}} style={[st.subt,{color:i===sb?T.tx:T.mu},i===sb&&glow]} numberOfLines={1}>{n}</Text></Pressable>)}</View>
 </View>}
-      <View style={{padding:kz?20:ios?(lk.lay==='full'?0:16):14,marginTop:kz?-15.12:0}}><Fader k={t+'-'+sb} onSwap={()=>svr.current&&svr.current.scrollTo({y:0,animated:false})}>{body}</Fader>{t===5?<Text style={{color:T.mu,fontSize:10,textAlign:'center',marginTop:18,textTransform:'none'}}>{'Version '+((typeof document!=='undefined'&&document.querySelector('meta[name="kz-build"]')&&document.querySelector('meta[name="kz-build"]').content)||'dev')+(typeof window!=='undefined'?' · '+window.innerWidth+'x'+window.innerHeight+' / '+screen.width+'x'+screen.height+((window.visualViewport)?' / '+Math.round(window.visualViewport.height):''):'')}</Text>:null}</View></ScrollView>
+      <View style={{padding:kz?20:ios?(lk.lay==='full'?0:16):14,marginTop:kz?-15.12:0}}><View nativeID="kz-body"><Fader k={t+'-'+sb} onSwap={()=>svr.current&&svr.current.scrollTo({y:0,animated:false})}>{body}</Fader></View>{t===5?<Text style={{color:T.mu,fontSize:10,textAlign:'center',marginTop:18,textTransform:'none'}}>{'Version '+((typeof document!=='undefined'&&document.querySelector('meta[name="kz-build"]')&&document.querySelector('meta[name="kz-build"]').content)||'dev')+(typeof window!=='undefined'?' · '+window.innerWidth+'x'+window.innerHeight+' / '+screen.width+'x'+screen.height+((window.visualViewport)?' / '+Math.round(window.visualViewport.height):''):'')}</Text>:null}</View></ScrollView>
     <MiniPlayer/>
-    <View style={[st.nav,kz&&{backgroundColor:'transparent',borderTopWidth:0,shadowOpacity:0,elevation:0},T.apple?{marginHorizontal:12,marginBottom:Math.max(ins.bottom,8),paddingBottom:6,paddingHorizontal:6}:{paddingBottom:kz?26:Math.max(ins.bottom,6),...(kz?{paddingHorizontal:10}:{})}]}>{TABS.map((x,i)=><Pressable key={x.k} onPress={()=>{if(i!==t)tick();setT(i)}} style={[st.nt,T.apple&&{paddingVertical:7,borderRadius:28},T.apple&&i===t&&{backgroundColor:'rgba(0,0,0,.55)'}]}>
-      {kz&&i===t?<View style={{position:'absolute',top:-8,left:2,right:2,height:2,backgroundColor:T.hi}}/>:null}{kz?<View style={{height:28,alignItems:'center',justifyContent:'center'}}><Ic name={x.i} size={ios?23:21} color={i===t?T.hi:T.un}/></View>:<Ic name={x.i} size={ios?23:21} color={i===t?(kz?T.hi:ios?acc:T.tx):T.un}/>}<Text dataSet={{kzh:1}} numberOfLines={kz&&x.k==='daily'?2:1} style={[st.nl,kz&&{fontSize:9,fontWeight:'600',letterSpacing:0,textAlign:'center',lineHeight:11,height:24,marginTop:2},{color:i===t?(kz?T.hi:ios?acc:T.tx):T.un},i===t&&glow]}>{kz&&x.k==='daily'?x.l:ios?(x.n||x.l.split('\n')[0]):x.l}</Text><View style={[st.nul,{backgroundColor:i===t?acc:'transparent'},i===t&&T.glowOn&&{shadowColor:acc,shadowOpacity:.9,shadowRadius:7,shadowOffset:{width:0,height:0}}]}/></Pressable>)}</View>
+    <View style={[st.nav,kz&&{backgroundColor:'transparent',borderTopWidth:0,shadowOpacity:0,elevation:0},T.apple?{marginHorizontal:12,marginBottom:Math.max(ins.bottom,8),paddingBottom:6,paddingHorizontal:6}:{paddingBottom:kz?26:Math.max(ins.bottom,6),...(kz?{paddingHorizontal:10}:{})}]}>{kz?<div id="kz-nul" style={{position:'absolute',top:2,height:2,background:T.hi,pointerEvents:'none',left:'calc(10px + (100% - 20px) * '+t+' / '+TABS.length+' + 2px)',width:'calc((100% - 20px) / '+TABS.length+' - 4px)',transition:'left .4s cubic-bezier(.2,.9,.25,1),transform .4s cubic-bezier(.2,.9,.25,1)'}}/>:null}{TABS.map((x,i)=><Pressable key={x.k} onPress={()=>{if(i!==t)tick();setT(i)}} style={[st.nt,T.apple&&{paddingVertical:7,borderRadius:28},T.apple&&i===t&&{backgroundColor:'rgba(0,0,0,.55)'}]}>
+      {kz?<View style={{height:28,alignItems:'center',justifyContent:'center'}}><Ic name={x.i} size={ios?23:21} color={i===t?T.hi:T.un}/></View>:<Ic name={x.i} size={ios?23:21} color={i===t?(kz?T.hi:ios?acc:T.tx):T.un}/>}<Text dataSet={{kzh:1}} numberOfLines={kz&&x.k==='daily'?2:1} style={[st.nl,kz&&{fontSize:9,fontWeight:'600',letterSpacing:0,textAlign:'center',lineHeight:11,height:24,marginTop:2},{color:i===t?(kz?T.hi:ios?acc:T.tx):T.un},i===t&&glow]}>{kz&&x.k==='daily'?x.l:ios?(x.n||x.l.split('\n')[0]):x.l}</Text><View style={[st.nul,{backgroundColor:i===t?acc:'transparent'},i===t&&T.glowOn&&{shadowColor:acc,shadowOpacity:.9,shadowRadius:7,shadowOffset:{width:0,height:0}}]}/></Pressable>)}</View>
     <PillSheetHost/><FullPlayer/><SheetHost/>
   </View>}
 const st=dyn(()=>iosMerge({
