@@ -1,6 +1,7 @@
 import React,{useState,useRef} from 'react';
 import {View,Text,Pressable,Share,PanResponder,TextInput,StyleSheet} from 'react-native';
 import {LinearGradient} from 'expo-linear-gradient';
+import {createPortal} from 'react-dom';
 import {Feather,MaterialCommunityIcons} from '@expo/vector-icons';
 import {Card,Title,Cap,CapKeep,Btn,Chip,Field,Stat,Grid,Row,Sec,Empty} from './ui';
 import {Pill} from './Pill';
@@ -19,9 +20,9 @@ import {fmt,onAcc} from './FullPlayer';
 import {scrollLock} from './scrollLock';
 
 function Notes({kind,nameS,nameP,addL,emptyL,statL,sec}){
-  const {s,set}=useStore();const list=s[kind];const [q,setQ]=useState('');const [all,setAll]=useState(false);const [open,setOpen]=useState({});
+  const {s,set}=useStore();const list=s[kind];const [q,setQ]=useState('');const [all,setAll]=useState(false);const [open,setOpen]=useState({});const [fsn,setFsn]=useState(null);
   const flt=list.filter(x=>(x.title+' '+x.text).toLowerCase().includes(q.toLowerCase()));
-  const rnd=()=>{if(!list.length)return;const x=list[Math.floor(Math.random()*list.length)];setOpen({[x.id]:true})};
+  const rnd=()=>{if(!list.length)return;const x=list[Math.floor(Math.random()*list.length)];setFsn(x)};
   return <View>
     <Field style={{textAlign:'center',paddingVertical:0,textTransform:'uppercase',fontWeight:'700'}} placeholder={'Search '+nameP+' or lyrics'} value={q} onChangeText={setQ}/>
     <Pill label={'+ '+addL} style={{marginBottom:10}}>{({close})=><NoteForm close={close} onSave={x=>set(p=>({[kind]:[...p[kind],x]}))}/>}</Pill>
@@ -29,10 +30,23 @@ function Notes({kind,nameS,nameP,addL,emptyL,statL,sec}){
     <Btn icon="shuffle" label={'Random '+nameS} onPress={rnd}/>
     <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center',marginTop:20,marginBottom:10}}><Cap style={{color:T.tx}}>Collection</Cap>
       <Btn small label={all?'Collapse all':'Expand all'} onPress={()=>{const n=!all;setAll(n);const o={};list.forEach(x=>o[x.id]=n);setOpen(o)}}/></View>
-    {flt.length?flt.map(x=><Pressable key={x.id} onPress={()=>setOpen(o=>({...o,[x.id]:!o[x.id]}))} onLongPress={()=>set(p=>({[kind]:p[kind].filter(y=>y.id!==x.id)}))}
-      style={{minHeight:PH,justifyContent:'center',backgroundColor:T.row,borderWidth:1,borderColor:T.line,borderRadius:16,paddingHorizontal:12,paddingVertical:10,marginBottom:8}}>
-      <Text style={[{color:T.tx,fontWeight:'800',letterSpacing:1,textTransform:'uppercase',fontSize:12},glow]}>{x.title}</Text>{open[x.id]?<Text style={{color:T.cl2||T.mu,marginTop:8,fontSize:12}}>{x.text||'—'}</Text>:null}</Pressable>)
-      :<Empty>{emptyL}</Empty>}</View>}
+    {flt.length?flt.map(x=><Pressable key={x.id} onPress={()=>setFsn(x)} onLongPress={()=>set(p=>({[kind]:p[kind].filter(y=>y.id!==x.id)}))}
+      style={{minHeight:PH,justifyContent:'center',backgroundColor:T.row,borderTopWidth:1,borderBottomWidth:1,borderColor:T.line,borderRadius:0,marginHorizontal:T.kz?-20:0,paddingHorizontal:T.kz?20:12,paddingVertical:10,marginBottom:8}}>
+      <Text style={[{color:T.tx,fontWeight:'800',letterSpacing:1,textTransform:'uppercase',fontSize:12},glow]}>{x.title}</Text></Pressable>)
+      :<Empty>{emptyL}</Empty>}{fsn?<FullNote x={fsn} onClose={()=>setFsn(null)}/>:null}</View>}
+function FullNote({x,onClose}){
+  const [on,setOn]=React.useState(false);const lt=!!T.light;
+  React.useEffect(()=>{const r=requestAnimationFrame(()=>requestAnimationFrame(()=>setOn(true)));return()=>cancelAnimationFrame(r)},[]);
+  const close=()=>{setOn(false);setTimeout(onClose,420)};
+  const SL='cubic-bezier(.32,.72,0,1)';
+  const ff='Inter,-apple-system,BlinkMacSystemFont,sans-serif';
+  return createPortal(<div style={{position:'fixed',inset:0,zIndex:9999,background:lt?'#fff':'#0a0a0a',transform:on?'translateY(0)':'translateY(100%)',transition:'transform .45s '+SL,display:'flex',flexDirection:'column',fontFamily:ff,boxSizing:'border-box',paddingTop:'max(env(safe-area-inset-top),44px)'}}>
+    <div style={{display:'flex',alignItems:'center',padding:'0 18px 12px',gap:12}}>
+      <div onClick={close} style={{width:36,height:36,borderRadius:18,background:lt?'rgba(0,0,0,.07)':'rgba(255,255,255,.12)',display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',color:T.hi,fontSize:18,fontWeight:800}}>✕</div>
+      <div style={{flex:1,color:T.hi,fontWeight:800,fontSize:18,letterSpacing:1,textTransform:'uppercase',textAlign:'center',paddingRight:48,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{x.title}</div>
+    </div>
+    <div data-kzlyric="1" style={{flex:1,overflowY:'auto',WebkitOverflowScrolling:'touch',padding:'8px 22px max(env(safe-area-inset-bottom),32px)',color:T.cl2||T.mu,fontSize:17,fontWeight:500,textTransform:'none',letterSpacing:0,lineHeight:1.6,whiteSpace:'pre-wrap',userSelect:'text',WebkitUserSelect:'text'}}>{x.text||'—'}</div>
+  </div>,document.body)}
 function NoteForm({onSave,close}){const [t,setT]=useState('');const [x,setX]=useState('');
   return <View><FL>Song name</FL><BF placeholder="Song name" value={t} onChangeText={setT}/><FL>Lyrics</FL>
     <Field multiline placeholder="Lyrics" value={x} onChangeText={setX} style={{minHeight:150,textAlignVertical:'top'}}/>
@@ -66,8 +80,8 @@ const Cover=({c,size=34,t})=><CoverArt t={t||{c}} size={size}/>;
 export function MusicView({sub}){
   const {s,set}=useStore();const P=usePlayer();const [q,setQ]=useState('');const [f,setF]=useState('All tracks');const [open,setOpen]=useState(null);
   const play=t=>P.play(t,true);
-  const trow=({t,sub,mk})=>{const on=P.cur&&P.cur.id===t.id;return <Pressable key={mk||t.id} onPress={()=>play(t)} style={{height:T.apple?80:T.ios?58:PH,backgroundColor:T.row,borderBottomWidth:T.apple?StyleSheet.hairlineWidth:0,borderBottomColor:T.line,marginHorizontal:T.apple?-16:0,borderWidth:T.ios?0:1,borderColor:on?T.accent:T.line,borderRadius:T.ios?T.rr:16,paddingHorizontal:T.apple?16:T.ios?10:8,marginBottom:T.ios&&T.lay==='full'?1:8,flexDirection:'row',alignItems:'center'}}>
-      <View style={{width:20,alignItems:'center'}}>{on&&P.playing?<MaterialCommunityIcons name="pause" size={T.ios?14:12} color={T.accent}/>:<Feather name="play" size={T.ios?10:8} color={on?T.accent:T.mu}/>}</View><Cover c={t.c} t={t} size={T.apple?60:T.ios?40:30}/>
+  const trow=({t,sub,mk})=>{const on=P.cur&&P.cur.id===t.id;return <Pressable key={mk||t.id} onPress={()=>play(t)} style={{height:T.apple?80:T.ios?58:PH,backgroundColor:T.row,borderBottomWidth:T.apple?StyleSheet.hairlineWidth:0,borderBottomColor:T.line,marginHorizontal:T.apple?-16:T.kz?-20:0,borderWidth:T.ios?0:1,borderColor:on?T.accent:T.line,borderRadius:T.ios?T.rr:16,paddingHorizontal:T.apple?16:T.kz?20:T.ios?10:8,marginBottom:T.ios&&T.lay==='full'?1:8,flexDirection:'row',alignItems:'center'}}>
+      <Cover c={t.c} t={t} size={T.apple?60:T.ios?40:30}/>
       <View style={{flex:1,marginLeft:10}}><Text numberOfLines={1} style={[{color:on?T.accent:T.tx,fontWeight:'800',fontSize:T.apple?18:T.ios?16:12,lineHeight:T.apple?24:T.ios?20:14},glow]}>{t.title}</Text><Text numberOfLines={1} style={{color:T.mu,fontSize:T.apple?15:T.ios?13:9,lineHeight:T.apple?20:T.ios?17:11}}>{t.artist}{t.dur?' · '+fmt(t.dur):''}</Text></View>
       <Pressable onPress={()=>P.setSheet(t.id)} hitSlop={8} style={{width:28,height:28,borderRadius:14,borderWidth:T.ios?0:1,borderColor:T.line,backgroundColor:T.ios?'transparent':T.pill,alignItems:'center',justifyContent:'center'}}><Feather name="more-horizontal" size={T.ios?18:14} color={T.mu}/></Pressable></Pressable>};
   const body=(()=>{

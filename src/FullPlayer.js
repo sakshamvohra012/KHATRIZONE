@@ -43,7 +43,7 @@ function Panel({title,open,onToggle,children,onLayout}){return <View onLayout={o
 
 // identical to the track pill in Music > All tracks
 function QRow({t,sub,onPress,left,hot,right}){return <Pressable onPress={onPress} style={{height:T.ios?58:PH,backgroundColor:T.row,borderWidth:T.ios?0:1,borderColor:hot?T.accent:T.line,borderRadius:T.ios?T.rr:16,paddingHorizontal:T.ios?10:8,marginBottom:8,flexDirection:'row',alignItems:'center'}}>
-  <View style={{width:20,alignItems:'center'}}>{left}</View><CoverArt t={t} size={T.ios?40:30}/>
+  <CoverArt t={t} size={T.ios?40:30}/>
   <View style={{flex:1,marginLeft:10}}><Text numberOfLines={1} style={[{color:hot?T.accent:T.tx,fontWeight:'800',fontSize:T.ios?16:12,lineHeight:T.ios?20:14},glow]}>{t.title}</Text><Text numberOfLines={1} style={{color:T.mu,fontSize:T.ios?13:9,lineHeight:T.ios?17:11}}>{sub}</Text></View>{right}</Pressable>}
 const dots=(P,t)=><Pressable onPress={()=>P.setSheet(t.id)} hitSlop={8} style={{width:28,height:28,borderRadius:14,borderWidth:T.ios?0:1,borderColor:T.line,backgroundColor:T.ios?'transparent':T.pill,alignItems:'center',justifyContent:'center'}}><Feather name="more-horizontal" size={T.ios?18:14} color={T.mu}/></Pressable>;
 const xBtn=onPress=><Pressable onPress={onPress} hitSlop={8} style={{width:28,height:28,borderRadius:14,borderWidth:1,borderColor:T.line,backgroundColor:T.pill,alignItems:'center',justifyContent:'center'}}><Feather name="x" size={14} color={T.mu}/></Pressable>;

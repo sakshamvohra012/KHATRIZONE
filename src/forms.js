@@ -46,43 +46,46 @@ export function Calendar({date,onPick}){
 const WCOL=({items,idx,onIdx})=>{const ref=React.useRef(),tm=React.useRef();
   React.useLayoutEffect(()=>{if(ref.current)ref.current.scrollTop=idx*40},[]);
   return <div ref={ref} className="kzwheel" onScroll={e=>{const el=e.currentTarget;clearTimeout(tm.current);tm.current=setTimeout(()=>onIdx(Math.max(0,Math.min(items.length-1,Math.round(el.scrollTop/40)))),70)}} style={{flex:1,height:160,overflowY:'auto',scrollSnapType:'y mandatory',textAlign:'center',position:'relative',zIndex:2,scrollbarWidth:'none',WebkitOverflowScrolling:'touch'}}>
-    <div style={{height:60}}/>{items.map((x,i)=><div key={i} onClick={()=>{ref.current.scrollTo({top:i*40,behavior:'smooth'})}} style={{height:40,lineHeight:'40px',scrollSnapAlign:'center',fontSize:i===idx?18:15,fontWeight:i===idx?800:600,color:i===idx?T.tx:T.mu,transition:'font-size .12s'}}>{x}</div>)}<div style={{height:60}}/></div>};
+    <div style={{height:60}}/>{items.map((x,i)=><div key={i} onClick={()=>{ref.current.scrollTo({top:i*40,behavior:'smooth'})}} style={{height:40,lineHeight:'40px',scrollSnapAlign:'center',fontSize:i===idx?18:15,fontWeight:i===idx?800:600,color:i===idx?T.hi:T.mu,opacity:i===idx?1:.75,transition:'font-size .12s'}}>{x}</div>)}<div style={{height:60}}/></div>};
 function DateWheel({date,origin,label,onDone,onClose}){
   const d0=new Date(date+'T00:00:00');const y1=1900,y2=2100;const years=Array.from({length:y2-y1+1},(_,i)=>y1+i);
   const [di,setDi]=useState(d0.getDate()-1);const [mi,setMi]=useState(d0.getMonth());const [yi,setYi]=useState(Math.max(0,Math.min(years.length-1,d0.getFullYear()-y1)));
   const days=Array.from({length:31},(_,i)=>i+1);const ms=MN.map(x=>x.charAt(0)+x.slice(1).toLowerCase());
-  const wrap=React.useRef(),card=React.useRef(),ghost=React.useRef(),bd=React.useRef(),geo=React.useRef({});const [shown,setShown]=useState(false);const busy=React.useRef(true);
+  const ttlRef=React.useRef(),wrap=React.useRef(),card=React.useRef(),ghost=React.useRef(),bd=React.useRef(),geo=React.useRef({});const [shown,setShown]=useState(false);const busy=React.useRef(true);
   const lt=T.light;const glass=lt?'rgb(250,250,252)':'rgb(28,28,32)';
   const SL='cubic-bezier(.32,.72,0,1)',SM='cubic-bezier(.32,.72,0,1)';
-  const band=()=>{const g=geo.current;return 'inset('+g.iy+'px '+g.ix+'px '+g.iy+'px '+g.ix+'px round 14px)'};
+  const band=()=>geo.current.clip;
   const T1=(fn,ms)=>setTimeout(fn,ms);
   React.useLayoutEffect(()=>{const wr=wrap.current,el=card.current,gh=ghost.current,b=bd.current;if(!el||!gh)return;const vw=window.innerWidth,vh=window.innerHeight;const o=origin||{left:vw/2-150,top:vh/2-20,width:300,height:40};
     const w=Math.min(Math.max(o.width,300),360);wr.style.width=w+'px';wr.style.left=(vw-w)/2+'px';const h=el.offsetHeight;wr.style.top=Math.max(12,(vh-h)/2)+'px';
-    const dy=(vh/2)-(o.top+o.height/2),dx=(vw/2)-(o.left+o.width/2);const bw=Math.min(w,250);geo.current={dy,dx,ix:(w-bw)/2,iy:(h-40)/2};
-    wr.style.visibility='hidden';el.style.clipPath=band();
+    const tr=ttlRef.current?ttlRef.current.getBoundingClientRect():{left:vw/2,top:vh/2-20,width:0,height:40};const dy=(tr.top+tr.height/2)-(o.top+o.height/2),dx=(tr.left+tr.width/2)-(o.left+o.width/2);
+    const cL=(vw-w)/2,cT=Math.max(12,(vh-h)/2);const lx=tr.left+tr.width/2-cL,ly=tr.top+tr.height/2-cT;const hw=Math.max(60,tr.width/2+16),hh=Math.max(18,tr.height/2+6);
+    const clip='inset('+Math.max(0,ly-hh)+'px '+Math.max(0,w-(lx+hw))+'px '+Math.max(0,h-(ly+hh))+'px '+Math.max(0,lx-hw)+'px round 14px)';geo.current={dy,dx,clip};
     gh.style.transition='none';gh.style.transform='none';gh.style.opacity='1';gh.getBoundingClientRect();
-    requestAnimationFrame(()=>{b.style.background='rgba(0,0,0,.25)';gh.style.transition='transform .55s '+SL;gh.style.transform='translate('+dx+'px,'+dy+'px) scale(1.1)';wr.style.transform='scale(.93)';
-      T1(()=>{wr.style.visibility='visible';gh.style.transition='opacity .3s ease .1s';gh.style.opacity='0';wr.getBoundingClientRect();wr.style.transition='transform .55s '+SM;wr.style.transform='scale(1)';el.style.transition='clip-path .5s '+SM;el.style.clipPath='inset(0px 0px 0px 0px round 22px)';setShown(true);busy.current=false},170)})},[]);
+    el.style.clipPath=clip;wr.style.opacity='0';wr.style.transform='scale(1)';wr.getBoundingClientRect();
+    requestAnimationFrame(()=>{b.style.background='rgba(0,0,0,.25)';gh.style.transition='transform .45s '+SL;gh.style.transform='translate('+dx+'px,'+dy+'px) scale(.9)';
+      T1(()=>{wr.style.transition='opacity .15s ease';wr.style.opacity='1';el.style.transition='clip-path .5s '+SM;el.style.clipPath='inset(0px 0px 0px 0px round 22px)';gh.style.transition='opacity .25s ease .12s';gh.style.opacity='0';setShown(true);T1(()=>{busy.current=false},350)},440)})},[]);
   const lbl=React.useRef();const close=(cb,nl)=>{if(busy.current)return;busy.current=true;if(nl&&lbl.current)lbl.current.textContent=nl;const wr=wrap.current,el=card.current,gh=ghost.current,b=bd.current;const g=geo.current;setShown(false);
     T1(()=>{wr.style.transition='transform .4s '+SM;wr.style.transform='scale(.95)';el.style.transition='clip-path .4s cubic-bezier(.4,0,.2,1)';el.style.clipPath=band()},80);
-    T1(()=>{wr.style.transition='opacity .3s ease, transform .4s '+SM;wr.style.opacity='0';gh.style.transition='none';gh.style.opacity='1';gh.style.transform='translate('+g.dx+'px,'+g.dy+'px) scale(1.1)';gh.getBoundingClientRect();b.style.background='rgba(0,0,0,0)';
-      requestAnimationFrame(()=>{gh.style.transition='transform .55s '+SL;gh.style.transform='translate('+g.dx+'px,'+g.dy+'px) scale(1.1)';gh.getBoundingClientRect();gh.style.transform='none'})},200);
+    T1(()=>{wr.style.transition='opacity .3s ease, transform .4s '+SM;wr.style.opacity='0';gh.style.transition='none';gh.style.opacity='1';gh.style.transform='translate('+g.dx+'px,'+g.dy+'px) scale(.9)';gh.getBoundingClientRect();b.style.background='rgba(0,0,0,0)';
+      requestAnimationFrame(()=>{gh.style.transition='transform .55s '+SL;gh.style.transform='translate('+g.dx+'px,'+g.dy+'px) scale(.9)';gh.getBoundingClientRect();gh.style.transform='none'})},200);
     T1(cb,820)};
   const done=()=>{const y=y1+yi;const dim=new Date(y,mi+1,0).getDate();const dd2=new Date(y,mi,Math.min(di+1,dim));const k=ds(dd2);close(()=>onDone(k),ms[dd2.getMonth()]+' '+dd2.getDate()+' '+dd2.getFullYear())};
-  const ttl=ms[mi]+' '+(di+1)+' '+(y1+yi);const o=origin;
+  const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];const dimx=new Date(y1+yi,mi+1,0).getDate();const wdd=new Date(y1+yi,mi,Math.min(di+1,dimx));const ttl=ms[mi]+' '+Math.min(di+1,dimx)+' '+(y1+yi);const goToday=()=>{const t=new Date();const cs=card.current&&card.current.querySelectorAll('.kzwheel');if(!cs||cs.length<3)return;cs[0].scrollTo({top:(t.getDate()-1)*40,behavior:'smooth'});cs[1].scrollTo({top:t.getMonth()*40,behavior:'smooth'});cs[2].scrollTo({top:(t.getFullYear()-y1)*40,behavior:'smooth'})};const o=origin;
   return createPortal(<div ref={bd} onClick={()=>close(onClose)} style={{position:'fixed',inset:0,zIndex:99999,background:'rgba(0,0,0,0)',transition:'background .5s ease'}}>
     <style>{'.kzwheel::-webkit-scrollbar{display:none}'}</style>
-    <div ref={ghost} style={{position:'absolute',left:o?o.left:0,top:o?o.top:0,width:o?o.width:300,height:o?o.height:40,boxSizing:'border-box',display:'flex',alignItems:'center',justifyContent:'center',pointerEvents:'none',fontFamily:'Inter,-apple-system,system-ui,sans-serif',color:T.hi,fontSize:15,fontWeight:700,textTransform:'uppercase',filter:'drop-shadow(0 6px 10px rgba(0,0,0,.35))'}}>
+    <div ref={ghost} style={{position:'absolute',zIndex:5,left:o?o.left:0,top:o?o.top:0,width:o?o.width:300,height:o?o.height:40,boxSizing:'border-box',display:'flex',alignItems:'center',justifyContent:'center',pointerEvents:'none',fontFamily:'Inter,-apple-system,system-ui,sans-serif',color:T.hi,fontSize:15,fontWeight:700,textTransform:'uppercase',filter:'drop-shadow(0 6px 10px rgba(0,0,0,.35))'}}>
       <Feather name="chevron-left" size={20} color={T.hi} style={{marginRight:12}}/><Feather name="calendar" size={17} color={T.hi} style={{marginRight:8}}/><span ref={lbl}>{label}</span><Feather name="chevron-right" size={20} color={T.hi} style={{marginLeft:12}}/></div>
     <div ref={wrap} onClick={e=>e.stopPropagation()} style={{position:'absolute',filter:'drop-shadow(0 26px 38px rgba(0,0,0,.5)) drop-shadow(0 5px 10px rgba(0,0,0,.3))'}}>
     <div ref={card} style={{boxSizing:'border-box',width:'100%',background:glass,backdropFilter:'blur(40px) saturate(1.9)',WebkitBackdropFilter:'blur(40px) saturate(1.9)',border:'1px solid '+(lt?'rgba(255,255,255,.7)':'rgba(255,255,255,.14)'),borderRadius:22,padding:'12px 10px 8px',fontFamily:'Inter,-apple-system,system-ui,sans-serif'}}>
       <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'0 8px 6px',opacity:shown?1:0,transition:'opacity .3s ease .18s'}}>
         <div onClick={()=>close(onClose)} style={{color:T.mu,fontWeight:600,fontSize:14,cursor:'pointer',padding:'4px 2px'}}>Cancel</div>
-        <div style={{color:T.tx,fontWeight:700,fontSize:14}}>{ttl}</div>
+        <div ref={ttlRef} style={{color:T.tx,fontWeight:700,fontSize:14}}>{ttl}</div>
         <div onClick={done} style={{color:T.hi,fontWeight:800,fontSize:14,cursor:'pointer',padding:'4px 2px'}}>Done</div></div>
       <div style={{position:'relative',display:'flex',opacity:shown?1:0,transition:'opacity .35s ease .22s',WebkitMaskImage:'linear-gradient(transparent,#000 28%,#000 72%,transparent)',maskImage:'linear-gradient(transparent,#000 28%,#000 72%,transparent)'}}>
         <div style={{position:'absolute',left:4,right:4,top:60,height:40,borderRadius:11,background:lt?'rgba(0,0,0,.07)':'rgba(255,255,255,.12)',zIndex:1,pointerEvents:'none'}}/>
         <WCOL items={days} idx={di} onIdx={setDi}/><WCOL items={ms} idx={mi} onIdx={setMi}/><WCOL items={years} idx={yi} onIdx={setYi}/></div>
+      <div style={{display:'flex',justifyContent:'center',paddingTop:6,opacity:shown?1:0,transition:'opacity .35s ease .25s'}}><div onClick={goToday} style={{color:T.hi,fontWeight:800,fontSize:13,cursor:'pointer',padding:'6px 18px',borderRadius:14,background:lt?'rgba(0,0,0,.06)':'rgba(255,255,255,.1)'}}>Today</div></div>
     </div></div></div>,document.body)}
 export function KzCalendar({date,setDate,onOpen}){
   const [open,setOpen]=useState(false);const [pick,setPick]=useState(false);const [origin,setOrigin]=useState(null);const hdr=React.useRef();const hx=React.useRef(0),hy=React.useRef(0);const [view,setView]=useState(()=>{const d=new Date(date+'T00:00:00');return [d.getFullYear(),d.getMonth()]});
