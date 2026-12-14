@@ -31,13 +31,13 @@ export const Pill=forwardRef(function Pill({label,children,style,small,headNode,
   const chev=useAnimatedStyle(()=>({transform:[{rotate:(p.value*90)+'deg'}]}));
   const inner=useAnimatedStyle(()=>({opacity:interpolate(p.value,[sp.value+(1-sp.value)*0.35,1],[0,1],Extrapolation.CLAMP)}));
   const sheetMode=T.ios&&depth===0;
-  const [mt2,setMt2]=useState(false);React.useEffect(()=>{if(on){setMt2(true);return}const id=setTimeout(()=>setMt2(false),400);return()=>clearTimeout(id)},[on]);
-  const [mt,setMt]=useState(false);React.useEffect(()=>{if(on){setMt(true);return}const id=setTimeout(()=>setMt(false),340);return()=>clearTimeout(id)},[on]);
+  const [mt2,setMt2]=useState(false);React.useEffect(()=>{if(on){setMt2(true);return}const id=setTimeout(()=>setMt2(false),270);return()=>clearTimeout(id)},[on]);
+  const [mt,setMt]=useState(false);React.useEffect(()=>{if(on){setMt(true);return}const id=setTimeout(()=>setMt(false),230);return()=>clearTimeout(id)},[on]);
   if(inline&&sheetMode)return <Depth.Provider value={depth+1}><View style={[style,T.kz&&{marginTop:0,marginBottom:0}]}>
     {headNode?headNode({toggle,on,held:on||mt,hold:on||mt2}):null}
-    <div style={{display:'grid',gridTemplateRows:on?'1fr':'0fr',transition:on?'grid-template-rows .5s cubic-bezier(.32,.72,0,1), background-color .3s':'grid-template-rows .3s cubic-bezier(.4,0,.2,1), background-color .2s',...(bodyBg?{background:bodyBg,borderBottomLeftRadius:12,borderBottomRightRadius:12,marginLeft:-14,marginRight:-14,paddingLeft:14,paddingRight:14}:null)}}>
+    <div style={{display:'grid',gridTemplateRows:on?'1fr':'0fr',transition:on?'grid-template-rows .32s cubic-bezier(.32,.72,0,1), background-color .2s':'grid-template-rows .2s cubic-bezier(.4,0,.2,1), background-color .14s',...(bodyBg?{background:bodyBg,borderBottomLeftRadius:12,borderBottomRightRadius:12,marginLeft:-14,marginRight:-14,paddingLeft:14,paddingRight:14}:null)}}>
       <div style={{overflow:'hidden',minHeight:0}}>
-        <div style={{opacity:on?1:0,transform:on?'none':'translateY(-8px)',transition:on?'opacity .45s ease .12s, transform .55s cubic-bezier(.32,.72,0,1)':'opacity .15s ease, transform .3s cubic-bezier(.4,0,.2,1)',paddingTop:2,paddingBottom:12,pointerEvents:on?'auto':'none'}}>
+        <div style={{opacity:on?1:0,transform:on?'none':'translateY(-8px)',transition:on?'opacity .28s ease .06s, transform .34s cubic-bezier(.32,.72,0,1)':'opacity .1s ease, transform .2s cubic-bezier(.4,0,.2,1)',paddingTop:2,paddingBottom:12,pointerEvents:on?'auto':'none'}}>
           {mt?(typeof children==='function'?children({close:()=>go(0)}):children):null}
         </div>
       </div>

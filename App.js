@@ -66,7 +66,7 @@ function Shell(){
     const mk=(getComputedStyle(document.documentElement).getPropertyValue('--kz-mask')||'').match(/url\(["']?([^"')]+)["']?\)/);if(!mk)return;
     const m=new window.Image(),lg=new window.Image();let n=0;const go=()=>{if(++n<2)return;const S=180,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');
       x.fillStyle=lk.bgc||'#0a0a0a';x.fillRect(0,0,S,S);if(!lk.bgc){const t=document.createElement('canvas');t.width=t.height=S;const y=t.getContext('2d');y.fillStyle=glow;y.fillRect(0,0,S,S);y.globalCompositeOperation='destination-in';y.drawImage(m,0,0,S,S);x.drawImage(t,0,0)}
-      const w=S*.84,hh=w*lg.naturalHeight/lg.naturalWidth;x.drawImage(lg,(S-w)/2,(S-hh)/2,w,hh);
+      const w=S*.84,hh=w*lg.naturalHeight/lg.naturalWidth;if(lk.bgc){const t2=document.createElement('canvas');t2.width=t2.height=S;const z=t2.getContext('2d');z.filter='grayscale(1) brightness(1.5) contrast(1.1)';z.drawImage(lg,(S-w)/2,(S-hh)/2,w,hh);z.filter='none';z.globalCompositeOperation='multiply';z.fillStyle=lk.accent||'#ffffff';z.fillRect(0,0,S,S);z.globalCompositeOperation='destination-in';z.drawImage(lg,(S-w)/2,(S-hh)/2,w,hh);x.drawImage(t2,0,0)}else x.drawImage(lg,(S-w)/2,(S-hh)/2,w,hh);
       const u=c.toDataURL('image/png');let l=document.querySelector('link[rel="apple-touch-icon"]');if(!l){l=document.createElement('link');l.rel='apple-touch-icon';document.head.appendChild(l)}l.href=u}
     m.onload=go;lg.onload=go;m.src=mk[1];lg.src='logo.png'}catch(e){}},[lk.accent,lk.bgc]);
   // ----- colour change: tween the accent (≈450ms) and recolour the whole app
