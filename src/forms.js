@@ -1,5 +1,6 @@
 import React,{useState} from 'react';
 import {createPortal} from 'react-dom';
+import {swipeDown} from './swipedown';
 import {View,Text,Pressable,TextInput} from 'react-native';
 import {Feather} from '@expo/vector-icons';
 import {Pill} from './Pill';
@@ -70,6 +71,10 @@ function DateWheel({date,origin,label,onDone,onClose}){
     T1(()=>{wr.style.transition='opacity .3s ease, transform .4s '+SM;wr.style.opacity='0';gh.style.transition='none';gh.style.opacity='1';gh.style.transform='translate('+g.dx+'px,'+g.dy+'px) scale(.9)';gh.getBoundingClientRect();b.style.background='rgba(0,0,0,0)';
       requestAnimationFrame(()=>{gh.style.transition='transform .55s '+SL;gh.style.transform='translate('+g.dx+'px,'+g.dy+'px) scale(.9)';gh.getBoundingClientRect();gh.style.transform='none'})},200);
     T1(cb,820)};
+  React.useEffect(()=>swipeDown(bd.current,{canStart:t=>!(t.closest&&t.closest('.kzwheel'))&&!busy.current,
+    move:dy=>{const wr=wrap.current;if(!wr)return;wr.style.transition='none';wr.style.transform='translateY('+dy+'px)';if(bd.current)bd.current.style.background='rgba(0,0,0,'+Math.max(0,.25*(1-dy/500))+')'},
+    release:d=>{const wr=wrap.current,b=bd.current;if(!wr)return;wr.style.transition='transform .3s cubic-bezier(.32,.72,0,1), opacity .3s ease';
+      if(d){busy.current=true;wr.style.transform='translateY(100vh)';wr.style.opacity='0';if(b){b.style.transition='background .3s ease';b.style.background='rgba(0,0,0,0)'}T1(()=>onClose(),300)}else{wr.style.transform='';if(b)b.style.background='rgba(0,0,0,.25)'}}}),[]);
   const done=()=>{const y=y1+yi;const dim=new Date(y,mi+1,0).getDate();const dd2=new Date(y,mi,Math.min(di+1,dim));const k=ds(dd2);close(()=>onDone(k),ms[dd2.getMonth()]+' '+dd2.getDate()+' '+dd2.getFullYear())};
   const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];const dimx=new Date(y1+yi,mi+1,0).getDate();const wdd=new Date(y1+yi,mi,Math.min(di+1,dimx));const ttl=ms[mi]+' '+Math.min(di+1,dimx)+' '+(y1+yi);const goToday=()=>{const t=new Date();const cs=card.current&&card.current.querySelectorAll('.kzwheel');if(!cs||cs.length<3)return;cs[0].scrollTo({top:(t.getDate()-1)*40,behavior:'smooth'});cs[1].scrollTo({top:t.getMonth()*40,behavior:'smooth'});cs[2].scrollTo({top:(t.getFullYear()-y1)*40,behavior:'smooth'})};const o=origin;
   return createPortal(<div ref={bd} className="kz-pop" onClick={()=>close(onClose)} style={{position:'fixed',inset:0,zIndex:99999,background:'rgba(0,0,0,0)',transition:'background .5s ease'}}>

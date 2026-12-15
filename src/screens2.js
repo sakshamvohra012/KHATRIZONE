@@ -2,6 +2,8 @@ import React,{useState,useRef} from 'react';
 import {View,Text,Pressable,Share,PanResponder,TextInput,StyleSheet} from 'react-native';
 import {LinearGradient} from 'expo-linear-gradient';
 import {createPortal} from 'react-dom';
+import {Hero,Tiles,Group,ShareRows,Bars,SHead,Seg2} from './statsui';
+import {swipeDown,scrolledDown} from './swipedown';
 import {Feather,MaterialCommunityIcons} from '@expo/vector-icons';
 import {Card,Title,Cap,CapKeep,Btn,Chip,Field,Stat,Grid,Row,Sec,Empty} from './ui';
 import {Pill} from './Pill';
@@ -37,10 +39,11 @@ function Notes({kind,nameS,nameP,addL,emptyL,statL,sec}){
 function FullNote({x,onClose}){
   const [on,setOn]=React.useState(false);const lt=!!T.light;
   React.useEffect(()=>{const r=requestAnimationFrame(()=>requestAnimationFrame(()=>setOn(true)));return()=>cancelAnimationFrame(r)},[]);
-  const close=()=>{setOn(false);setTimeout(onClose,420)};
+  const close=()=>{setOn(false);setTimeout(onClose,420)};const rt=React.useRef(),[dg,setDg]=React.useState(null),[rel,setRel]=React.useState(false);const clr=React.useRef(close);clr.current=close;
+  React.useEffect(()=>swipeDown(rt.current,{canStart:t=>!scrolledDown(t,rt.current),move:dy=>setDg(dy),release:d=>{if(d){setRel(true);setDg(window.innerHeight);setTimeout(onClose,300)}else{setDg(0);setTimeout(()=>setDg(null),320)}}}),[]);
   const SL='cubic-bezier(.32,.72,0,1)';
   const ff='Inter,-apple-system,BlinkMacSystemFont,sans-serif';
-  return createPortal(<div style={{position:'fixed',inset:0,zIndex:9999,background:lt?'#fff':'#0a0a0a',transform:on?'translateY(0)':'translateY(100%)',transition:'transform .45s '+SL,display:'flex',flexDirection:'column',fontFamily:ff,boxSizing:'border-box',paddingTop:'max(env(safe-area-inset-top),44px)'}}>
+  return createPortal(<div ref={rt} style={{position:'fixed',inset:0,zIndex:9999,background:lt?'#fff':'#0a0a0a',transform:dg!=null?'translateY('+dg+'px)':on?'translateY(0)':'translateY(100%)',transition:dg!=null&&dg>0&&!rel?'none':'transform '+(dg!=null?'.3s ':'.45s ')+SL,display:'flex',flexDirection:'column',fontFamily:ff,boxSizing:'border-box',paddingTop:'max(env(safe-area-inset-top),44px)'}}>
     <div style={{display:'flex',alignItems:'center',padding:'0 18px 12px',gap:12}}>
       <div onClick={close} style={{width:36,height:36,borderRadius:18,background:lt?'rgba(0,0,0,.07)':'rgba(255,255,255,.12)',display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',color:T.hi,fontSize:18,fontWeight:800}}>✕</div>
       <div style={{flex:1,color:T.hi,fontWeight:800,fontSize:18,letterSpacing:1,textTransform:'uppercase',textAlign:'center',paddingRight:48,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{x.title}</div>
@@ -88,7 +91,7 @@ export function MusicView({sub}){
   if(sub===0){const tr=s.tracks.filter(t=>(t.title+t.artist).toLowerCase().includes(q.toLowerCase()));
     return <View><View style={{flexDirection:'row',gap:8}}><Field style={{flex:1,textAlign:'center',paddingVertical:0,textTransform:'uppercase',fontWeight:'700'}} placeholder="Search title or singer" value={q} onChangeText={setQ}/>
       <Btn small label="Shuffle all" style={{marginBottom:8}} onPress={()=>{if(!s.tracks.length)return;set({order:'Shuffle'});play(s.tracks[Math.floor(Math.random()*s.tracks.length)])}}/></View>
-      <View style={{flexDirection:'row',gap:6,marginVertical:8}}>{['All tracks','EPs','Albums','Playlists'].map(x=><Chip key={x} label={x} on={f===x} onPress={()=>setF(x)}/>)}</View>
+      <Seg2 items={['All tracks','EPs','Albums','Playlists']} v={f} set={setF}/>
       <Pill label="+ Add new track" small style={{marginBottom:10}}>{({close})=><TrackForm close={close} onSave={t=>set(p=>({tracks:[...p.tracks,t]}))}/>}</Pill>
       {tr.filter(t=>f==='All tracks'||f==='Playlists'||(f==='EPs'&&t.kind==='ep')||(f==='Albums'&&t.kind==='album')).map(t=>trow({t}))}</View>}
   if(sub===1){const byId=id=>s.tracks.find(x=>x.id===id);const up=s.queue.map(byId).filter(Boolean);const past=[...P.hist].reverse().map(byId).filter(Boolean);
@@ -101,6 +104,16 @@ export function MusicView({sub}){
   if(sub===3){const by={};s.tracks.forEach(t=>by[t.artist]=(by[t.artist]||0)+1);return <View>{Object.keys(by).map(a=><Card key={a} style={{padding:14}}><Text style={[{color:T.tx,fontWeight:'800',fontSize:13,textTransform:'uppercase'},glow]}>{a}</Text><Cap>{by[a]} songs</Cap></Card>)}</View>}
   if(sub===4)return <View><Btn label="Singer backgrounds" style={{marginBottom:8}}/><Btn label="Set backgrounds"/></View>;
   const tot=s.tracks.reduce((a,t)=>a+t.sec,0),pl=s.tracks.reduce((a,t)=>a+t.plays,0);const top=[...s.tracks].sort((a,b)=>b.plays-a.plays);
+  if(T.kz){const dl=x=>dur(x).toLowerCase();const played=s.tracks.filter(t=>t.plays).length;const mxp=Math.max(1,...top.map(t=>t.plays));
+    return <View>
+      <Hero label="Total listening" value={dl(tot)} pct={s.tracks.length?played/s.tracks.length*100:0} color="#bf5af2" left={played+' of '+s.tracks.length+' tracks played'} right={pl+' plays'}/>
+      <Tiles items={[['Plays',pl,'#bf5af2'],['Avg song',pl?dl(tot/pl):'—','#bf5af2'],['Sessions',pl,'#bf5af2']]}/>
+      <Group title="Highlights" rows={[['Most played',pl?top[0].title:'—'],['Top artist',pl?top[0].artist:'—']]}/>
+      <SHead>Top songs</SHead>
+      <View style={{backgroundColor:T.light?'rgba(0,0,0,.05)':'rgba(255,255,255,.07)',borderRadius:14,paddingHorizontal:14}}>{top.length?top.slice(0,20).map((t,i)=><View key={t.id} style={{flexDirection:'row',alignItems:'center',paddingVertical:10,borderTopWidth:i?1:0,borderColor:T.light?'rgba(0,0,0,.08)':'rgba(255,255,255,.07)'}}>
+        <Cover c={t.c} size={36} t={t}/><View style={{flex:1,marginLeft:12}}><Text numberOfLines={1} style={{color:T.tx,fontWeight:'600',fontSize:15,textTransform:'none'}}>{t.title}</Text><Text numberOfLines={1} style={{color:T.mu,fontSize:12,marginTop:1,textTransform:'none'}}>{t.artist+' · '+dl(t.sec)}</Text></View>
+        <Text style={{color:T.tx,fontWeight:'700',fontSize:14,textTransform:'none'}}>{t.plays}</Text></View>):<Text style={{color:T.mu,fontSize:15,paddingVertical:12,textTransform:'none'}}>No tracks yet</Text>}</View>
+    </View>}
   return <Card><Sec>Overview</Sec><Row a="Total listening" b={dur(tot)}/><Row a="Plays counted" b={pl}/><Row a="Tracks played" b={s.tracks.filter(t=>t.plays).length+' / '+s.tracks.length}/>
     <Row a="Avg song played" b={pl?dur(tot/pl):'—'}/><Row a="Listening sessions" b={pl}/><Sec>Highlights</Sec><Row a="Most played" b={pl?top[0].title:'—'}/><Row a="Top artist by plays" b={pl?top[0].artist:'—'}/>
     <Sec>Top songs</Sec>{top.map((t,i)=><View key={t.id} style={{flexDirection:'row',alignItems:'center',paddingVertical:6}}><Cover c={t.c} size={28} t={t}/><View style={{flex:1,marginLeft:10}}><Text style={[{color:T.tx,fontWeight:'800',fontSize:11,textTransform:'uppercase'},glow]}>{i+1}. {t.title}</Text><Cap>{t.artist} · {dur(t.sec)} listened</Cap></View><Text style={[{color:T.tx,fontWeight:'800',fontSize:10},glow]}>{t.plays} PLAYS</Text></View>)}</Card>;
@@ -153,6 +166,16 @@ export function SettingsView({sub}){
     const wd=[0,0,0,0,0,0,0];days.forEach(d=>{const x=(new Date(d+'T00:00:00').getDay()+6)%7;wd[x]+=u.days[d]});const wmx=Math.max(1,...wd);
     const secs=Object.entries(u.sections||{}).sort((a,b)=>b[1]-a[1]);const totS=secs.reduce((a,x)=>a+x[1],0)||1;const best=Math.max(0,...Object.values(u.days));
     const fmt=x=>dur(x);
+    if(T.kz){const fl=x=>fmt(x).toLowerCase();const dN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+      return <View>
+        <Hero label="Total time in app" value={fl(u.secs)} color="#0a84ff" left={'Since '+new Date(u.since).toDateString()}/>
+        <Tiles items={[['Sessions',u.sessions,'#0a84ff'],['Opens',u.opens,'#0a84ff'],['Active days',days.length,'#0a84ff'],['Taps',u.taps,'#0a84ff']]}/>
+        <Group title="Details" rows={[['Avg session',fl(u.sessions?u.secs/u.sessions:0)],['Avg / active day',fl(days.length?u.secs/days.length:0)],['Peak hour',hrs.some(x=>x)?((peak%12)||12)+(peak<12?' AM':' PM'):'—'],['Best day',fl(best)],['Section visits',Object.values(u.visits||{}).reduce((a,x)=>a+x,0)]]}/>
+        <Bars title="Activity by hour" color="#0a84ff" data={hrs.map((v,i)=>({l:i,v}))} labels={['12A','','','','','','6A','','','','','','12P','','','','','','6P','','','','','']}/>
+        <Bars title="Busiest weekday" color="#0a84ff" data={wd.map((v,i)=>({l:dN[i],v}))}/>
+        <ShareRows title="Where your time goes" color="#0a84ff" rows={secs.map(([k,v])=>[k,fl(v)+' · '+Math.round(v/totS*100)+'%',v/totS])}/>
+        <Group title="Highlights" rows={[['Most used',secs[0]?secs[0][0]:'—'],['Most visited',Object.entries(u.visits||{}).sort((a,b)=>b[1]-a[1])[0]?.[0]||'—']]}/>
+      </View>}
     return <Card><Sec>Overview</Sec><Title style={{fontSize:26}}>{fmt(u.secs)}</Title><Cap style={{textAlign:'center'}}>Tracking on this device since {new Date(u.since).toDateString()}</Cap>
       <Grid cols={2}><Stat n={u.sessions} l="Sessions"/><Stat n={u.opens} l="App opens"/><Stat n={days.length} l="Active days"/><Stat n={u.taps} l="Taps"/></Grid>
       <Sec>Details</Sec><Row a="Avg session" b={fmt(u.sessions?u.secs/u.sessions:0)}/><Row a="Avg / active day" b={fmt(days.length?u.secs/days.length:0)}/><Row a="Peak hour" b={hrs.some(x=>x)?((peak%12)||12)+(peak<12?' AM':' PM'):'—'}/><Row a="Best day" b={fmt(best)}/><Row a="Section visits" b={Object.values(u.visits||{}).reduce((a,x)=>a+x,0)}/>
@@ -181,6 +204,8 @@ export function SettingsView({sub}){
     {tab==='Glow'?<View><View style={{flexDirection:'row',gap:8}}>{[['Off',false],['On',true]].map(([n,v])=><Chip key={n} label={n} on={L.glow===v} onPress={()=>setL({glow:v})}/>)}</View>
       <Text style={{color:T.mu,fontWeight:'800',fontSize:10,letterSpacing:1.2,marginTop:16,marginBottom:8}}>Text & icon glow</Text><View style={{flexDirection:'row',gap:8}}>{[['Off',false],['On',true]].map(([n,v])=><Chip key={n} label={n} on={!!L.tglow===v} onPress={()=>setL({tglow:v})}/>)}</View></View>:null}
     {tab==='Look'?<View><View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>{[['Off',false],['On',true]].map(([n,v])=><Chip key={n} label={'Auto fade '+n} on={!!L.fade===v} onPress={()=>setL({fade:v})}/>)}</View>
+      <Text style={{color:T.mu,fontWeight:'800',fontSize:10,letterSpacing:1.2,marginTop:16,marginBottom:8}}>Font</Text><View style={{flexDirection:'row',gap:8}}>{[['Inter (default)','inter'],['iOS system','sys']].map(([n,v])=><Chip key={v} label={n} on={(L.font||'inter')===v} onPress={()=>setL({font:v})}/>)}</View>
+      <Text style={{color:T.mu,fontWeight:'800',fontSize:10,letterSpacing:1.2,marginTop:16,marginBottom:8}}>Overview box (daily tasks)</Text><View style={{flexDirection:'row',gap:8}}>{[['On',true],['Off',false]].map(([n,v])=><Chip key={n} label={n} on={(L.ov!==false)===v} onPress={()=>setL({ov:v})}/>)}</View>
       <Text style={{color:T.mu,fontWeight:'800',fontSize:10,letterSpacing:1.2,marginTop:16,marginBottom:8}}>Calendar box</Text><View style={{flexDirection:'row',gap:8}}>{[['On',true],['Off',false]].map(([n,v])=><Chip key={n} label={n} on={(L.cb!==false)===v} onPress={()=>setL({cb:v})}/>)}</View><Text style={{color:T.mu,fontWeight:'800',fontSize:10,letterSpacing:1.2,marginTop:16,marginBottom:8}}>Task & song bars</Text><View style={{flexDirection:'row',gap:8}}>{[['Pill','pill'],['Plain','plain']].map(([n,v])=><Chip key={v} label={n} on={(L.pl||'pill')===v} onPress={()=>setL({pl:v})}/>)}</View><Text style={{color:T.mu,fontWeight:'800',fontSize:10,letterSpacing:1.2,marginTop:16,marginBottom:8}}>Text case</Text><View style={{flexDirection:'row',gap:8}}>{[['All capital','all'],['Normal','normal']].map(([n,v])=><Chip key={v} label={n} on={(L.caps||'normal')===v} onPress={()=>setL({caps:v})}/>)}</View>
       <Text style={{color:T.mu,fontWeight:'800',fontSize:10,letterSpacing:1.2,marginTop:16,marginBottom:8}}>Animations</Text><View style={{flexDirection:'row',gap:8}}>{[['Smooth & slow','smooth'],['Quick (before)','quick']].map(([n,v])=><Chip key={v} label={n} on={(L.calanim||'smooth')===v} onPress={()=>setL({calanim:v})}/>)}</View>
       <Text style={{color:T.mu,fontWeight:'800',fontSize:10,letterSpacing:1.2,marginTop:16,marginBottom:8}}>Task status style</Text><View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>{[['Big number','T'],['Badge',''],['Line','A'],['Tint','B'],['Dot','C'],['Time','D'],['Glow','E'],['Divider','F'],['Line+Tint','G'],['Title','H'],['Bar','I'],['Rail','J'],['Border','K'],['Right','L'],['Text','M'],['Dot+Text','N'],['Icon','O'],['Time left','P'],['Inline','Q'],['Mini tag','R']].map(([n,v])=><Chip key={v||'x'} label={n} on={(L.tc===undefined?'T':L.tc)===v} onPress={()=>setL({tc:v})}/>)}</View></View>:null}

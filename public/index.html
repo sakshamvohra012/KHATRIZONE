@@ -28,6 +28,7 @@ html.kz-new.kz-dark [data-kzpop]{background:var(--kz-bg,#000) !important}html.kz
 html.kz-ios.kz-tglow #root [dir=auto]{text-shadow:0 0 1.5px currentColor !important;text-shadow:0 0 1px currentColor,0 0 2.5px color-mix(in srgb,currentColor 38%,transparent) !important;overflow:visible !important}html.kz-ios.kz-tglow.kz-light #root [dir=auto]{text-shadow:0 0 1px color-mix(in srgb,currentColor 40%,transparent) !important}html.kz-inv #kz-logo,html.kz-inv #intro img{filter:invert(1) brightness(.3) contrast(1.3)}html.kz-wht #kz-logo,html.kz-wht #intro img{filter:brightness(1.7)}html.kz-new body,html.kz-new #root{background:transparent !important}
 html.kz-new #root::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--kz-glow,#132042);-webkit-mask:var(--kz-mask) 0 0/100% 100% no-repeat;mask:var(--kz-mask) 0 0/100% 100% no-repeat}
 @keyframes kzcal{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+html.kz-sys #root *:not([style*="font-family: feather" i]):not([style*="font-family: material" i]):not([style*="font-family: ionicons" i]):not([style*="font-family: fontawesome" i]),html.kz-sys body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,sans-serif !important}
 html.kz-new input,html.kz-new textarea{text-transform:none !important}
 html.kz-new [data-ul]{position:relative !important}
 html.kz-new [data-ul]::after{content:'';position:absolute;left:-30px;right:-30px;bottom:-10px;height:2px;background:linear-gradient(90deg,transparent,var(--kz-hi,#fff),transparent)}

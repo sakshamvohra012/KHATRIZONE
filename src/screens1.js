@@ -1,5 +1,5 @@
 import React,{useState,useRef,useEffect} from 'react';
-import {View,Text,Pressable,StyleSheet,TextInput} from 'react-native';
+import {View,Text,Pressable,StyleSheet,TextInput,ScrollView} from 'react-native';
 import {Card,Title,Cap,Btn,Chip,Field,Stat,Grid,Row,Sec,Empty,KzLine,Ring,fmtDur} from './ui';
 import {Feather} from '@expo/vector-icons';
 import {Pill} from './Pill';
@@ -7,6 +7,7 @@ import {useStore,uid} from './store';
 import {T,glow} from './theme';
 import {kzPopFixSoon} from './popbg';
 import {kzConfirm} from './confirm';
+import {Hero,Tiles,Group,ShareRows,SHead} from './statsui';
 import {FL,BF,QChips,SaveRow,DateField,TimeField,DatePill,parseTime,fmtTime,ds,addDays,pad,longDate} from './forms';
 
 const cl=m=>fmtTime(m).replace(/^0/,'');
@@ -36,6 +37,31 @@ function TaskForm({date:d0,onSave,close,withDate=true,init,saveLabel}){
   const pickEnd=k=>{if(k==='none')setEn('');else setEn(fmtTime(sm+(+k.slice(1))))};
   const now=()=>{const d=new Date();return fmtTime(d.getHours()*60+d.getMinutes())};
   const em=parseTime(en);
+  if(T.kz){const grp={backgroundColor:T.light?'rgba(0,0,0,.05)':'rgba(255,255,255,.07)',borderRadius:14,marginTop:16,overflow:'hidden'};
+    const rowS=(i)=>({minHeight:48,flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingHorizontal:14,borderTopWidth:i?1:0,borderTopColor:T.sep});
+    const lb={color:T.tx,fontSize:15,fontWeight:'600'};
+    const inp={color:T.tx,fontSize:15,fontWeight:'600',textAlign:'right',flex:1,paddingVertical:0,height:48,marginLeft:12};
+    const strip=(items,fn)=><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{paddingHorizontal:12,paddingBottom:10,gap:6}} style={{flexGrow:0}}>{items.map(([k,l])=><Pressable key={k} onPress={()=>fn(k)} style={{backgroundColor:T.light?'rgba(0,0,0,.07)':'rgba(255,255,255,.1)',borderRadius:14,paddingVertical:6,paddingHorizontal:11}}><Text style={{color:T.tx,fontSize:12,fontWeight:'600'}}>{l}</Text></Pressable>)}</ScrollView>;
+    const today=ds(new Date());let ri=0;
+    return <View>
+      <TextInput value={title} onChangeText={setTitle} placeholder="Task name" placeholderTextColor="#77777c" style={{color:T.tx,fontSize:22,fontWeight:'700',paddingVertical:10,paddingHorizontal:2,borderBottomWidth:1,borderBottomColor:T.sep}}/>
+      <View style={grp}>
+        {withDate?<><View style={rowS(ri++)}><Text style={lb}>Date</Text><View style={{flexDirection:'row',alignItems:'center'}}>
+          <Pressable hitSlop={8} onPress={()=>setDate(addDays(date,-1))}><Feather name="chevron-left" size={18} color={T.mu}/></Pressable>
+          <Text style={{color:T.tx,fontSize:15,fontWeight:'600',marginHorizontal:10}}>{longDate(date)}</Text>
+          <Pressable hitSlop={8} onPress={()=>setDate(addDays(date,1))}><Feather name="chevron-right" size={18} color={T.mu}/></Pressable></View></View>
+          {strip([['0','Today'],['1','Tomorrow'],['2','In 2 days'],['7','Next week']],k=>setDate(addDays(today,+k)))}</>:null}
+        <View style={rowS(ri++)}><Text style={lb}>Start</Text><TextInput value={st} onChangeText={v=>setSt(v==='Now'?now():v)} placeholder="09:00 AM" placeholderTextColor="#77777c" style={inp}/></View>
+        {strip(START_CH,k=>setSt(k==='Now'?now():k))}
+        <View style={rowS(1)}><Text style={lb}>End</Text><TextInput value={en} onChangeText={v=>v.startsWith('+')||v==='none'?pickEnd(v):setEn(v)} placeholder="Optional" placeholderTextColor="#77777c" style={inp}/></View>
+        {strip(END_CH,k=>pickEnd(k))}
+      </View>
+      <Text style={{color:T.mu,fontWeight:'600',textAlign:'center',marginTop:10,fontSize:12}}>{em!=null?cl(sm)+' – '+cl(em):cl(sm)}</Text>
+      <View style={[grp,{marginTop:10}]}><TextInput multiline value={note} onChangeText={setNote} placeholder="Notes" placeholderTextColor="#77777c" style={{color:T.tx,fontSize:15,fontWeight:'500',minHeight:64,paddingHorizontal:14,paddingVertical:12,textAlignVertical:'top'}}/></View>
+      <View style={{flexDirection:'row',gap:10,marginTop:18}}>
+        <Pressable onPress={()=>{if(!init)reset();close()}} style={{flex:1,height:48,borderRadius:14,alignItems:'center',justifyContent:'center',backgroundColor:T.light?'rgba(0,0,0,.07)':'rgba(255,255,255,.1)'}}><Text style={{color:T.tx,fontSize:15,fontWeight:'700'}}>Cancel</Text></Pressable>
+        <Pressable onPress={()=>{if(!title.trim())return;onSave({id:init?init.id:uid(),title:title.trim(),date,start:sm,end:em!=null&&em>sm?em:null,note,status:init?init.status:'pending'});if(!init)reset();close()}} style={{flex:1,height:48,borderRadius:14,alignItems:'center',justifyContent:'center',backgroundColor:T.hi}}><Text style={{color:T.light?'#fff':'#000',fontSize:15,fontWeight:'800'}}>{saveLabel||'Save'}</Text></Pressable></View>
+    </View>}
   return <View>
     <FL>Task</FL><BF placeholder="Task name" value={title} onChangeText={setTitle}/>
     {withDate?<DateField date={date} setDate={setDate}/>:null}
@@ -181,8 +207,12 @@ export function Daily({sub,date,setDate}){
         <div style={{position:'absolute',right:0,top:38,width:196,zIndex:5,transformOrigin:'top right',animation:(T.calQuick?'kzmenu .5s cubic-bezier(.32,.72,0,1) both':'kzmenu .38s cubic-bezier(.4,0,.2,1) both')}}>
         <View dataSet={{kzpop:'menu'}} style={{borderRadius:18,backgroundColor:T.sheet,borderWidth:1,borderColor:T.sep,overflow:'hidden',shadowColor:T.hi,shadowOpacity:.22,shadowRadius:22,shadowOffset:{width:0,height:10}}}>
           {[['Add task','plus',addRef],['Jump tasks','skip-forward',jumpRef]].map(([n,ic,r],i)=><Pressable key={n} onPress={()=>{setMenu(false);setTimeout(()=>r.current&&r.current.open(),0)}} style={({pressed})=>({flexDirection:'row',alignItems:'center',paddingHorizontal:16,paddingVertical:15,borderTopWidth:i?1:0,borderTopColor:T.sep,backgroundColor:pressed?T.sep:'transparent'})}><Feather name={ic} size={17} color={T.hi}/><Text style={{color:T.ct,fontSize:13,fontWeight:'800',letterSpacing:1.2,textTransform:'uppercase',marginLeft:13}}>{n}</Text></Pressable>)}</View></div></>:null}</View></View>:null}
-      <DatePill date={date} setDate={setDate} style={{marginBottom:10}} onOpen={setCalOpen} joined={T.kz&&s.look.cb!==false&&list.length>0&&(s.look.pl||'pill')==='pill'}/>
-      <View style={T.kz&&list.length&&((s.look.pl||'pill')!=='pill'||s.look.cb===false)?{marginTop:2}:T.kz&&list.length?{marginHorizontal:-8,borderTopLeftRadius:0,borderTopRightRadius:0,borderBottomLeftRadius:12,borderBottomRightRadius:12,padding:8,paddingTop:12,paddingBottom:4,backgroundColor:T.light?'rgba(0,0,0,.05)':'rgba(255,255,255,.05)'}:null}>
+      <DatePill date={date} setDate={setDate} style={{marginBottom:10}} onOpen={setCalOpen} joined={T.kz&&s.look.cb!==false&&!(s.look.ov!==false&&list.length>0)&&list.length>0&&(s.look.pl||'pill')==='pill'}/>
+      {T.kz&&s.look.ov!==false&&list.length>0?<View style={{backgroundColor:T.light?'rgba(0,0,0,.05)':'rgba(255,255,255,.07)',borderRadius:14,paddingHorizontal:14,paddingVertical:12,marginBottom:10}}>
+        <View style={{flexDirection:'row',alignItems:'flex-end',justifyContent:'space-between'}}><View style={{flexDirection:'row',alignItems:'flex-end'}}><Text style={{color:T.tx,fontSize:26,fontWeight:'800',letterSpacing:-.6,textTransform:'none'}}>{done.length}</Text><Text style={{color:T.mu,fontSize:15,fontWeight:'700',textTransform:'none',marginLeft:2,marginBottom:3}}>{'/'+list.length+' done'}</Text></View><Text style={{color:'#30d158',fontSize:13,fontWeight:'700',textTransform:'none',marginBottom:3}}>{Math.round(list.length?done.length/list.length*100:0)+'%'}</Text></View>
+        <View style={{height:6,borderRadius:3,backgroundColor:T.light?'rgba(0,0,0,.09)':'rgba(255,255,255,.1)',overflow:'hidden',marginTop:8}}><View style={{width:(list.length?done.length/list.length*100:0)+'%',height:6,borderRadius:3,backgroundColor:'#30d158'}}/></View>
+        <View style={{flexDirection:'row',justifyContent:'space-between',marginTop:9}}>{[['Pending',list.filter(t=>t.status==='pending').length,'#8e8e93'],['Running',run.length,'#0a84ff'],['Planned',fmtDur(sched).toLowerCase()||'0m',T.tx]].map(([l,n,c])=><View key={l} style={{flexDirection:'row'}}><Text style={{color:c,fontSize:12,fontWeight:'800',textTransform:'none'}}>{n}</Text><Text style={{color:T.mu,fontSize:12,fontWeight:'600',textTransform:'none',marginLeft:4}}>{l}</Text></View>)}</View></View>:null}
+      <View style={T.kz&&list.length&&((s.look.pl||'pill')!=='pill'||s.look.cb===false||(s.look.ov!==false))?{marginTop:2}:T.kz&&list.length?{marginHorizontal:-8,borderTopLeftRadius:0,borderTopRightRadius:0,borderBottomLeftRadius:12,borderBottomRightRadius:12,padding:8,paddingTop:12,paddingBottom:4,backgroundColor:T.light?'rgba(0,0,0,.05)':'rgba(255,255,255,.05)'}:null}>
       {list.map((t,i)=><View key={t.id} dataSet={{noswipe:1,kztp:1}} style={T.kz&&(s.look.pl||'pill')==='pill'?{borderRadius:12,paddingHorizontal:14,marginBottom:8,backgroundColor:T.light?'rgba(0,0,0,.05)':'rgba(255,255,255,.05)'}:null}>{T.kz&&i&&(s.look.pl||'pill')!=='pill'?<View style={{height:1,backgroundColor:T.sep,marginHorizontal:2}}/>:null}<TaskPill t={t} date={date}/></View>)}
       {T.kz&&!list.length?<Text style={{color:T.ct,fontSize:T.ios?16:15,fontWeight:T.ios?'600':'700',textAlign:'center',paddingTop:15.12,paddingBottom:16.6}}>No tasks added</Text>:null}
       {T.kz&&!list.length?<KzLine/>:null}
@@ -192,7 +222,7 @@ export function Daily({sub,date,setDate}){
 </View>}
 
 // ---------- Fitness
-const parseEx=lines=>{let sets=0,reps=0,vol=0;lines.forEach(l=>{const body=l.includes(':')?l.split(':').slice(1).join(':'):l;(body.match(/(\d+)\s*[x×]\s*(\d+(?:\.\d+)?)/gi)||[]).forEach(m=>{const [r,w]=m.split(/[x×]/i).map(parseFloat);sets++;reps+=r;vol+=r*w})});return {sets,reps,vol}};
+export const parseEx=lines=>{let sets=0,reps=0,vol=0;lines.forEach(l=>{const body=l.includes(':')?l.split(':').slice(1).join(':'):l;(body.match(/(\d+)\s*[x×]\s*(\d+(?:\.\d+)?)/gi)||[]).forEach(m=>{const [r,w]=m.split(/[x×]/i).map(parseFloat);sets++;reps+=r;vol+=r*w})});return {sets,reps,vol}};
 function WorkoutForm({date:d0,onSave,close,plan,onPlan}){
   const [date,setDate]=useState(d0);const [name,setName]=useState('');const [mg,setMg]=useState('');const [ex,setEx]=useState('');const [sv,setSv]=useState(false);
   const reset=()=>{setName('');setMg('');setEx('')};
@@ -224,8 +254,8 @@ function MetricRow({m,date,onRec}){const [v,setV]=useState('');const last=m.recs
     {({close})=><View><FL>Value ({m.unit})</FL><BF keyboardType="numeric" value={v} onChangeText={setV} placeholder="0"/>
       {m.recs.slice(-5).reverse().map((r,i)=><Row key={i} a={r.date} b={r.v+' '+m.unit}/>)}
       <SaveRow onCancel={close} onSave={()=>{if(!v)return;onRec(num(v));setV('');close()}}/></View>}</Pill>}
-export function Fitness({sub,date,setDate}){
-  const {s,set}=useStore();const [seg,setSeg]=useState('Log');const goalRef=useRef();const [goal,setGoal]=useState(String(s.goal));
+export function Fitness({sub,date,setDate,seg}){
+  const {s,set}=useStore();const goalRef=useRef();const [goal,setGoal]=useState(String(s.goal));
   const ws=s.workouts.filter(w=>w.date===date);const week=s.workouts.filter(w=>{const d=(new Date(date)-new Date(w.date))/864e5;return d>=0&&d<7});
   const vol=week.reduce((a,w)=>a+parseEx(w.ex||[]).vol,0);
   const [secs,setSecs]=useState(0);const [run,setRun]=useState(false);
@@ -245,7 +275,7 @@ export function Fitness({sub,date,setDate}){
       {s.plans.map(p=><Pressable key={p.id} onPress={()=>{set(x=>({workouts:[...x.workouts,{...p,id:uid(),date}]}));close()}} onLongPress={()=>set(x=>({plans:x.plans.filter(y=>y.id!==p.id)}))} style={{paddingVertical:8}}><Text style={[lbl(),glow]}>{p.name}</Text><Cap>Tap to add to this day · hold to delete</Cap></Pressable>)}
       {!s.plans.length?<Cap style={{textAlign:'center',color:T.tx,marginTop:6}}>Build a plan once, then add it to any day.</Cap>:null}</View>}</Pill></View>;
   if(sub===1){const fs=s.foods.filter(f=>f.date===date);const k=fs.reduce((a,f)=>a+f.kcal,0);const m=x=>fs.reduce((a,f)=>a+(f[x]||0),0);
-    const sg=<View style={{flexDirection:'row',justifyContent:'center',gap:10,marginBottom:10}}>{['Log','Foods'].map(x=><Chip key={x} label={x} on={seg===x} onPress={()=>setSeg(x)}/>)}</View>;
+    const sg=null;
     if(seg==='Foods')return <View>{sg}<Card><Pill label="+ New food" style={{marginBottom:8}}>{({close})=><FoodForm close={close} onSave={f=>set(p=>({foodLib:[...p.foodLib,f]}))}/>}</Pill>
       {s.foodLib.length?s.foodLib.map(f=><Row key={f.id} a={f.name.toUpperCase()} b={f.kcal+' KCAL'} onPress={()=>set(p=>({foodLib:p.foodLib.filter(x=>x.id!==f.id)}))}/>):<Empty>No saved foods</Empty>}</Card></View>;
     return <View>{sg}<Card><DatePill date={date} setDate={setDate} style={{marginBottom:10}}/>
@@ -258,6 +288,15 @@ export function Fitness({sub,date,setDate}){
     <Card style={{padding:8}}>{s.metrics.map(m=><MetricRow key={m.id} m={m} date={date} onRec={v=>set(p=>({metrics:p.metrics.map(x=>x.id===m.id?{...x,recs:[...x.recs,{date,v}]}:x)}))}/>)}</Card></View>;
   const all=s.workouts;const pe=all.map(w=>parseEx(w.ex||[]));const sets=pe.reduce((a,x)=>a+x.sets,0),reps=pe.reduce((a,x)=>a+x.reps,0),v=pe.reduce((a,x)=>a+x.vol,0);
   const kc=s.foods.reduce((a,f)=>a+f.kcal,0);const days=new Set(s.foods.map(f=>f.date)).size;
+  if(T.kz){const wp=Math.min(100,all.length*10),cp=Math.min(100,days?kc/days/(s.goal||1)*100:0);const ad=new Set(all.map(w=>w.date)).size;
+    return <View>
+      <Hero label="Workout sessions" value={all.length} pct={wp} color="#ff9f0a" left={Math.round(wp)+'%'} right={ad+' active days'}/>
+      <Tiles items={[['Sets',sets,'#ff9f0a'],['Reps',reps,'#ff9f0a'],['Exercises',all.reduce((a,w)=>a+(w.ex||[]).length,0),'#ff9f0a']]}/>
+      <Group title="Workout" rows={[['Total volume',Math.round(v)+' kg'],['Average per session',(all.length?Math.round(v/all.length):0)+' kg']]}/>
+      <Hero style={{marginTop:22}} label="Calories per day" value={days?Math.round(kc/days):0} pct={cp} color="#30d158" left={Math.round(cp)+'% of goal'} right={'Goal '+s.goal+' kcal'}/>
+      <Group title="Totals" rows={[['Total kcal',kc],['Days logged',days],['Daily goal',s.goal+' kcal']]}/>
+      {s.metrics.map(m=><Group key={m.id} title={m.name+' ('+m.unit+')'} rows={[['Latest',m.recs.length?m.recs[m.recs.length-1].v:'—'],['Records',m.recs.length]]}/>)}
+    </View>}
   return <Card><Title style={{textAlign:'left'}}>Workout</Title><Ring pc={Math.min(100,all.length*10)} big={all.length} sub="Sessions"/>
     <Grid cols={4}><Stat n={new Set(all.map(w=>w.date)).size} l="Active days"/><Stat n={sets} l="Sets"/><Stat n={reps} l="Reps"/><Stat n={all.reduce((a,w)=>a+(w.ex||[]).length,0)} l="Exercises"/></Grid>
     <Sec>Summary</Sec><Row a="Total volume" b={Math.round(v)+' KG'}/><Row a="Average per session" b={all.length?Math.round(v/all.length):0}/>
@@ -278,6 +317,13 @@ export function Money({sub,date,setDate}){
   const f=n=>'₹'+Math.round(n).toLocaleString('en-IN');
   if(sub===1){const cat={};s.tx.filter(t=>t.type==='out').forEach(t=>cat[t.cat||'Other']=(cat[t.cat||'Other']||0)+t.amt);
     const big=Math.max(0,...s.tx.filter(t=>t.type==='out').map(t=>t.amt));
+    if(T.kz){const sp=inc?out/inc*100:out?100:0;const cats=Object.entries(cat).sort((a,b)=>b[1]-a[1]);const tot=cats.reduce((a,x)=>a+x[1],0)||1;
+      return <View>
+        <Hero label="Net balance" value={f(inc-out)} pct={sp} color={sp>100?'#ff453a':'#30d158'} left={Math.round(sp)+'% spent'} right={f(out)+' of '+f(inc)}/>
+        <Tiles items={[['Income',f(inc),'#30d158'],['Spent',f(out),'#ff453a'],['Txns',s.tx.length,'#0a84ff']]}/>
+        <Group title="Summary" rows={[['Average per day',f(out/30)],['Biggest spend',f(big)],['Transactions',s.tx.length]]}/>
+        <ShareRows title="Spent by category" color="#ff453a" rows={cats.map(([c,v])=>[c,f(v),v/tot])}/>
+      </View>}
     return <Card><Cap style={{color:T.tx}}>Money</Cap><Ring pc={inc?out/inc*100:out?100:0} big={f(inc-out)} sub="Net balance" sub2={f(out)+' spent of '+f(inc)}/>
       <Grid><Stat n={f(inc)} l="Income"/><Stat n={f(out)} l="Spent"/><Stat n={s.tx.length} l="Txns"/></Grid>
       <Sec>Summary</Sec><Row a="Average per day" b={f(out/30)}/><Row a="Biggest spend" b={f(big)}/><Row a="Transactions" b={s.tx.length}/>

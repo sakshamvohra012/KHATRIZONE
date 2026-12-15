@@ -1,3 +1,4 @@
+import {swipeDown} from './swipedown';
 // Red warning popup (DOM based so it works from anywhere, incl. replacing RN-web's no-op Alert).
 export function kzConfirm({title,msg,ok='OK',cancel='Cancel',onOk,single}){
   if(typeof document==='undefined')return;
@@ -17,6 +18,8 @@ export function kzConfirm({title,msg,ok='OK',cancel='Cancel',onOk,single}){
   card.append(h,m,row);ov.appendChild(card);
   ov.onclick=e=>{if(e.target===ov)close()};
   document.body.appendChild(ov);
+  swipeDown(ov,{move:dy=>{card.style.animation='none';card.style.transition='none';card.style.transform='translateY('+dy+'px)';ov.style.animation='none';ov.style.opacity=String(Math.max(0,1-dy/400))},
+    release:(d)=>{card.style.transition='transform .28s cubic-bezier(.32,.72,0,1)';ov.style.transition='opacity .28s ease';if(d){closing=true;card.style.transform='translateY(100vh)';ov.style.opacity='0';setTimeout(()=>ov.remove(),300)}else{card.style.transform='translateY(0)';ov.style.opacity='1'}}});
 }
 // Alert.alert(title,msg,buttons) shaped helper
 export function kzAlert(title,msg,buttons){
