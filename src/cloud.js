@@ -22,7 +22,7 @@ export const setupCode=c=>global.btoa?global.btoa(JSON.stringify({u:c.url,k:c.ke
 export const parseSetupCode=t=>{try{const o=JSON.parse(global.atob(String(t).trim().replace(/-/g,'+').replace(/_/g,'/')));return {url:o.u,key:o.k,ns:o.n}}catch(e){return null}};
 function hdr(cfg,extra){const h={apikey:cfg.key,...(extra||{})};if(/^eyJ/.test(cfg.key||''))h.Authorization='Bearer '+cfg.key;return h}
 export async function api(cfg,path,o={}){
-  let r;try{r=await fetch(String(cfg.url||'').replace(/\/+$/,'')+path,{method:o.method||'GET',headers:hdr(cfg,o.headers),body:o.body})}catch(e){throw new Error('Could not reach Supabase. Check internet and the URL.')}
+  let r;try{r=await fetch(String(cfg.url||'').replace(/\/+$/,'')+path,{method:o.method||'GET',headers:hdr(cfg,o.headers),body:o.body})}catch(e){throw new Error('Could not reach Supabase – Check internet and the URL')}
   if(!r.ok){const t=await r.text().catch(()=> '');throw new Error('Cloud error '+r.status+': '+t.slice(0,160))}return r}
 export const ready=c=>!!(c.url&&c.key&&c.ns);
 export async function testConn(cfg){await api(cfg,'/rest/v1/kz_kv?ns=eq.'+encodeURIComponent(cfg.ns)+'&select=k&limit=1');await api(cfg,'/storage/v1/object/list/kz',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prefix:cfg.ns,limit:1})});return true}

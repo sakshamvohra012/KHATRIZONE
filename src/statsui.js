@@ -1,9 +1,9 @@
 // Clean iOS-style stats building blocks (used when the new look is on)
 import React from 'react';
 import {View,Text} from 'react-native';
-import {T} from './theme';
+import {T,pbg} from './theme';
 const nt={textTransform:'none'};
-const bg=()=>T.light?'rgba(0,0,0,.05)':'rgba(255,255,255,.07)';
+const bg=()=>pbg();
 const trk=()=>T.light?'rgba(0,0,0,.09)':'rgba(255,255,255,.1)';
 const hair=()=>T.light?'rgba(0,0,0,.08)':'rgba(255,255,255,.07)';
 export const SHead=({children})=><Text style={[nt,{color:T.mu,fontSize:11,fontWeight:'700',letterSpacing:.9,textTransform:'uppercase',marginTop:22,marginBottom:8,marginLeft:4}]}>{children}</Text>;

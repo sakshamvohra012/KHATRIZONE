@@ -55,3 +55,8 @@ function applyIos(accent){
 
 // per-key style overrides applied only in the iOS look
 export const iosMerge=(b,o)=>T.ios?Object.fromEntries(Object.keys(b).map(k=>[k,{...b[k],...(o[k]||{})}])):b;
+
+// accent-tinted surface for pills / cards: follows T.hi, so it tracks accent in every mode (incl. auto fade)
+export function pbg(k=1){try{const [r,g,b]=hex2rgb(T.hi);const [,sa]=rgb2hsl(r,g,b);const sat=sa>=12;const a=(T.light?(sat?.11:.05):(sat?.17:.06))*k;return 'rgba('+r+','+g+','+b+','+a.toFixed(3)+')'}catch(e){return T.light?'rgba(0,0,0,.05)':'rgba(255,255,255,.07)'}}
+
+export function pbd(){if(T.plainPl)return {backgroundColor:'transparent'};if(T.outl)return {backgroundColor:'transparent',borderWidth:1,borderColor:T.light?'rgba(0,0,0,.3)':'rgba(255,255,255,.3)'};return {backgroundColor:pbg()}}

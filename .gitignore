@@ -4,3 +4,4 @@ web-build
 .expo
 android
 ios
+push/PRIVATE-KEY.txt

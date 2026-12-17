@@ -1,8 +1,10 @@
 import React,{useState,useRef} from 'react';
-import {View,Text,Pressable,Share,PanResponder,TextInput,StyleSheet} from 'react-native';
+import {View,Text,Pressable,Share,PanResponder,TextInput,StyleSheet,useWindowDimensions} from 'react-native';
 import {LinearGradient} from 'expo-linear-gradient';
 import {createPortal} from 'react-dom';
 import {Hero,Tiles,Group,ShareRows,Bars,SHead,Seg2} from './statsui';
+import {MusicStats} from './musicstats';
+import {AppStats} from './stats2';
 import {swipeDown,scrolledDown} from './swipedown';
 import {Feather,MaterialCommunityIcons} from '@expo/vector-icons';
 import {Card,Title,Cap,CapKeep,Btn,Chip,Field,Stat,Grid,Row,Sec,Empty} from './ui';
@@ -14,11 +16,13 @@ import {usePlayer,usePos,keepFile} from './audio';
 import {fileUri,dropFile,DIR,storageInfo,fmtBytes,orphanBytes,SQL,loadCfg,saveCfg,testConn,runSync,syncFiles,ready,setupCode,parseSetupCode,filesOf} from './cloud';
 import * as FS from 'expo-file-system';
 import {Image} from 'react-native';
-import {T,glow,hex2,hsl2hex,hex2rgb,rgb2hsl,PH} from './theme';
+import {T,glow,hex2,hsl2hex,hex2rgb,rgb2hsl,PH,pbg} from './theme';
 import {FL,BF,QChips,SaveRow} from './forms';
 import {BackupView} from './backup';
-import {CoverArt} from './CoverArt';
-import {fmt,onAcc} from './FullPlayer';
+import {CoverArt,PosterSlice} from './CoverArt';
+import {fmt,onAcc,songHex} from './FullPlayer';
+import {useArtColor} from './artColor';
+import {uriOf as songUri} from './SongBg';
 import {scrollLock} from './scrollLock';
 
 function Notes({kind,nameS,nameP,addL,emptyL,statL,sec}){
@@ -39,14 +43,14 @@ function Notes({kind,nameS,nameP,addL,emptyL,statL,sec}){
 function FullNote({x,onClose}){
   const [on,setOn]=React.useState(false);const lt=!!T.light;
   React.useEffect(()=>{const r=requestAnimationFrame(()=>requestAnimationFrame(()=>setOn(true)));return()=>cancelAnimationFrame(r)},[]);
-  const close=()=>{setOn(false);setTimeout(onClose,420)};const rt=React.useRef(),[dg,setDg]=React.useState(null),[rel,setRel]=React.useState(false);const clr=React.useRef(close);clr.current=close;
+  const close=()=>{setOn(false);setTimeout(onClose,400)};const rt=React.useRef(),[dg,setDg]=React.useState(null),[rel,setRel]=React.useState(false);const clr=React.useRef(close);clr.current=close;
   React.useEffect(()=>swipeDown(rt.current,{canStart:t=>!scrolledDown(t,rt.current),move:dy=>setDg(dy),release:d=>{if(d){setRel(true);setDg(window.innerHeight);setTimeout(onClose,300)}else{setDg(0);setTimeout(()=>setDg(null),320)}}}),[]);
   const SL='cubic-bezier(.32,.72,0,1)';
   const ff='Inter,-apple-system,BlinkMacSystemFont,sans-serif';
-  return createPortal(<div ref={rt} style={{position:'fixed',inset:0,zIndex:9999,background:lt?'#fff':'#0a0a0a',transform:dg!=null?'translateY('+dg+'px)':on?'translateY(0)':'translateY(100%)',transition:dg!=null&&dg>0&&!rel?'none':'transform '+(dg!=null?'.3s ':'.45s ')+SL,display:'flex',flexDirection:'column',fontFamily:ff,boxSizing:'border-box',paddingTop:'max(env(safe-area-inset-top),44px)'}}>
+  return createPortal(<div ref={rt} style={{position:'fixed',inset:0,zIndex:9999,background:lt?'#fff':'#0a0a0a',transform:dg!=null?'translateY('+dg+'px)':on?'translateY(0)':'translateY(100%)',transition:dg!=null&&dg>0&&!rel?'none':'transform '+(dg!=null?'.3s ':on?'.56s ':'.4s ')+SL,display:'flex',flexDirection:'column',fontFamily:ff,boxSizing:'border-box',paddingTop:'max(env(safe-area-inset-top),44px)'}}>
     <div style={{display:'flex',alignItems:'center',padding:'0 18px 12px',gap:12}}>
       <div onClick={close} style={{width:36,height:36,borderRadius:18,background:lt?'rgba(0,0,0,.07)':'rgba(255,255,255,.12)',display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',color:T.hi,fontSize:18,fontWeight:800}}>✕</div>
-      <div style={{flex:1,color:T.hi,fontWeight:800,fontSize:18,letterSpacing:1,textTransform:'uppercase',textAlign:'center',paddingRight:48,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{x.title}</div>
+      <div style={{flex:1,color:T.tx,fontWeight:600,fontSize:17,letterSpacing:0,textTransform:'none',textAlign:'center',paddingRight:48,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{x.title}</div>
     </div>
     <div data-kzlyric="1" style={{flex:1,overflowY:'auto',WebkitOverflowScrolling:'touch',padding:'8px 22px max(env(safe-area-inset-bottom),32px)',color:T.cl2||T.mu,fontSize:17,fontWeight:500,textTransform:'none',letterSpacing:0,lineHeight:1.6,whiteSpace:'pre-wrap',userSelect:'text',WebkitUserSelect:'text'}}>{x.text||'—'}</div>
   </div>,document.body)}
@@ -55,8 +59,8 @@ function NoteForm({onSave,close}){const [t,setT]=useState('');const [x,setX]=use
     <Field multiline placeholder="Lyrics" value={x} onChangeText={setX} style={{minHeight:150,textAlignVertical:'top'}}/>
     <SaveRow saveFirst onCancel={close} onSave={()=>{if(!t.trim())return;onSave({id:uid(),title:t.trim(),text:x});setT('');setX('');close()}}/></View>}
 export function Disco({sub}){
-  if(sub===0)return <Notes kind="songs" nameS="song" nameP="songs" addL="Add song" statL="Songs" emptyL="No songs yet. Tap + Add song."/>;
-  if(sub===1)return <Notes kind="ideas" nameS="idea" nameP="song ideas" addL="Add idea" statL="Ideas" emptyL="No song ideas yet. Tap + Add idea."/>;
+  if(sub===0)return <Notes kind="songs" nameS="song" nameP="songs" addL="Add song" statL="Songs" emptyL="No songs yet – Tap + Add song"/>;
+  if(sub===1)return <Notes kind="ideas" nameS="idea" nameP="song ideas" addL="Add idea" statL="Ideas" emptyL="No song ideas yet – Tap + Add idea"/>;
   return <Voice/>}
 function Voice(){
   const {s,set}=useStore();const rec=useRef(null);const [on,setOn]=useState(false);const [sec,setSec]=useState(0);const [pl,setPl]=useState(null);const snd=useRef(null);const [title,setTitle]=useState('');
@@ -77,16 +81,18 @@ function Voice(){
       <Pressable onPress={()=>playV(x)} style={{width:34,height:34,borderRadius:17,backgroundColor:'#f5f5f7',alignItems:'center',justifyContent:'center'}}><Feather name={pl===x.id?'pause':'play'} size={14} color="#000"/></Pressable>
       <View style={{flex:1,marginLeft:12}}><Text style={[{color:T.tx,fontWeight:'800',fontSize:12,textTransform:'uppercase'},glow]}>{x.title}</Text><Cap>{Math.floor((x.sec||0)/60)}:{String((x.sec||0)%60).padStart(2,'0')}</Cap></View>
       <Pressable onPress={()=>{dropFile(x.fid);set(p=>({voice:p.voice.filter(y=>y.id!==x.id)}))}}><Feather name="trash-2" size={16} color={T.mu}/></Pressable></View>)
-    :<Empty>No voice notes yet. Tap + Add voice note.</Empty>}</View>}
+    :<Empty>No voice notes yet – Tap + Add voice note</Empty>}</View>}
 const dur=sec=>{sec=Math.round(sec);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),r=sec%60;return h?h+'H '+m+'M':m?m+'M '+r+'S':r+'S'};
 const Cover=({c,size=34,t,radius})=><CoverArt t={t||{c}} size={size} radius={radius}/>;
 export function MusicView({sub}){
   const {s,set}=useStore();const P=usePlayer();const [q,setQ]=useState('');const [f,setF]=useState('All tracks');const [open,setOpen]=useState(null);
   const play=t=>P.play(t,true);
-  const trow=({t,sub,mk})=>{const kp=false;const on=P.cur&&P.cur.id===t.id;return <Pressable key={mk||t.id} onPress={()=>play(t)} style={{height:T.apple?80:T.kz?52:T.ios?58:PH,backgroundColor:kp?(T.light?'rgba(0,0,0,.05)':'rgba(255,255,255,.05)'):T.row,borderBottomWidth:T.apple?StyleSheet.hairlineWidth:0,borderBottomColor:T.line,marginHorizontal:T.apple?-16:kp?0:T.kz?-20:0,borderWidth:T.ios?0:1,borderColor:on?T.accent:T.line,borderRadius:kp?10:T.ios?T.rr:16,paddingHorizontal:T.apple?16:kp?14:T.kz?20:T.ios?10:8,marginBottom:kp?8:T.kz?0:T.ios&&T.lay==='full'?1:8,flexDirection:'row',alignItems:'center'}}>
-      <Cover c={t.c} t={t} size={T.apple?60:T.kz?36:T.ios?40:30}/>
-      <View style={{flex:1,marginLeft:10}}><Text numberOfLines={1} style={[{color:on?T.accent:T.tx,fontWeight:'800',fontSize:T.apple?18:T.kz?14.5:T.ios?16:12,lineHeight:T.apple?24:T.kz?18:T.ios?20:14},glow]}>{t.title}</Text><Text numberOfLines={1} style={{color:T.mu,fontSize:T.apple?15:T.kz?11.5:T.ios?13:9,lineHeight:T.apple?20:T.kz?14:T.ios?17:11}}>{t.artist}{t.dur?' · '+fmt(t.dur):''}</Text></View>
-      <Pressable onPress={()=>P.setSheet(t.id)} hitSlop={8} style={{marginRight:T.kz?-5:0,width:28,height:28,borderRadius:14,borderWidth:T.ios?0:1,borderColor:T.line,backgroundColor:T.ios?'transparent':T.pill,alignItems:'center',justifyContent:'center'}}><Feather name="more-horizontal" size={T.ios?18:14} color={T.mu}/></Pressable></Pressable>};
+  const trow=({t,sub,mk})=>{const kp=false;const on=P.cur&&P.cur.id===t.id;return <View key={mk||t.id} style={{height:T.apple?80:T.kz?66:T.ios?58:PH,backgroundColor:kp?(pbg()):T.row,borderBottomWidth:T.apple?StyleSheet.hairlineWidth:0,borderBottomColor:T.line,marginHorizontal:T.apple?-16:kp?0:T.kz?-20:0,borderWidth:T.ios?0:1,borderColor:on?T.accent:T.line,borderRadius:kp?10:T.ios?T.rr:16,paddingHorizontal:T.apple?16:kp?14:T.kz?20:T.ios?10:8,marginBottom:kp?8:T.kz?0:T.ios&&T.lay==='full'?1:8,flexDirection:'row',alignItems:'center'}}>
+      <Pressable onPress={()=>play(t)} style={{flex:1,height:'100%',flexDirection:'row',alignItems:'center'}}>
+      <Cover c={t.c} t={t} size={T.apple?60:T.kz?52:T.ios?40:30}/>
+      <View style={{flex:1,marginLeft:T.kz?12:10}}><Text numberOfLines={1} style={[{color:T.kz?(T.light?'#000':'#fff'):on?T.accent:T.tx,fontWeight:'800',fontSize:T.apple?18:T.kz?16:T.ios?16:12,lineHeight:T.apple?24:T.kz?20:T.ios?20:14},glow]}>{t.title}</Text><Text numberOfLines={1} style={{color:T.kz?T.hi:T.mu,fontSize:T.apple?15:T.kz?13:T.ios?13:9,lineHeight:T.apple?20:T.kz?17:T.ios?17:11}}>{t.artist}{t.dur?' · '+fmt(t.dur):''}</Text></View>
+      </Pressable>
+      <Pressable onPress={e=>{e&&e.stopPropagation&&e.stopPropagation();P.setSheet(t.id)}} style={T.kz?{marginRight:-20,width:60,height:'100%',alignItems:'center',justifyContent:'center'}:{marginRight:0,width:28,height:28,borderRadius:14,borderWidth:T.ios?0:1,borderColor:T.line,backgroundColor:T.ios?'transparent':T.pill,alignItems:'center',justifyContent:'center'}}>{({pressed})=><View style={{width:34,height:34,borderRadius:17,alignItems:'center',justifyContent:'center',backgroundColor:pressed?'rgba(128,128,128,.35)':'transparent'}}><Feather name="more-horizontal" size={T.ios?18:14} color={T.mu}/></View>}</Pressable></View>};
   const body=(()=>{
   if(sub===0){const tr=s.tracks.filter(t=>(t.title+t.artist).toLowerCase().includes(q.toLowerCase()));
     return <View><View style={{flexDirection:'row',gap:8}}><Field style={{flex:1,textAlign:'center',paddingVertical:0,textTransform:'uppercase',fontWeight:'700'}} placeholder="Search title or singer" value={q} onChangeText={setQ}/>
@@ -104,16 +110,7 @@ export function MusicView({sub}){
   if(sub===3){const by={};s.tracks.forEach(t=>by[t.artist]=(by[t.artist]||0)+1);return <View>{Object.keys(by).map(a=><Card key={a} style={{padding:14}}><Text style={[{color:T.tx,fontWeight:'800',fontSize:13,textTransform:'uppercase'},glow]}>{a}</Text><Cap>{by[a]} songs</Cap></Card>)}</View>}
   if(sub===4)return <View><Btn label="Singer backgrounds" style={{marginBottom:8}}/><Btn label="Set backgrounds"/></View>;
   const tot=s.tracks.reduce((a,t)=>a+t.sec,0),pl=s.tracks.reduce((a,t)=>a+t.plays,0);const top=[...s.tracks].sort((a,b)=>b.plays-a.plays);
-  if(T.kz){const dl=x=>dur(x).toLowerCase();const played=s.tracks.filter(t=>t.plays).length;const mxp=Math.max(1,...top.map(t=>t.plays));
-    return <View>
-      <Hero label="Total listening" value={dl(tot)} pct={s.tracks.length?played/s.tracks.length*100:0} color="#bf5af2" left={played+' of '+s.tracks.length+' tracks played'} right={pl+' plays'}/>
-      <Tiles items={[['Plays',pl,'#bf5af2'],['Avg song',pl?dl(tot/pl):'—','#bf5af2'],['Sessions',pl,'#bf5af2']]}/>
-      <Group title="Highlights" rows={[['Most played',pl?top[0].title:'—'],['Top artist',pl?top[0].artist:'—']]}/>
-      <SHead>Top songs</SHead>
-      <View style={{backgroundColor:T.light?'rgba(0,0,0,.05)':'rgba(255,255,255,.07)',borderRadius:14,paddingHorizontal:14}}>{top.length?top.slice(0,20).map((t,i)=><View key={t.id} style={{flexDirection:'row',alignItems:'center',paddingVertical:10,borderTopWidth:i?1:0,borderColor:T.light?'rgba(0,0,0,.08)':'rgba(255,255,255,.07)'}}>
-        <Cover c={t.c} size={36} t={t}/><View style={{flex:1,marginLeft:12}}><Text numberOfLines={1} style={{color:T.tx,fontWeight:'600',fontSize:15,textTransform:'none'}}>{t.title}</Text><Text numberOfLines={1} style={{color:T.mu,fontSize:12,marginTop:1,textTransform:'none'}}>{t.artist+' · '+dl(t.sec)}</Text></View>
-        <Text style={{color:T.tx,fontWeight:'700',fontSize:14,textTransform:'none'}}>{t.plays}</Text></View>):<Text style={{color:T.mu,fontSize:15,paddingVertical:12,textTransform:'none'}}>No tracks yet</Text>}</View>
-    </View>}
+  if(T.kz)return <MusicStats s={s} Cover={Cover}/>;
   return <Card><Sec>Overview</Sec><Row a="Total listening" b={dur(tot)}/><Row a="Plays counted" b={pl}/><Row a="Tracks played" b={s.tracks.filter(t=>t.plays).length+' / '+s.tracks.length}/>
     <Row a="Avg song played" b={pl?dur(tot/pl):'—'}/><Row a="Listening sessions" b={pl}/><Sec>Highlights</Sec><Row a="Most played" b={pl?top[0].title:'—'}/><Row a="Top artist by plays" b={pl?top[0].artist:'—'}/>
     <Sec>Top songs</Sec>{top.map((t,i)=><View key={t.id} style={{flexDirection:'row',alignItems:'center',paddingVertical:6}}><Cover c={t.c} size={28} t={t}/><View style={{flex:1,marginLeft:10}}><Text style={[{color:T.tx,fontWeight:'800',fontSize:11,textTransform:'uppercase'},glow]}>{i+1}. {t.title}</Text><Cap>{t.artist} · {dur(t.sec)} listened</Cap></View><Text style={[{color:T.tx,fontWeight:'800',fontSize:10},glow]}>{t.plays} PLAYS</Text></View>)}</Card>;
@@ -129,7 +126,7 @@ function TrackForm({onSave,close}){const cols=[['#d0176b','#3a0d5a'],['#2a8ae0',
       onSave({id:uid(),title,artist,kind,producers:cp.filter(Boolean),lyrics:ly.trim()||'',photoFid:photoK.fid||null,photo:photoK.fid?null:photo,c:cols[Math.floor(Math.random()*4)],plays:0,sec:0,...kf})}
     setFiles([]);setT('');setSg(['']);setCp(['']);setPhoto(null);close()};
   return <View>
-    <Text style={[{color:T.tx,fontWeight:'800',fontSize:18,textAlign:'center',marginBottom:10},glow]}>ADD MUSIC</Text>
+    {T.kz?null:<Text style={[{color:T.tx,fontWeight:'800',fontSize:18,textAlign:'center',marginBottom:10},glow]}>ADD MUSIC</Text>}
     <Btn icon="music" label={files.length?files.length+' file(s) chosen':'Choose audio files'} onPress={pick}/>
     <View style={{height:8}}/><BF placeholder="Song name" value={t} onChangeText={setT}/>
     {sg.map((v,i)=><View key={i} style={{marginTop:8}}><BF placeholder={'Singer '+(i+1)} value={v} onChangeText={x=>setAt(sg,setSg,i,x)}/></View>)}
@@ -141,15 +138,16 @@ function TrackForm({onSave,close}){const cols=[['#d0176b','#3a0d5a'],['#2a8ae0',
     <View style={{alignItems:'center',marginTop:10}}><Btn small label="+ Add another composer / producer" onPress={()=>setCp([...cp,''])}/></View>
     <View style={{marginTop:10}}><Field multiline placeholder="Lyrics (optional)" value={ly} onChangeText={setLy} style={{minHeight:90,textAlign:'left',textAlignVertical:'top'}}/></View>
     <View style={{marginTop:14}}><Btn label="Add to library" onPress={save}/></View><View style={{marginTop:8}}><Btn label="Close" onPress={close}/></View></View>}
-export function MiniPlayer(){const P=usePlayer();const [p,d]=usePos();if(!P||!P.cur)return null;const mopen=e=>{try{const el=e&&e.currentTarget;const r=el.getBoundingClientRect();const c=el.firstElementChild.getBoundingClientRect();window.__kzMini={top:r.top,x:c.left,w:c.width}}catch(x){}P.setFs(true)};const t=P.cur;const f=d?Math.min(1,p/d):0;
-  if(T.ios)return <Pressable onPress={mopen} style={T.kz?{backgroundColor:'transparent',flexDirection:'row',alignItems:'center',height:64,marginHorizontal:0,marginBottom:0,borderRadius:0,borderTopWidth:1,borderTopColor:T.sep,overflow:'hidden',paddingLeft:20}:{backgroundColor:T.apple?'rgba(30,30,32,.96)':'rgba(44,44,46,.97)',flexDirection:'row',alignItems:'center',height:64,marginHorizontal:T.apple?12:10,marginBottom:6,borderRadius:T.apple?32:14,overflow:'hidden',paddingLeft:T.apple?10:8}}>
-    <View style={{borderRadius:T.kz?3:8,overflow:'hidden'}}><CoverArt t={t} size={48} radius={0}/></View>
-    <View style={{flex:1,marginLeft:12,justifyContent:'center'}}><Text numberOfLines={1} style={{color:T.tx,fontWeight:'600',fontSize:15}}>{t.title}</Text>
-      <Text numberOfLines={1} style={{color:T.mu,fontSize:12,marginTop:2}}>{t.artist} · {fmt(p)} / {fmt(d)}</Text></View>
-    <Pressable onPress={P.toggle} hitSlop={8} style={{width:44,height:44,alignItems:'center',justifyContent:'center'}}><MaterialCommunityIcons name={P.playing?'pause':'play'} size={30} color={T.tx}/></Pressable>
-    <Pressable onPress={T.apple?P.next:P.close} hitSlop={8} style={{width:T.apple?44:36,height:44,alignItems:'center',justifyContent:'center',marginRight:T.apple?10:4}}>{T.apple?<MaterialCommunityIcons name="skip-next" size={30} color={T.tx}/>:<Feather name="x" size={18} color={T.mu}/>}</Pressable>
-    <View style={{position:'absolute',left:T.kz?0:T.apple?30:10,right:T.kz?0:T.apple?30:10,bottom:T.apple?3:0,height:2,backgroundColor:'rgba(255,255,255,.12)'}}><View style={{height:2,width:(f*100)+'%',backgroundColor:T.accent}}/></View></Pressable>;
-  return <Pressable onPress={()=>P.setFs(true)} style={{backgroundColor:'rgba(8,8,12,.97)',borderTopWidth:1,borderColor:T.lineHi,flexDirection:'row',alignItems:'center',height:72,overflow:'hidden'}}>
+export function MiniPlayer(){const P=usePlayer();const {width:WW,height:HH}=useWindowDimensions();const [p,d]=usePos();useArtColor(P&&P.cur,P&&P.cur?songUri(P.cur):null);if(!P||!P.cur)return null;const sh=T.kz?songHex(P.cur):null;const sc=sh?'#fff':null;const dbg=sh?(()=>{const [r,g,b]=hex2rgb(sh);return 'rgb('+Math.round(r*.25)+','+Math.round(g*.25)+','+Math.round(b*.25)+')'})():null;const mtx=sc||T.tx,mmu=sc?'rgba(255,255,255,.65)':T.mu;const mopen=e=>{try{const el=e&&e.currentTarget;const r=el.getBoundingClientRect();const c=el.firstElementChild.getBoundingClientRect();window.__kzMini={top:r.top,x:c.left,w:c.width}}catch(x){}if(window.__kzOpen)window.__kzOpen();else P.setFs(true)};const t=P.cur;const f=d?Math.min(1,p/d):0;
+  if(T.ios)return <Pressable dataSet={{kzmini:1}} onPress={mopen} style={T.kz?{backgroundColor:'#000',flexDirection:'row',alignItems:'center',height:64,marginHorizontal:0,marginBottom:0,borderTopLeftRadius:18,borderTopRightRadius:18,overflow:'hidden',paddingLeft:18,willChange:'transform',transform:'translateZ(0)',backfaceVisibility:'hidden'}:{backgroundColor:T.apple?'rgba(30,30,32,.96)':'rgba(44,44,46,.97)',flexDirection:'row',alignItems:'center',height:64,marginHorizontal:T.apple?12:10,marginBottom:6,borderRadius:T.apple?32:14,overflow:'hidden',paddingLeft:T.apple?10:8}}>
+    {T.kz?<PosterSlice t={t} W={WW} H={HH}/>:null}
+    <View style={{borderRadius:T.kz?9:8,overflow:'hidden'}}><CoverArt t={t} size={T.kz?42:48} radius={0}/></View>
+    <View style={{flex:1,marginLeft:12,justifyContent:'center'}}><Text numberOfLines={1} style={{color:mtx,fontWeight:'600',fontSize:15}}>{t.title}</Text>
+      <Text numberOfLines={1} style={{color:mmu,fontSize:12,marginTop:2}}>{t.artist} · {fmt(p)} / {fmt(d)}</Text></View>
+    <Pressable onPress={P.toggle} hitSlop={8} style={{width:44,height:44,alignItems:'center',justifyContent:'center'}}><MaterialCommunityIcons name={P.playing?'pause':'play'} size={30} color={mtx}/></Pressable>
+    <Pressable onPress={T.apple||T.kz?P.next:P.close} hitSlop={8} style={{width:T.apple||T.kz?44:36,height:44,alignItems:'center',justifyContent:'center',marginRight:T.apple||T.kz?10:4}}>{T.apple||T.kz?<MaterialCommunityIcons name="skip-next" size={30} color={mtx}/>:<Feather name="x" size={18} color={T.mu}/>}</Pressable>
+    <View style={{display:T.kz?'none':'flex',position:'absolute',left:T.kz?0:T.apple?30:10,right:T.kz?0:T.apple?30:10,bottom:T.apple?3:0,height:2,backgroundColor:'rgba(255,255,255,.12)'}}><View style={{height:2,width:(f*100)+'%',backgroundColor:T.accent}}/></View></Pressable>;
+  return <Pressable dataSet={{kzmini:1}} style={{backgroundColor:'rgba(8,8,12,.97)',borderTopWidth:1,borderColor:T.lineHi,flexDirection:'row',alignItems:'center',height:72,overflow:'hidden'}}>
     <CoverArt t={t} size={72} radius={0}/>
     <View style={{flex:1,marginLeft:12,justifyContent:'center'}}><Text numberOfLines={1} style={[{color:T.accent,fontWeight:'800',fontSize:15,textTransform:'uppercase'},glow]}>{t.title}</Text>
       <Text numberOfLines={1} style={{color:T.mu,fontSize:11,textTransform:'uppercase',marginTop:1}}>{t.artist}</Text>
@@ -158,15 +156,19 @@ export function MiniPlayer(){const P=usePlayer();const [p,d]=usePos();if(!P||!P.
     <View style={{alignItems:'center',justifyContent:'space-between',height:52,marginRight:10}}><Pressable onPress={P.close} hitSlop={8}><Feather name="x" size={16} color={T.mu}/></Pressable><Text style={{color:T.mu,fontSize:11}}>{fmt(d)}</Text></View>
     <View style={{position:'absolute',left:0,bottom:0,height:3,width:(f*100)+'%',backgroundColor:T.accent}}/></Pressable>}
 
+const Row2=({t,d,first,children})=><View style={{paddingTop:first?0:16,marginTop:first?0:16,borderTopWidth:first?0:1,borderColor:T.line}}><Text style={{color:T.tx,fontWeight:'700',fontSize:14.5,textTransform:'none'}}>{t}</Text>{d?<Text style={{color:T.mu,fontSize:12,marginTop:3,textTransform:'none'}}>{d}</Text>:null}<View style={{marginTop:10}}>{children}</View></View>;
+const Opts=({items,cur,onPick})=><View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>{items.map(([n,v])=><Chip key={String(v)||'x'} label={n} on={cur===v} onPress={()=>onPick(v)}/>)}</View>;
+const OnOff=({cur,onPick})=><Opts items={[['On',true],['Off',false]]} cur={cur} onPick={onPick}/>;
 export function SettingsView({sub}){
-  const {s,set}=useStore();const L=s.look;const [tab,setTab]=useState('Mode');const [hex,setHex]=useState(L.accent);const [mode,setMode]=useState('custom');const [pin,setPin]=useState('');
+  const {s,set}=useStore();const L=s.look;const [tab,setTab]=useState('Theme');const [hex,setHex]=useState(L.accent);const [mode,setMode]=useState('custom');const [pin,setPin]=useState('');
   const setL=o=>set(p=>({look:{...p.look,...o}}));const pick=c=>{setL({accent:c,fade:false});setHex(c)};
   const dayN=['MON','TUE','WED','THU','FRI','SAT','SUN'];const fm=n=>new Date(n).toLocaleString();
   if(sub===1){const u=s.usage;const days=Object.keys(u.days);const hrs=[...Array(24)].map((_,h)=>u.hours?.[h]||0);const hmx=Math.max(1,...hrs);const peak=hrs.indexOf(Math.max(...hrs));
     const wd=[0,0,0,0,0,0,0];days.forEach(d=>{const x=(new Date(d+'T00:00:00').getDay()+6)%7;wd[x]+=u.days[d]});const wmx=Math.max(1,...wd);
     const secs=Object.entries(u.sections||{}).sort((a,b)=>b[1]-a[1]);const totS=secs.reduce((a,x)=>a+x[1],0)||1;const best=Math.max(0,...Object.values(u.days));
     const fmt=x=>dur(x);
-    if(T.kz){const fl=x=>fmt(x).toLowerCase();const dN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+    if(T.kz)return <AppStats s={s}/>;
+    if(false){const fl=x=>fmt(x).toLowerCase();const dN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
       return <View>
         <Hero label="Total time in app" value={fl(u.secs)} color="#0a84ff" left={'Since '+new Date(u.since).toDateString()}/>
         <Tiles items={[['Sessions',u.sessions,'#0a84ff'],['Opens',u.opens,'#0a84ff'],['Active days',days.length,'#0a84ff'],['Taps',u.taps,'#0a84ff']]}/>
@@ -188,27 +190,38 @@ export function SettingsView({sub}){
   const [r,g,b]=hex2rgb(L.accent);const [h,sa,li]=rgb2hsl(r,g,b);const fromRgb=(R,G,B)=>pick('#'+hex2(R)+hex2(G)+hex2(B));
   const presets=['#dadada','#ff453a','#ff9f0a','#ffd60a','#30d158','#0a84ff','#bf5af2','#ff375f'];
   return <Card style={{padding:0,overflow:'hidden'}}>
-    <View style={{flexDirection:'row',borderBottomWidth:1,borderColor:T.line}}>{['Mode','Color','Glow','Look'].map(x=><Pressable key={x} onPress={()=>setTab(x)} style={{flex:1,paddingVertical:14,alignItems:'center',backgroundColor:tab===x?T.chip:'transparent'}}><Text style={{color:tab===x?T.tx:T.mu,fontWeight:'800',fontSize:10,letterSpacing:1.2,textTransform:'uppercase'}}>{x}</Text></Pressable>)}</View>
+    <View style={{flexDirection:'row',borderBottomWidth:1,borderColor:T.line}}>{['Theme','Colors','Home','Text','Motion'].map(x=><Pressable key={x} onPress={()=>setTab(x)} style={{flex:1,paddingVertical:14,alignItems:'center',backgroundColor:tab===x?T.chip:'transparent'}}><Text style={{color:tab===x?T.tx:T.mu,fontWeight:'800',fontSize:10,letterSpacing:1.2,textTransform:'uppercase'}}>{x}</Text></Pressable>)}</View>
     <View style={{padding:12}}>
-    {tab==='Mode'?<View style={{flexDirection:'row',gap:8}}>{[['Gradient','glow'],['Plain','plain']].map(([n,v])=><Chip key={v} label={n} on={(L.mode==='glow'||!L.mode?'glow':'plain')===v} onPress={()=>{const pl=L.mode==='plain';if(v==='glow'&&pl)setL({mode:'glow',pbg:L.accent,accent:L.gacc||'#2a7fff',fade:false});else if(v==='plain'&&!pl)setL({mode:'plain',gacc:L.accent,accent:L.pbg||'#000000',pacc:L.pacc||'auto',fade:false,hi:'auto'})}}/>)}</View>:null}
-    {tab==='Color'?<View>{L.mode==='plain'?<View style={{marginBottom:18}}>
+    {tab==='Theme'?<View>
+      <Row2 first t="Mode" d="Gradient glows with colour, Plain is a flat background"><View style={{flexDirection:'row',gap:8}}>{[['Gradient','glow'],['Plain','plain']].map(([n,v])=><Chip key={v} label={n} on={(L.mode==='glow'||!L.mode?'glow':'plain')===v} onPress={()=>{const pl=L.mode==='plain';if(v==='glow'&&pl)setL({mode:'glow',pbg:L.accent,accent:L.gacc||'#2a7fff',fade:false});else if(v==='plain'&&!pl)setL({mode:'plain',gacc:L.accent,accent:L.pbg||'#000000',pacc:L.pacc||'auto',fade:false,hi:'auto'})}}/>)}</View></Row2>
+      <Row2 t="Background glow"><OnOff cur={L.glow} onPick={v=>setL({glow:v})}/></Row2>
+      <Row2 t="Text & icon glow"><OnOff cur={!!L.tglow} onPick={v=>setL({tglow:v})}/></Row2>
+      <Row2 t="Card mode" d="Blinkit-style solid cards on a charcoal background"><OnOff cur={!!L.cz} onPick={v=>setL({cz:v})}/></Row2>
+    </View>:null}
+    {tab==='Colors'?<View>{L.mode==='plain'?<View style={{marginBottom:18}}>
       <Text style={{color:T.mu,fontWeight:'800',fontSize:10,letterSpacing:1.2,marginBottom:8}}>Accent (logo, text & icons)</Text>
       <View style={{flexDirection:'row',flexWrap:'wrap',gap:11}}>{['auto','#ffffff','#000000','#ff453a','#ff9f0a','#ffd60a','#30d158','#0a84ff','#bf5af2','#ff375f'].map(c=>{const cur=(L.pacc||'auto')===c;return <Pressable key={c} onPress={()=>setL({pacc:c})} style={{width:34,height:34,borderRadius:17,backgroundColor:c==='auto'?T.hi:c,alignItems:'center',justifyContent:'center',borderWidth:cur?3:1,borderColor:cur?'#7d7f85':'rgba(128,128,128,.4)'}}>{c==='auto'?<Text style={{color:T.onhi,fontSize:8,fontWeight:'800'}}>AUTO</Text>:null}</Pressable>})}</View>
-      <Cap style={{marginTop:8}}>Auto picks white on dark backgrounds and black on light ones. Pick any color to change it. The picker below sets the background.</Cap>
+      <Cap style={{marginTop:8}}>Auto picks white on dark backgrounds and black on light ones – Pick any color to change it – The picker below sets the background</Cap>
       <Text style={{color:T.mu,fontWeight:'800',fontSize:10,letterSpacing:1.2,marginTop:16,marginBottom:8}}>Auto fade · accent</Text><View style={{flexDirection:'row',gap:8}}>{[['Off',false],['On',true]].map(([n,v])=><Chip key={n} label={n} on={!!L.pfade===v} onPress={()=>setL({pfade:v})}/>)}</View>
       <Text style={{color:T.mu,fontWeight:'800',fontSize:10,letterSpacing:1.2,marginTop:16,marginBottom:8}}>Auto fade · background</Text><View style={{flexDirection:'row',gap:8}}>{[['Off',false],['On',true]].map(([n,v])=><Chip key={n} label={n} on={!!L.bfade===v} onPress={()=>setL({bfade:v})}/>)}</View></View>:null}
       <ColorPanel L={L} setL={setL} pick={pick} hex={hex} setHex={setHex}/></View>:null}
-    {tab==='Background'?<View style={{flexDirection:'row',gap:8}}>{[['Designed','designed'],['Plain','plain']].map(([n,v])=><Chip key={v} label={n} on={L.bg===v} onPress={()=>setL({bg:v})}/>)}</View>:null}
-    {tab==='Style'?<View><View style={{flexDirection:'row',gap:8}}>{[['Classic','classic'],['iOS','ios'],['Testing','kz']].map(([n,v])=><Chip key={v} label={n} on={(L.ui||'classic')===v} onPress={()=>setL({ui:v})}/>)}</View>
-      {L.ui==='ios'?<View style={{flexDirection:'row',flexWrap:'wrap',gap:8,marginTop:12}}>{[['Boxed','box'],['No outer cards','inset'],['Edge to edge','full'],['Apple Music','apple']].map(([n,v])=><Chip key={v} label={n} on={(L.lay||'box')===v} onPress={()=>setL({lay:v})}/>)}</View>:null}</View>:null}
-    {tab==='Glow'?<View><View style={{flexDirection:'row',gap:8}}>{[['Off',false],['On',true]].map(([n,v])=><Chip key={n} label={n} on={L.glow===v} onPress={()=>setL({glow:v})}/>)}</View>
-      <Text style={{color:T.mu,fontWeight:'800',fontSize:10,letterSpacing:1.2,marginTop:16,marginBottom:8}}>Text & icon glow</Text><View style={{flexDirection:'row',gap:8}}>{[['Off',false],['On',true]].map(([n,v])=><Chip key={n} label={n} on={!!L.tglow===v} onPress={()=>setL({tglow:v})}/>)}</View></View>:null}
-    {tab==='Look'?<View><View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>{[['Off',false],['On',true]].map(([n,v])=><Chip key={n} label={'Auto fade '+n} on={!!L.fade===v} onPress={()=>setL({fade:v})}/>)}</View>
-      <Text style={{color:T.mu,fontWeight:'800',fontSize:10,letterSpacing:1.2,marginTop:16,marginBottom:8}}>Font</Text><View style={{flexDirection:'row',gap:8}}>{[['Inter (default)','inter'],['iOS system','sys']].map(([n,v])=><Chip key={v} label={n} on={(L.font||'inter')===v} onPress={()=>setL({font:v})}/>)}</View>
-      <Text style={{color:T.mu,fontWeight:'800',fontSize:10,letterSpacing:1.2,marginTop:16,marginBottom:8}}>Overview box (daily tasks)</Text><View style={{flexDirection:'row',gap:8}}>{[['On',true],['Off',false]].map(([n,v])=><Chip key={n} label={n} on={(L.ov!==false)===v} onPress={()=>setL({ov:v})}/>)}</View>
-      <Text style={{color:T.mu,fontWeight:'800',fontSize:10,letterSpacing:1.2,marginTop:16,marginBottom:8}}>Calendar box</Text><View style={{flexDirection:'row',gap:8}}>{[['On',true],['Off',false]].map(([n,v])=><Chip key={n} label={n} on={(L.cb!==false)===v} onPress={()=>setL({cb:v})}/>)}</View><Text style={{color:T.mu,fontWeight:'800',fontSize:10,letterSpacing:1.2,marginTop:16,marginBottom:8}}>Task & song bars</Text><View style={{flexDirection:'row',gap:8}}>{[['Pill','pill'],['Plain','plain']].map(([n,v])=><Chip key={v} label={n} on={(L.pl||'pill')===v} onPress={()=>setL({pl:v})}/>)}</View><Text style={{color:T.mu,fontWeight:'800',fontSize:10,letterSpacing:1.2,marginTop:16,marginBottom:8}}>Text case</Text><View style={{flexDirection:'row',gap:8}}>{[['All capital','all'],['Normal','normal']].map(([n,v])=><Chip key={v} label={n} on={(L.caps||'normal')===v} onPress={()=>setL({caps:v})}/>)}</View>
-      <Text style={{color:T.mu,fontWeight:'800',fontSize:10,letterSpacing:1.2,marginTop:16,marginBottom:8}}>Animations</Text><View style={{flexDirection:'row',gap:8}}>{[['Smooth & slow','smooth'],['Quick (before)','quick']].map(([n,v])=><Chip key={v} label={n} on={(L.calanim||'smooth')===v} onPress={()=>setL({calanim:v})}/>)}</View>
-      <Text style={{color:T.mu,fontWeight:'800',fontSize:10,letterSpacing:1.2,marginTop:16,marginBottom:8}}>Task status style</Text><View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>{[['Big number','T'],['Badge',''],['Line','A'],['Tint','B'],['Dot','C'],['Time','D'],['Glow','E'],['Divider','F'],['Line+Tint','G'],['Title','H'],['Bar','I'],['Rail','J'],['Border','K'],['Right','L'],['Text','M'],['Dot+Text','N'],['Icon','O'],['Time left','P'],['Inline','Q'],['Mini tag','R']].map(([n,v])=><Chip key={v||'x'} label={n} on={(L.tc===undefined?'T':L.tc)===v} onPress={()=>setL({tc:v})}/>)}</View></View>:null}
+    {tab==='Home'?<View>
+      <Row2 first t="Overview box" d="Summary box above your tasks"><OnOff cur={L.ov!==false} onPick={v=>setL({ov:v})}/></Row2>
+      {L.ov!==false?<Row2 t="Overview box style"><Opts items={[['Normal (like pills)','normal'],['Light card','card']]} cur={L.ovs||'normal'} onPick={v=>setL({ovs:v})}/></Row2>:null}
+      {L.ov!==false&&L.ovs==='card'?<Row2 t="Light card colour"><Opts items={[['White','white'],['Blue','blue'],['Green','green'],['Purple','purple'],['Orange','orange']]} cur={L.ovc||'white'} onPick={v=>setL({ovc:v})}/></Row2>:null}
+      <Row2 t="Calendar box" d="Box behind the task pills"><OnOff cur={L.cb!==false} onPick={v=>setL({cb:v})}/></Row2>
+      <Row2 t="Task & song bars"><Opts items={[['Pill','pill'],['Outline','outline'],['Plain','plain']]} cur={L.pl||'pill'} onPick={v=>setL({pl:v})}/></Row2>
+      <Row2 t="Task status style"><Opts items={[['Big number','T'],['Badge',''],['Line','A'],['Tint','B'],['Dot','C'],['Time','D'],['Glow','E'],['Divider','F'],['Line+Tint','G'],['Title','H'],['Bar','I'],['Rail','J'],['Border','K'],['Right','L'],['Text','M'],['Dot+Text','N'],['Icon','O'],['Time left','P'],['Inline','Q'],['Mini tag','R']]} cur={L.tc===undefined?'T':L.tc} onPick={v=>setL({tc:v})}/></Row2>
+    </View>:null}
+    {tab==='Text'?<View>
+      <Row2 first t="Font" d="iOS system, rounded, serif and mono use your phone's own fonts"><Opts items={[['Inter (default)','inter'],['iOS system','sys'],['iOS rounded','rounded'],['Serif','serif'],['Mono','mono'],['Poppins','poppins'],['Montserrat','montserrat'],['DM Sans','dmsans'],['Space Grotesk','grotesk'],['Outfit','outfit'],['Jakarta','jakarta'],['Manrope','manrope'],['Nunito','nunito']]} cur={L.font||'inter'} onPick={v=>setL({font:v})}/></Row2>
+      <Row2 t="Keyboard" d="App keyboard has your colours, haptic and key sound"><Opts items={[['App keyboard','app'],['Phone keyboard','sys']]} cur={L.kbd||'app'} onPick={v=>setL({kbd:v})}/></Row2>
+      <Row2 t="Text case"><Opts items={[['All capital','all'],['Normal','normal']]} cur={L.caps||'normal'} onPick={v=>setL({caps:v})}/></Row2>
+    </View>:null}
+    {tab==='Motion'?<View>
+      <Row2 first t="Animations"><Opts items={[['Smooth & slow','smooth'],['Quick (before)','quick']]} cur={L.calanim||'smooth'} onPick={v=>setL({calanim:v})}/></Row2>
+      <Row2 t="Auto fade" d="Colours drift slowly across the whole app"><OnOff cur={!!L.fade} onPick={v=>setL({fade:v})}/></Row2>
+    </View>:null}
     </View></Card>}
 
 const PRESETS=['#dadada','#e5384b','#ff6b35','#f5a623','#f7d33a','#7ed321','#2ecc71','#1abc9c','#17c3e8','#3b82f6','#6366f1','#8b5cf6','#c026d3','#ec4899','#f43f5e','#94a3b8','#ffffff'];
@@ -247,8 +260,8 @@ function ColorPanel({L,setL,pick}){
     <View style={{flexDirection:'row',alignItems:'center',backgroundColor:T.input,borderRadius:14,padding:12,borderWidth:1,borderColor:T.line}}>
       <View style={{width:34,height:34,borderRadius:17,backgroundColor:A}}/><View style={{flex:1,marginLeft:12,alignItems:'center'}}><Text style={[{color:T.tx,fontWeight:'800',fontSize:15},glow]}>{A.toUpperCase()}</Text><Cap>{L.fade?'Auto fade · whole app':'Live preview'}</Cap></View>
       <View style={{backgroundColor:A,borderRadius:18,paddingVertical:11,paddingHorizontal:16,borderWidth:1,borderColor:'rgba(128,128,128,.5)'}}><Text style={{color:onAcc(A),fontWeight:'800',fontSize:11,letterSpacing:1}}>{L.mode==='plain'?'BG':'ACCENT'}</Text></View></View>
-    {L.fade?<Cap style={{marginTop:12,textAlign:'center'}}>Colors fade automatically across the whole app. Pick Custom or Saved to choose a fixed color.</Cap>:mode==='saved'?<View><Sec>Saved colors</Sec>
-      {L.saved.length?<View style={{flexDirection:'row',flexWrap:'wrap',gap:10}}>{L.saved.map(c=><Pressable key={c} onPress={()=>P(c)} onLongPress={()=>setL({saved:L.saved.filter(x=>x!==c)})} style={{width:34,height:34,borderRadius:17,backgroundColor:c}}/>)}</View>:<Cap style={{marginVertical:8}}>Tap + Save current to keep colors here.</Cap>}
+    {L.fade?<Cap style={{marginTop:12,textAlign:'center'}}>Colors fade automatically across the whole app – Pick Custom or Saved to choose a fixed color</Cap>:mode==='saved'?<View><Sec>Saved colors</Sec>
+      {L.saved.length?<View style={{flexDirection:'row',flexWrap:'wrap',gap:10}}>{L.saved.map(c=><Pressable key={c} onPress={()=>P(c)} onLongPress={()=>setL({saved:L.saved.filter(x=>x!==c)})} style={{width:34,height:34,borderRadius:17,backgroundColor:c}}/>)}</View>:<Cap style={{marginVertical:8}}>Tap + Save current to keep colors here</Cap>}
       <View style={{flexDirection:'row',gap:8,marginTop:12}}><Btn small style={{flex:1}} label="+ Save current" onPress={()=>setL({saved:[...new Set([...L.saved,L.accent])]})}/><Btn small style={{flex:1}} label="Reset to default" onPress={()=>P('#dadada')}/></View></View>:<View><Sec>Background color code</Sec><View style={{flexDirection:'row',alignItems:'center',gap:10,marginBottom:12}}><View style={{width:36,height:36,borderRadius:18,backgroundColor:A,borderWidth:1,borderColor:'rgba(128,128,128,.5)'}}/><TextInput value={hx} placeholder="#FF5733" placeholderTextColor={T.mu} autoCapitalize="characters" autoCorrect={false} spellCheck={false} maxLength={7} onBlur={()=>{const c=String(hx).replace('#','');if(c.length===3)pick('#'+c.split('').map(x=>x+x).join(''))}} onChangeText={v=>{let c=String(v).replace(/[^0-9a-f]/gi,'').slice(0,6).toUpperCase();const o=c.length?'#'+c:'';setHx(o);if(c.length===6)pick(o);}} style={[fld(),{flex:1,letterSpacing:1}]}/></View>
       <SVBox h={h} sv={sv} onChange={(x,y)=>fromHSV(h,x,1-y)}/>
       <View style={{marginTop:10}}><Slider v={h} max={360} colors={['#f00','#ff0','#0f0','#0ff','#00f','#f0f','#f00']} onChange={x=>{hue.current=x;fromHSV(x,sv[0]||.8,sv[1]||.8)}}/></View>

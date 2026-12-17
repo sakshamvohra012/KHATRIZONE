@@ -4,10 +4,10 @@ import {useStore,uid} from './store';
 import {keepFile as _k,fileUri} from './cloud';
 const Ctx=createContext(null);export const usePlayer=()=>useContext(Ctx);
 // playback position lives in its OWN context: it ticks 2-4x a second and must not re-render the whole app
-const PosCtx=createContext([0,0]);export const usePos=()=>useContext(PosCtx);
+const FsCtx=createContext(false);export const useFs=()=>useContext(FsCtx);const PosCtx=createContext([0,0]);export const usePos=()=>useContext(PosCtx);
 export const keepFile=_k;
 // demo tracks have no audio file: they run on a clock like the 4-7s samples of the HTML app
-const SIMD={t1:5000,t2:4000,t3:7000};
+const SIMD={t1:5000,t2:4000,t3:7000,t4:6000};
 export function PlayerProvider({children}){
   const {s,set}=useStore();const snd=useRef(null);const sr=useRef(s);sr.current=s;
   const [cur,setCur]=useState(null);const [playing,setPlaying]=useState(false);const [pos,setPos]=useState([0,0]);const [hist,setHist]=useState([]);const [fs,setFs]=useState(false);const [sheet,setSheet]=useState(null);
@@ -20,20 +20,20 @@ export function PlayerProvider({children}){
       if(S.order==='Shuffle')n=S.tracks[Math.floor(Math.random()*S.tracks.length)];
       else if(i+1<S.tracks.length)n=S.tracks[i+1];else if(!auto||S.repeat!=='Off')n=S.tracks[0]}
     if(n)play(n);else{await stop();setPos(p=>[p[1],p[1]])}},[]);
-  nx.current=next;
+  nx.current=next;const doneRef=useRef(()=>{});doneRef.current=id=>{if(!id)return;set(p=>({tracks:p.tracks.map(x=>x.id===id?{...x,done:(x.done||0)+1}:x)}))};
   const play=useCallback(async(t,open)=>{const prev=cr.current;if(prev&&prev.id!==t.id)setHist(h=>[...h.filter(x=>x!==prev.id),prev.id].slice(-40));
-    await stop();setCur(t);cr.current=t;if(open)setFs(true);
+    await stop();setCur(t);cr.current=t;/*fs off*/
     const src=fileUri(t);const sd=SIMD[t.id]||0;
-    set(p=>({tracks:p.tracks.map(x=>x.id===t.id?{...x,plays:x.plays+1,dur:x.dur||sd||x.dur}:x)}));
+    {const now=Date.now();set(p=>({tracks:p.tracks.map(x=>x.id===t.id?{...x,plays:x.plays+1,dur:x.dur||sd||x.dur,last:now,first:x.first||now,rep:(prev&&prev.id===t.id)?(x.rep||0)+1:x.rep}:x),plog:[...(p.plog||[]),{id:t.id,ts:now}].slice(-600)}))}
     if(!src){setPos([0,sd||180000]);setPlaying(true);return}
     setPos([0,(t.dur||0)]);
     try{await Audio.setAudioModeAsync({playsInSilentModeIOS:true,staysActiveInBackground:true});
-      const {sound}=await Audio.Sound.createAsync({uri:src},{shouldPlay:true},st=>{if(!st.isLoaded)return;setPlaying(st.isPlaying);setPos([st.positionMillis,st.durationMillis||0]);
+      const {sound}=await Audio.Sound.createAsync({uri:src},{shouldPlay:true},st=>{if(!st.isLoaded)return;setPlaying(st.isPlaying);if(!(typeof window!=='undefined'&&window.__kzAnim))setPos([st.positionMillis,st.durationMillis||0]);
         if(st.durationMillis&&!cr.current?.dur)set(p=>({tracks:p.tracks.map(x=>x.id===t.id?{...x,dur:st.durationMillis}:x)}));
-        if(st.didJustFinish)nx.current(true)});snd.current=sound}catch(e){setPlaying(false)}},[stop]);
+        if(st.didJustFinish){doneRef.current(t.id);nx.current(true)}});snd.current=sound}catch(e){setPlaying(false)}},[stop]);
   // clock for tracks without a file
   const simOn=!!cur&&!fileUri(cur);
-  useEffect(()=>{if(!simOn||!playing)return;const i=setInterval(()=>{const [p,d]=pr.current;const np=p+250;if(np>=d){setPos([d,d]);setPlaying(false);nx.current(true)}else setPos([np,d])},250);return()=>clearInterval(i)},[simOn,playing,cur?.id]);
+  useEffect(()=>{if(!simOn||!playing)return;const i=setInterval(()=>{const [p,d]=pr.current;const np=p+250;if(np>=d){setPos([d,d]);setPlaying(false);doneRef.current(cr.current&&cr.current.id);nx.current(true)}else if(!(typeof window!=='undefined'&&window.__kzAnim))setPos([np,d])},250);return()=>clearInterval(i)},[simOn,playing,cur?.id]);
   const toggle=useCallback(async()=>{if(!cr.current)return;
     if(!snd.current){const [p,d]=pr.current;if(!pl.current&&p>=d&&d>0)setPos([0,d]);setPlaying(x=>!x);return}
     try{pl.current?await snd.current.pauseAsync():await snd.current.playAsync()}catch(e){}},[]);
@@ -43,11 +43,11 @@ export function PlayerProvider({children}){
   const close=useCallback(async()=>{await stop();setCur(null);cr.current=null;setFs(false);setPos([0,0])},[stop]);
   // listening seconds are counted in a ref and written to the store rarely (a write re-renders everything)
   const secs=useRef({id:null,n:0});
-  const flushSecs=useCallback(()=>{const {id,n}=secs.current;if(!id||!n)return;secs.current={id,n:0};set(p=>({tracks:p.tracks.map(x=>x.id===id?{...x,sec:(x.sec||0)+n}:x)}))},[]);
+  const flushSecs=useCallback(()=>{const {id,n}=secs.current;if(!id||!n)return;secs.current={id,n:0};const dn=new Date();const dk=dn.getFullYear()+'-'+String(dn.getMonth()+1).padStart(2,'0')+'-'+String(dn.getDate()).padStart(2,'0'),hr=dn.getHours();set(p=>{const m=p.mstat||{days:{},hours:{}};return {tracks:p.tracks.map(x=>x.id===id?{...x,sec:(x.sec||0)+n}:x),mstat:{days:{...m.days,[dk]:(m.days[dk]||0)+n},hours:{...m.hours,[hr]:(m.hours[hr]||0)+n}}}})},[]);
   useEffect(()=>{if(!playing||!cur)return;secs.current.id!==cur.id&&(flushSecs(),secs.current={id:cur.id,n:0});
     const i=setInterval(()=>{secs.current.n++},1000);const f=setInterval(flushSecs,30000);return()=>{clearInterval(i);clearInterval(f);flushSecs()}},[playing,cur?.id]);
   // keep the current track object fresh (title/lyrics/theme edits)
   const live=cur&&s.tracks.find(t=>t.id===cur.id);
-  const nextFn=useCallback(()=>next(false),[next]);
-  const api=useMemo(()=>({cur:live||null,playing,play,toggle,seek,prev,next:nextFn,stop,close,hist,fs,setFs,sheet,setSheet}),[live,playing,play,toggle,seek,prev,nextFn,stop,close,hist,fs,sheet]);
-  return <Ctx.Provider value={api}><PosCtx.Provider value={pos}>{children}</PosCtx.Provider></Ctx.Provider>}
+  const nextFn=useCallback(()=>{const c=cr.current,[p,d]=pr.current;if(c&&d&&p/d<0.8)set(q=>({tracks:q.tracks.map(x=>x.id===c.id?{...x,skips:(x.skips||0)+1}:x)}));next(false)},[next]);
+  const api=useMemo(()=>({cur:live||null,playing,play,toggle,seek,prev,next:nextFn,stop,close,hist,setFs,sheet,setSheet}),[live,playing,play,toggle,seek,prev,nextFn,stop,close,hist,sheet]);
+  return <Ctx.Provider value={api}><FsCtx.Provider value={fs}><PosCtx.Provider value={pos}>{children}</PosCtx.Provider></FsCtx.Provider></Ctx.Provider>}

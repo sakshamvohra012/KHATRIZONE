@@ -10,7 +10,7 @@ function vivid(r,g,b){const mx=Math.max(r,g,b),mn=Math.min(r,g,b);let h=0;const 
   const s=0.72,l=0.58;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,9-k(n),1));
   const x=v=>Math.round(v*255).toString(16).padStart(2,'0');return '#'+x(f(0))+x(f(8))+x(f(4))}
 // demo-track colours (precomputed from the bundled artwork)
-export const DEMO_COL={t1:'#e98bb6',t2:'#e07aa8',t3:'#6fb8e0'};
+export const DEMO_COL={t1:'#e98bb6',t2:'#e07aa8',t3:'#6fb8e0',t4:'#35c98f'};
 const keyOf=t=>t&&(t.photoFid||t.photo||t.id);
 export const tinyOf=t=>{const k=keyOf(t);return k?tiny[k]||null:null};
 export const artColor=t=>{if(!t)return null;if(t.theme)return t.theme;const k=keyOf(t);if(cache[k])return cache[k];if(!(t.photoFid||t.photo)&&DEMO_COL[t.id])return DEMO_COL[t.id];return null};
