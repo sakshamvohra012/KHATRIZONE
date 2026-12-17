@@ -89,8 +89,8 @@ export function MusicView({sub}){
   const play=t=>P.play(t,true);
   const trow=({t,sub,mk})=>{const kp=false;const on=P.cur&&P.cur.id===t.id;return <View key={mk||t.id} style={{height:T.apple?80:T.kz?66:T.ios?58:PH,backgroundColor:kp?(pbg()):T.row,borderBottomWidth:T.apple?StyleSheet.hairlineWidth:0,borderBottomColor:T.line,marginHorizontal:T.apple?-16:kp?0:T.kz?-20:0,borderWidth:T.ios?0:1,borderColor:on?T.accent:T.line,borderRadius:kp?10:T.ios?T.rr:16,paddingHorizontal:T.apple?16:kp?14:T.kz?20:T.ios?10:8,marginBottom:kp?8:T.kz?0:T.ios&&T.lay==='full'?1:8,flexDirection:'row',alignItems:'center'}}>
       <Pressable onPress={()=>play(t)} style={{flex:1,height:'100%',flexDirection:'row',alignItems:'center'}}>
-      <Cover c={t.c} t={t} size={T.apple?60:T.kz?52:T.ios?40:30}/>
-      <View style={{flex:1,marginLeft:T.kz?12:10}}><Text numberOfLines={1} style={[{color:T.kz?(T.light?'#000':'#fff'):on?T.accent:T.tx,fontWeight:'800',fontSize:T.apple?18:T.kz?16:T.ios?16:12,lineHeight:T.apple?24:T.kz?20:T.ios?20:14},glow]}>{t.title}</Text><Text numberOfLines={1} style={{color:T.kz?T.hi:T.mu,fontSize:T.apple?15:T.kz?13:T.ios?13:9,lineHeight:T.apple?20:T.kz?17:T.ios?17:11}}>{t.artist}{t.dur?' · '+fmt(t.dur):''}</Text></View>
+      <View style={{position:'relative'}}><Cover c={t.c} t={t} size={T.apple?60:T.kz?52:T.ios?40:30}/>{on?<View pointerEvents="none" style={{position:'absolute',left:0,top:0,right:0,bottom:0,borderRadius:T.kz?10:8,backgroundColor:'rgba(0,0,0,.5)',alignItems:'center',justifyContent:'center'}}><div style={{display:'flex',alignItems:'flex-end',gap:3,height:18}}>{[0,1,2].map(i=><div key={i} style={{width:3.5,height:18,borderRadius:2,background:'#fff',transformOrigin:'bottom',transform:'scaleY(.35)',animation:'kzeq '+(.7+i*.18)+'s ease-in-out '+(i*.12)+'s infinite',animationPlayState:P.playing?'running':'paused'}}/>)}</div></View>:null}</View>
+      <View style={{flex:1,marginLeft:T.kz?12:10}}><Text numberOfLines={1} style={[{color:T.kz?(on?T.hi:(T.light?'#000':'#fff')):on?T.accent:T.tx,fontWeight:'800',fontSize:T.apple?18:T.kz?16:T.ios?16:12,lineHeight:T.apple?24:T.kz?20:T.ios?20:14},glow]}>{t.title}</Text><Text numberOfLines={1} style={{color:T.kz?T.hi:T.mu,fontSize:T.apple?15:T.kz?13:T.ios?13:9,lineHeight:T.apple?20:T.kz?17:T.ios?17:11}}>{t.artist}{t.dur?' · '+fmt(t.dur):''}</Text></View>
       </Pressable>
       <Pressable onPress={e=>{e&&e.stopPropagation&&e.stopPropagation();P.setSheet(t.id)}} style={T.kz?{marginRight:-20,width:60,height:'100%',alignItems:'center',justifyContent:'center'}:{marginRight:0,width:28,height:28,borderRadius:14,borderWidth:T.ios?0:1,borderColor:T.line,backgroundColor:T.ios?'transparent':T.pill,alignItems:'center',justifyContent:'center'}}>{({pressed})=><View style={{width:34,height:34,borderRadius:17,alignItems:'center',justifyContent:'center',backgroundColor:pressed?'rgba(128,128,128,.35)':'transparent'}}><Feather name="more-horizontal" size={T.ios?18:14} color={T.mu}/></View>}</Pressable></View>};
   const body=(()=>{
@@ -125,6 +125,26 @@ function TrackForm({onSave,close}){const cols=[['#d0176b','#3a0d5a'],['#2a8ae0',
     for(let k=0;k<fl.length;k++){const f=fl[k];const kf=f?await keepFile(f.uri,f.name):{};const title=(fl.length>1||!t.trim())&&f?f.name.replace(/\.[^.]+$/,''):t.trim();if(!title)continue;
       onSave({id:uid(),title,artist,kind,producers:cp.filter(Boolean),lyrics:ly.trim()||'',photoFid:photoK.fid||null,photo:photoK.fid?null:photo,c:cols[Math.floor(Math.random()*4)],plays:0,sec:0,...kf})}
     setFiles([]);setT('');setSg(['']);setCp(['']);setPhoto(null);close()};
+  if(T.kz){const g={backgroundColor:pbg(1),borderRadius:14,overflow:'hidden',marginBottom:16};
+    const ip={borderWidth:0,backgroundColor:'transparent',borderRadius:0,paddingVertical:14,paddingHorizontal:16,fontSize:17,fontWeight:'500',color:T.tx,textTransform:'none',textAlign:'left',marginBottom:0};
+    const ln=<View style={{height:StyleSheet.hairlineWidth,backgroundColor:T.lineHi,marginLeft:16}}/>;
+    const lk=(l,v,f)=><Pressable onPress={f} style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingVertical:14,paddingHorizontal:16}}><Text style={{color:T.tx,fontSize:17,fontWeight:'500',textTransform:'none'}}>{l}</Text><Text style={{color:v?T.hi:'#8e8e93',fontSize:17,fontWeight:'500',textTransform:'none'}}>{v||'Choose'}</Text></Pressable>;
+    const ad=(l,f)=><Pressable onPress={f} style={{paddingVertical:14,paddingHorizontal:16}}><Text style={{color:T.hi,fontSize:17,fontWeight:'600',textTransform:'none'}}>{l}</Text></Pressable>;
+    const cap=x=><Text style={{color:'#8e8e93',fontSize:13,fontWeight:'500',textTransform:'none',marginLeft:16,marginBottom:6}}>{x}</Text>;
+    return <View>
+      <SaveRow onCancel={close} onSave={save} saveLabel="Add"/><View style={{height:10}}/>
+      <View style={g}>{lk('Audio',files.length?(files.length===1?'1 file':files.length+' files'):'',pick)}{ln}{lk('Cover photo',photo?'Added':'',pickP)}</View>
+      {cap('Song')}
+      <View style={g}><TextInput placeholder="Song name" placeholderTextColor="#77777c" value={t} onChangeText={setT} style={ip}/>
+        {sg.map((v,i)=><View key={i}>{ln}<TextInput placeholder={sg.length>1?'Singer '+(i+1):'Singer'} placeholderTextColor="#77777c" value={v} onChangeText={x=>setAt(sg,setSg,i,x)} style={ip}/></View>)}
+        {ln}{ad('Add singer',()=>setSg([...sg,'']))}</View>
+      {cap('Type')}
+      <View style={{marginBottom:16,marginTop:-8}}><QChips items={[['single','Single'],['ep','Part of EP'],['album','Part of Album']]} on={kind} onPress={setKind}/></View>
+      {cap('Composer / Producer')}
+      <View style={g}>{cp.map((v,i)=><View key={i}>{i?ln:null}<TextInput placeholder={cp.length>1?'Name '+(i+1):'Name'} placeholderTextColor="#77777c" value={v} onChangeText={x=>setAt(cp,setCp,i,x)} style={ip}/></View>)}{ln}{ad('Add another',()=>setCp([...cp,'']))}</View>
+      {cap('Lyrics')}
+      <View style={g}><TextInput multiline placeholder="Optional" placeholderTextColor="#77777c" value={ly} onChangeText={setLy} style={[ip,{minHeight:110,textAlignVertical:'top'}]}/></View>
+    </View>}
   return <View>
     {T.kz?null:<Text style={[{color:T.tx,fontWeight:'800',fontSize:18,textAlign:'center',marginBottom:10},glow]}>ADD MUSIC</Text>}
     <Btn icon="music" label={files.length?files.length+' file(s) chosen':'Choose audio files'} onPress={pick}/>
