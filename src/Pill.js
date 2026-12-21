@@ -2,7 +2,7 @@ import React,{useRef,useState,useCallback,useImperativeHandle,forwardRef,useCont
 const Depth=createContext(0);
 import {View,Text,Pressable,StyleSheet} from 'react-native';
 import Animated,{useSharedValue,useAnimatedStyle,withTiming,Easing,runOnUI,interpolate,interpolateColor,Extrapolation} from 'react-native-reanimated';
-import {T,glow,dyn,PH,iosMerge} from './theme';
+import {T,glow,dyn,PH,iosMerge,pbd} from './theme';
 import {tick} from './haptic';
 import {Feather} from '@expo/vector-icons';
 import {SheetPortal} from './PillSheet';
@@ -45,7 +45,7 @@ export const Pill=forwardRef(function Pill({label,children,style,small,headNode,
   </View></Depth.Provider>;
   if(sheetMode)return <Depth.Provider value={depth+1}><View style={[style,bleed&&{marginHorizontal:-16},T.kz&&{marginTop:0,marginBottom:0}]}>
     <Animated.View style={[st.head,head,chip&&{borderRadius:16},top&&{paddingHorizontal:nobleed?22:16},T.tglow&&{overflow:'visible'}]}>
-      {headNode?headNode({toggle,on,held:on||mt,hold:on||mt2}):<Pressable onPress={toggle} style={({pressed})=>[st.hp,pressed&&{opacity:.78}]} android_ripple={null}><Text dataSet={{kzh:1}} style={[st.t,glow]}>{label}</Text>{T.kz?null:<Feather name="chevron-right" size={18} color={T.mu}/>}</Pressable>}
+      {headNode?headNode({toggle,on,held:on||mt,hold:on||mt2}):<Pressable onPress={toggle} style={({pressed})=>[st.hp,T.kz&&{...pbd(),borderRadius:12,paddingHorizontal:14,minHeight:44,justifyContent:'flex-start',marginHorizontal:0},pressed&&{opacity:.78}]} android_ripple={null}><Text dataSet={T.kz?undefined:{kzh:1}} style={[st.t,glow,T.kz&&{textAlign:'left',textTransform:'none',fontSize:15,fontWeight:'700',letterSpacing:0,flex:1}]}>{label}</Text>{T.kz?null:<Feather name="chevron-right" size={18} color={T.mu}/>}</Pressable>}
     </Animated.View>
     {on?<SheetPortal title={label||''} onClose={()=>go(0)}><Depth.Provider value={depth+1}>{typeof children==='function'?children({close:()=>go(0)}):children}</Depth.Provider></SheetPortal>:null}
     <KzLine/>

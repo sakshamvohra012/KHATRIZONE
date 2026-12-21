@@ -1,6 +1,7 @@
 // iOS look: a top-level pill opens its content in a bottom sheet instead of collapsing inline.
 import React,{useState,useEffect,useRef} from 'react';
 import {View,Text,Pressable,ScrollView,useWindowDimensions} from 'react-native';
+import {createPortal} from 'react-dom';
 import Animated,{useSharedValue,useAnimatedStyle,withTiming,Easing,runOnJS} from 'react-native-reanimated';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {T} from './theme';
@@ -29,7 +30,7 @@ export function PillSheetHost(){
   useEffect(()=>{if(open&&T.kz)kzPopFixSoon()},[open,st.title]);
   useEffect(()=>{const f=e=>{try{if(e.target.closest&&e.target.closest('[data-kzpop="sheet"]'))dirty=true}catch(x){}};document.addEventListener('input',f,true);return()=>document.removeEventListener('input',f,true)},[]);
   if(!mnt)return null;const cur=last.current;const hardClose=()=>{cur.close&&cur.close()};const close=()=>{if(dirty){kzConfirm({title:'Discard changes?',msg:'Your changes will be lost if you leave without saving',ok:'Discard',cancel:'Keep editing',onOk:hardClose});return false}hardClose();return true};closeRef.current=close;
-  return <View style={{position:'absolute',left:0,right:0,top:0,bottom:0,zIndex:50,justifyContent:'flex-end'}}>
+  const _sh=<View style={{position:'absolute',left:0,right:0,top:0,bottom:0,zIndex:200,justifyContent:'flex-end'}}>
     <Animated.View style={[{position:'absolute',left:0,right:0,top:0,bottom:0,backgroundColor:'#000'},bd]}><Pressable style={{flex:1}} onPress={close}/></Animated.View>
     <Animated.View dataSet={T.kz?{kzpop:'sheet'}:undefined} style={[{backgroundColor:T.kz?T.sheet:'#1c1c1e',borderTopLeftRadius:28,borderTopRightRadius:28,maxHeight:H*0.92,paddingBottom:ins.bottom+8},pn]}>
       <View style={{alignItems:'center',paddingTop:9}}><View style={{width:36,height:5,borderRadius:3,backgroundColor:'rgba(128,128,128,.45)'}}/></View>
@@ -37,4 +38,5 @@ export function PillSheetHost(){
         <View style={{height:30,alignItems:'flex-end',justifyContent:'center'}}><Pressable onPress={()=>{if(saver)saver.fn();else hardClose()}} hitSlop={10}><Text style={{color:T.hi,fontSize:17,fontWeight:'700',letterSpacing:0,textTransform:'none'}}>{saver?saver.label:'Done'}</Text></Pressable></View>
         <Text numberOfLines={1} style={{color:T.tx,fontSize:30,fontWeight:'800',letterSpacing:-.5,marginTop:2,textTransform:'none'}}>{(cur.title||'').replace(/^\+\s*/,'')}</Text></View>}
       <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{padding:16,paddingTop:4,paddingBottom:30}}>{cur.el}</ScrollView>
-    </Animated.View></View>}
+    </Animated.View></View>;
+  return typeof document!=='undefined'?createPortal(<div style={{position:'fixed',left:0,right:0,top:0,bottom:0,zIndex:200,pointerEvents:'none'}}><div style={{position:'absolute',left:0,right:0,top:0,bottom:0,pointerEvents:'auto'}}>{_sh}</div></div>,document.body):_sh}

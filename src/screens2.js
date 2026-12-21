@@ -18,6 +18,7 @@ import * as FS from 'expo-file-system';
 import {Image} from 'react-native';
 import {T,glow,hex2,hsl2hex,hex2rgb,rgb2hsl,PH,pbg} from './theme';
 import {FL,BF,QChips,SaveRow} from './forms';
+import {TrackForm} from './TrackForm';
 import {BackupView} from './backup';
 import {CoverArt,PosterSlice} from './CoverArt';
 import {fmt,onAcc,songHex} from './FullPlayer';
@@ -116,49 +117,7 @@ export function MusicView({sub}){
     <Sec>Top songs</Sec>{top.map((t,i)=><View key={t.id} style={{flexDirection:'row',alignItems:'center',paddingVertical:6}}><Cover c={t.c} size={28} t={t}/><View style={{flex:1,marginLeft:10}}><Text style={[{color:T.tx,fontWeight:'800',fontSize:11,textTransform:'uppercase'},glow]}>{i+1}. {t.title}</Text><Cap>{t.artist} · {dur(t.sec)} listened</Cap></View><Text style={[{color:T.tx,fontWeight:'800',fontSize:10},glow]}>{t.plays} PLAYS</Text></View>)}</Card>;
   })();
   return body}
-function TrackForm({onSave,close}){const cols=[['#d0176b','#3a0d5a'],['#2a8ae0','#0b2f6b'],['#f08a2c','#a2234a'],['#2fbf71','#0b4f3a']];
-  const [files,setFiles]=useState([]);const [t,setT]=useState('');const [sg,setSg]=useState(['']);const [kind,setKind]=useState('single');const [cp,setCp]=useState(['']);const [photo,setPhoto]=useState(null);const [ly,setLy]=useState('');
-  const pick=async()=>{try{const r=await DocumentPicker.getDocumentAsync({type:'audio/*',multiple:true,copyToCacheDirectory:true});if(r.canceled)return;setFiles(r.assets);if(!t&&r.assets.length===1)setT(r.assets[0].name.replace(/\.[^.]+$/,''))}catch(e){}};
-  const pickP=async()=>{try{const r=await DocumentPicker.getDocumentAsync({type:'image/*',copyToCacheDirectory:true});if(!r.canceled)setPhoto(r.assets[0].uri)}catch(e){}};
-  const setAt=(arr,set,i,v)=>set(arr.map((x,j)=>j===i?v:x));
-  const save=async()=>{const photoK=photo?await keepFile(photo,'cover.jpg'):{};const fl=files.length?files:[null];const artist=sg.filter(Boolean).join(', ')||'Unknown';
-    for(let k=0;k<fl.length;k++){const f=fl[k];const kf=f?await keepFile(f.uri,f.name):{};const title=(fl.length>1||!t.trim())&&f?f.name.replace(/\.[^.]+$/,''):t.trim();if(!title)continue;
-      onSave({id:uid(),title,artist,kind,producers:cp.filter(Boolean),lyrics:ly.trim()||'',photoFid:photoK.fid||null,photo:photoK.fid?null:photo,c:cols[Math.floor(Math.random()*4)],plays:0,sec:0,...kf})}
-    setFiles([]);setT('');setSg(['']);setCp(['']);setPhoto(null);close()};
-  if(T.kz){const g={backgroundColor:pbg(1),borderRadius:14,overflow:'hidden',marginBottom:16};
-    const ip={borderWidth:0,backgroundColor:'transparent',borderRadius:0,paddingVertical:14,paddingHorizontal:16,fontSize:17,fontWeight:'500',color:T.tx,textTransform:'none',textAlign:'left',marginBottom:0};
-    const ln=<View style={{height:StyleSheet.hairlineWidth,backgroundColor:T.lineHi,marginLeft:16}}/>;
-    const lk=(l,v,f)=><Pressable onPress={f} style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingVertical:14,paddingHorizontal:16}}><Text style={{color:T.tx,fontSize:17,fontWeight:'500',textTransform:'none'}}>{l}</Text><Text style={{color:v?T.hi:'#8e8e93',fontSize:17,fontWeight:'500',textTransform:'none'}}>{v||'Choose'}</Text></Pressable>;
-    const ad=(l,f)=><Pressable onPress={f} style={{paddingVertical:14,paddingHorizontal:16}}><Text style={{color:T.hi,fontSize:17,fontWeight:'600',textTransform:'none'}}>{l}</Text></Pressable>;
-    const cap=x=><Text style={{color:'#8e8e93',fontSize:13,fontWeight:'500',textTransform:'none',marginLeft:16,marginBottom:6}}>{x}</Text>;
-    return <View>
-      <SaveRow onCancel={close} onSave={save} saveLabel="Add"/><View style={{height:10}}/>
-      <View style={g}>{lk('Audio',files.length?(files.length===1?'1 file':files.length+' files'):'',pick)}{ln}{lk('Cover photo',photo?'Added':'',pickP)}</View>
-      {cap('Song')}
-      <View style={g}><TextInput placeholder="Song name" placeholderTextColor="#77777c" value={t} onChangeText={setT} style={ip}/>
-        {sg.map((v,i)=><View key={i}>{ln}<TextInput placeholder={sg.length>1?'Singer '+(i+1):'Singer'} placeholderTextColor="#77777c" value={v} onChangeText={x=>setAt(sg,setSg,i,x)} style={ip}/></View>)}
-        {ln}{ad('Add singer',()=>setSg([...sg,'']))}</View>
-      {cap('Type')}
-      <View style={{marginBottom:16,marginTop:-8}}><QChips items={[['single','Single'],['ep','Part of EP'],['album','Part of Album']]} on={kind} onPress={setKind}/></View>
-      {cap('Composer / Producer')}
-      <View style={g}>{cp.map((v,i)=><View key={i}>{i?ln:null}<TextInput placeholder={cp.length>1?'Name '+(i+1):'Name'} placeholderTextColor="#77777c" value={v} onChangeText={x=>setAt(cp,setCp,i,x)} style={ip}/></View>)}{ln}{ad('Add another',()=>setCp([...cp,'']))}</View>
-      {cap('Lyrics')}
-      <View style={g}><TextInput multiline placeholder="Optional" placeholderTextColor="#77777c" value={ly} onChangeText={setLy} style={[ip,{minHeight:110,textAlignVertical:'top'}]}/></View>
-    </View>}
-  return <View>
-    {T.kz?null:<Text style={[{color:T.tx,fontWeight:'800',fontSize:18,textAlign:'center',marginBottom:10},glow]}>ADD MUSIC</Text>}
-    <Btn icon="music" label={files.length?files.length+' file(s) chosen':'Choose audio files'} onPress={pick}/>
-    <View style={{height:8}}/><BF placeholder="Song name" value={t} onChangeText={setT}/>
-    {sg.map((v,i)=><View key={i} style={{marginTop:8}}><BF placeholder={'Singer '+(i+1)} value={v} onChangeText={x=>setAt(sg,setSg,i,x)}/></View>)}
-    <View style={{alignItems:'center',marginTop:10}}><Btn small label="+ Add another singer" onPress={()=>setSg([...sg,''])}/></View>
-    <View style={{alignItems:'center',marginTop:14}}><View style={{width:70,height:70,borderRadius:16,backgroundColor:T.pill,borderWidth:1,borderColor:T.lineHi,alignItems:'center',justifyContent:'center'}}><Text style={{color:T.tx,fontSize:28}}>{photo?'✓':'♪'}</Text></View>
-      <View style={{marginTop:10,alignSelf:'stretch'}}><Btn label="Choose a photo" onPress={pickP}/></View></View>
-    <QChips items={[['single','Single'],['ep','Part of EP'],['album','Part of Album']]} on={kind} onPress={setKind}/>
-    {cp.map((v,i)=><View key={i} style={{marginTop:8}}><BF placeholder={'Composer / Producer '+(i+1)} value={v} onChangeText={x=>setAt(cp,setCp,i,x)}/></View>)}
-    <View style={{alignItems:'center',marginTop:10}}><Btn small label="+ Add another composer / producer" onPress={()=>setCp([...cp,''])}/></View>
-    <View style={{marginTop:10}}><Field multiline placeholder="Lyrics (optional)" value={ly} onChangeText={setLy} style={{minHeight:90,textAlign:'left',textAlignVertical:'top'}}/></View>
-    <View style={{marginTop:14}}><Btn label="Add to library" onPress={save}/></View><View style={{marginTop:8}}><Btn label="Close" onPress={close}/></View></View>}
-export function MiniPlayer(){const P=usePlayer();const {width:WW,height:HH}=useWindowDimensions();const [p,d]=usePos();useArtColor(P&&P.cur,P&&P.cur?songUri(P.cur):null);if(!P||!P.cur)return null;const sh=T.kz?songHex(P.cur):null;const sc=sh?'#fff':null;const dbg=sh?(()=>{const [r,g,b]=hex2rgb(sh);return 'rgb('+Math.round(r*.25)+','+Math.round(g*.25)+','+Math.round(b*.25)+')'})():null;const mtx=sc||T.tx,mmu=sc?'rgba(255,255,255,.65)':T.mu;const mopen=e=>{try{const el=e&&e.currentTarget;const r=el.getBoundingClientRect();const c=el.firstElementChild.getBoundingClientRect();window.__kzMini={top:r.top,x:c.left,w:c.width}}catch(x){}if(window.__kzOpen)window.__kzOpen();else P.setFs(true)};const t=P.cur;const f=d?Math.min(1,p/d):0;
+export function MiniPlayer(){const P=usePlayer();const {s:S0}=useStore();const {width:WW,height:HH}=useWindowDimensions();const [p,d]=usePos();useArtColor(P&&P.cur,P&&P.cur?songUri(P.cur):null);if(!P||!P.cur)return null;const sh=T.kz?songHex(P.cur):null;const sc=sh?'#fff':null;const dbg=sh?(()=>{const [r,g,b]=hex2rgb(sh);return 'rgb('+Math.round(r*.25)+','+Math.round(g*.25)+','+Math.round(b*.25)+')'})():null;const mtx=sc||T.tx,mmu=sc?'rgba(255,255,255,.65)':T.mu;const mopen=e=>{try{const el=e&&e.currentTarget;const r=el.getBoundingClientRect();const c=el.firstElementChild.getBoundingClientRect();window.__kzMini={top:r.top,x:c.left,w:c.width}}catch(x){}if(window.__kzOpen)window.__kzOpen();else P.setFs(true)};const t=P.cur;const f=d?Math.min(1,p/d):0;
   if(T.ios)return <Pressable dataSet={{kzmini:1}} onPress={mopen} style={T.kz?{backgroundColor:'#000',flexDirection:'row',alignItems:'center',height:64,marginHorizontal:0,marginBottom:0,borderTopLeftRadius:18,borderTopRightRadius:18,overflow:'hidden',paddingLeft:18,willChange:'transform',transform:'translateZ(0)',backfaceVisibility:'hidden'}:{backgroundColor:T.apple?'rgba(30,30,32,.96)':'rgba(44,44,46,.97)',flexDirection:'row',alignItems:'center',height:64,marginHorizontal:T.apple?12:10,marginBottom:6,borderRadius:T.apple?32:14,overflow:'hidden',paddingLeft:T.apple?10:8}}>
     {T.kz?<PosterSlice t={t} W={WW} H={HH}/>:null}
     <View style={{borderRadius:T.kz?9:8,overflow:'hidden'}}><CoverArt t={t} size={T.kz?42:48} radius={0}/></View>
@@ -166,7 +125,7 @@ export function MiniPlayer(){const P=usePlayer();const {width:WW,height:HH}=useW
       <Text numberOfLines={1} style={{color:mmu,fontSize:12,marginTop:2}}>{t.artist} · {fmt(p)} / {fmt(d)}</Text></View>
     <Pressable onPress={P.toggle} hitSlop={8} style={{width:44,height:44,alignItems:'center',justifyContent:'center'}}><MaterialCommunityIcons name={P.playing?'pause':'play'} size={30} color={mtx}/></Pressable>
     <Pressable onPress={T.apple||T.kz?P.next:P.close} hitSlop={8} style={{width:T.apple||T.kz?44:36,height:44,alignItems:'center',justifyContent:'center',marginRight:T.apple||T.kz?10:4}}>{T.apple||T.kz?<MaterialCommunityIcons name="skip-next" size={30} color={mtx}/>:<Feather name="x" size={18} color={T.mu}/>}</Pressable>
-    <View style={{display:T.kz?'none':'flex',position:'absolute',left:T.kz?0:T.apple?30:10,right:T.kz?0:T.apple?30:10,bottom:T.apple?3:0,height:2,backgroundColor:'rgba(255,255,255,.12)'}}><View style={{height:2,width:(f*100)+'%',backgroundColor:T.accent}}/></View></Pressable>;
+    {T.kz?<View pointerEvents="none" style={{position:'absolute',left:0,right:0,bottom:2,height:1,backgroundColor:/^#[0-9a-f]{6}$/i.test(S0.look.accent)?S0.look.accent+'59':'rgba(0,0,0,.35)'}}/>:null}<View style={{position:'absolute',left:T.kz?0:T.apple?30:10,right:T.kz?0:T.apple?30:10,bottom:T.apple?(T.kz?0:3):0,height:2,backgroundColor:T.kz?'rgba(255,255,255,.18)':'rgba(255,255,255,.12)'}}><View style={{height:2,width:(f*100)+'%',backgroundColor:T.kz?(sh||T.hi):T.accent}}/></View></Pressable>;
   return <Pressable dataSet={{kzmini:1}} style={{backgroundColor:'rgba(8,8,12,.97)',borderTopWidth:1,borderColor:T.lineHi,flexDirection:'row',alignItems:'center',height:72,overflow:'hidden'}}>
     <CoverArt t={t} size={72} radius={0}/>
     <View style={{flex:1,marginLeft:12,justifyContent:'center'}}><Text numberOfLines={1} style={[{color:T.accent,fontWeight:'800',fontSize:15,textTransform:'uppercase'},glow]}>{t.title}</Text>
@@ -220,7 +179,8 @@ export function SettingsView({sub}){
     </View>:null}
     {tab==='Colors'?<View>{L.mode==='plain'?<View style={{marginBottom:18}}>
       <Text style={{color:T.mu,fontWeight:'800',fontSize:10,letterSpacing:1.2,marginBottom:8}}>Accent (logo, text & icons)</Text>
-      <View style={{flexDirection:'row',flexWrap:'wrap',gap:11}}>{['auto','#ffffff','#000000','#ff453a','#ff9f0a','#ffd60a','#30d158','#0a84ff','#bf5af2','#ff375f'].map(c=>{const cur=(L.pacc||'auto')===c;return <Pressable key={c} onPress={()=>setL({pacc:c})} style={{width:34,height:34,borderRadius:17,backgroundColor:c==='auto'?T.hi:c,alignItems:'center',justifyContent:'center',borderWidth:cur?3:1,borderColor:cur?'#7d7f85':'rgba(128,128,128,.4)'}}>{c==='auto'?<Text style={{color:T.onhi,fontSize:8,fontWeight:'800'}}>AUTO</Text>:null}</Pressable>})}</View>
+      <View style={{flexDirection:'row',flexWrap:'wrap',gap:11}}>{['auto','#ffffff','#000000','#ff453a','#ff9f0a','#ffd60a','#30d158','#0a84ff','#bf5af2','#ff375f'].map(c=>{const cur=(L.pacc||'auto')===c;return <Pressable key={c} onPress={()=>setL({pacc:c,hi:'auto'})} style={{width:34,height:34,borderRadius:17,backgroundColor:c==='auto'?T.hi:c,alignItems:'center',justifyContent:'center',borderWidth:cur?3:1,borderColor:cur?'#7d7f85':'rgba(128,128,128,.4)'}}>{c==='auto'?<Text style={{color:T.onhi,fontSize:8,fontWeight:'800'}}>AUTO</Text>:null}</Pressable>})}</View>
+      <PaccCode L={L} setL={setL}/>
       <Cap style={{marginTop:8}}>Auto picks white on dark backgrounds and black on light ones – Pick any color to change it – The picker below sets the background</Cap>
       <Text style={{color:T.mu,fontWeight:'800',fontSize:10,letterSpacing:1.2,marginTop:16,marginBottom:8}}>Auto fade · accent</Text><View style={{flexDirection:'row',gap:8}}>{[['Off',false],['On',true]].map(([n,v])=><Chip key={n} label={n} on={!!L.pfade===v} onPress={()=>setL({pfade:v})}/>)}</View>
       <Text style={{color:T.mu,fontWeight:'800',fontSize:10,letterSpacing:1.2,marginTop:16,marginBottom:8}}>Auto fade · background</Text><View style={{flexDirection:'row',gap:8}}>{[['Off',false],['On',true]].map(([n,v])=><Chip key={n} label={n} on={!!L.bfade===v} onPress={()=>setL({bfade:v})}/>)}</View></View>:null}
@@ -230,6 +190,7 @@ export function SettingsView({sub}){
       {L.ov!==false?<Row2 t="Overview box style"><Opts items={[['Normal (like pills)','normal'],['Light card','card']]} cur={L.ovs||'normal'} onPick={v=>setL({ovs:v})}/></Row2>:null}
       {L.ov!==false&&L.ovs==='card'?<Row2 t="Light card colour"><Opts items={[['White','white'],['Blue','blue'],['Green','green'],['Purple','purple'],['Orange','orange']]} cur={L.ovc||'white'} onPick={v=>setL({ovc:v})}/></Row2>:null}
       <Row2 t="Calendar box" d="Box behind the task pills"><OnOff cur={L.cb!==false} onPick={v=>setL({cb:v})}/></Row2>
+      <Row2 t="Task full screen" d="Layout of the screen that opens when you tap a task"><Opts items={[['Big timer','timer'],['Timeline','timeline'],['Poster','poster']]} cur={L.tfl||'timer'} onPick={v=>setL({tfl:v})}/></Row2>
       <Row2 t="Task & song bars"><Opts items={[['Pill','pill'],['Outline','outline'],['Plain','plain']]} cur={L.pl||'pill'} onPick={v=>setL({pl:v})}/></Row2>
       <Row2 t="Task status style"><Opts items={[['Big number','T'],['Badge',''],['Line','A'],['Tint','B'],['Dot','C'],['Time','D'],['Glow','E'],['Divider','F'],['Line+Tint','G'],['Title','H'],['Bar','I'],['Rail','J'],['Border','K'],['Right','L'],['Text','M'],['Dot+Text','N'],['Icon','O'],['Time left','P'],['Inline','Q'],['Mini tag','R']]} cur={L.tc===undefined?'T':L.tc} onPick={v=>setL({tc:v})}/></Row2>
     </View>:null}
@@ -291,4 +252,6 @@ function ColorPanel({L,setL,pick}){
       <View style={{flexDirection:'row',gap:8,marginTop:12}}><Btn small icon="shuffle" label="Random" onPress={()=>P(hsl2hex(Math.random()*360,65+Math.random()*30,45+Math.random()*15))}/><Btn small icon="bookmark" label="Save" onPress={()=>setL({saved:[...new Set([...L.saved,L.accent])]})}/></View>
       <Sec>Presets</Sec><View style={{flexDirection:'row',flexWrap:'wrap',gap:11}}>{PRESETS.map(c=><Pressable key={c} onPress={()=>P(c)} style={{width:32,height:32,borderRadius:16,backgroundColor:c,borderWidth:L.accent.toLowerCase()===c?2:0,borderColor:'#fff'}}/>)}</View></View>}</View>}
 const toC=(r,g,b)=>'#'+hex2(r)+hex2(g)+hex2(b);
+const PaccCode=({L,setL})=>{const cur=L.pacc&&L.pacc!=='auto'?L.pacc.toUpperCase():'';const [v,setV]=useState(cur);React.useEffect(()=>setV(cur),[cur]);
+  return <View style={{flexDirection:'row',alignItems:'center',gap:10,marginTop:12}}><View style={{width:36,height:36,borderRadius:18,backgroundColor:cur||T.hi,borderWidth:1,borderColor:'rgba(128,128,128,.5)'}}/><TextInput value={v} placeholder={cur||"Code  #FF5733"} placeholderTextColor={T.mu} autoCapitalize="characters" autoCorrect={false} spellCheck={false} maxLength={7} onFocus={()=>setV('')} onBlur={()=>{const c=String(v).replace('#','');if(c.length===3)setL({pacc:('#'+c.split('').map(x=>x+x).join('')).toLowerCase(),hi:'auto'});else if(c.length!==6)setV(cur)}} onChangeText={x=>{let c=String(x).replace(/[^0-9a-f]/gi,'').slice(0,6).toUpperCase();const o=c.length?'#'+c:'';setV(o);if(c.length===6)setL({pacc:o.toLowerCase(),hi:'auto'})}} style={[fld(),{flex:1,letterSpacing:1}]}/></View>};
 const fld=()=>({height:38,backgroundColor:T.input,borderWidth:1,borderColor:T.line,borderRadius:10,color:T.tx,textAlign:'center',fontWeight:'800',fontSize:14,marginTop:4});

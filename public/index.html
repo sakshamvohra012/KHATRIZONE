@@ -29,6 +29,7 @@ html.kz-ios.kz-tglow #root [data-kzg],html.kz-ios.kz-tglow #root [data-kztp]{box
 html.kz-ios.kz-tglow #root [dir=auto]{text-shadow:0 0 1.5px currentColor !important;text-shadow:0 0 1px currentColor,0 0 2.5px color-mix(in srgb,currentColor 38%,transparent) !important;overflow:visible !important}html.kz-ios.kz-tglow.kz-light #root [dir=auto]{text-shadow:0 0 1px color-mix(in srgb,currentColor 40%,transparent) !important}html.kz-inv #kz-logo,html.kz-inv #intro img{filter:invert(1) brightness(.3) contrast(1.3)}html.kz-wht #kz-logo,html.kz-wht #intro img{filter:brightness(1.7)}html.kz-new body,html.kz-new #root{background:transparent !important}
 html.kz-new #root::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--kz-glow,#132042);-webkit-mask:var(--kz-mask) 0 0/100% 100% no-repeat;mask:var(--kz-mask) 0 0/100% 100% no-repeat}
 @keyframes kzcal{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes kztd{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
 html.kz-new input,html.kz-new textarea{text-transform:none !important}
 html.kz-new [data-ul]{position:relative !important}
 html.kz-new [data-ul]::after{content:'';position:absolute;left:-30px;right:-30px;bottom:-10px;height:2px;background:linear-gradient(90deg,transparent,var(--kz-hi,#fff),transparent)}
@@ -103,14 +104,20 @@ html.kz-pre #intro.leaving::after{opacity:0}
 @keyframes kzpulse{0%,100%{box-shadow:0 0 5px 0 var(--pc),0 0 0 0 transparent;opacity:1}50%{box-shadow:0 0 9px 1px var(--pc),0 0 0 4px transparent;opacity:.55}}
 /* iOS-style press + change animations */
 #root [tabindex="0"]{transition:transform .38s cubic-bezier(.2,.9,.3,1.3),opacity .25s ease,background-color .35s ease,border-color .35s ease;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-#root [tabindex="0"]:active{transform:scale(.965);opacity:.82;transition-duration:.12s,.12s,.35s,.35s}
+#root [tabindex="0"]:not([data-kztmini]):not([data-kzmini]):active{transform:scale(.965);opacity:.82;transition-duration:.12s,.12s,.35s,.35s}
 [data-kztp]{transition:transform .42s cubic-bezier(.2,.9,.3,1.3)}
-[data-kztp]:has(> * > [tabindex="0"]:active){transform:scale(.968);transition-duration:.12s}
+[data-kztp]:has(> * > [tabindex="0"]:active):not(:has([data-kzdots]:active)){transform:scale(.968);transition-duration:.12s}
 #root [data-kztp] > * > [tabindex="0"]:active{transform:none;opacity:1}
 #root [data-kzcal] [tabindex="0"]:active{transform:none !important;opacity:1 !important}
 #root [dir=auto]{transition:color .35s ease}
 @keyframes kzrise{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
 .kz-rise{animation:kzrise .42s cubic-bezier(.2,.9,.3,1.1) both}
+@keyframes kzslr{from{transform:translateX(100%)}to{transform:none}}@keyframes kzsll{from{transform:translateX(-100%)}to{transform:none}}
+@keyframes kzbarfade{from{opacity:1}60%{opacity:0}to{opacity:0}}
+@keyframes kzbarup{from{transform:none}to{transform:translateY(-72px)}}
+@keyframes kztfout{from{transform:none;clip-path:inset(-90px 0 0 0)}to{transform:translateY(var(--kzbt,100vh));clip-path:inset(-90px 0 100% 0)}}
+@keyframes kztfin{from{transform:translateY(var(--kzbt,70vh));clip-path:inset(-90px 0 100% 0)}to{transform:none;clip-path:inset(-90px 0 0 0)}}
+@keyframes kzmenuout{from{opacity:1;transform:none}to{opacity:0;transform:scale(.4,.3)}}
 @keyframes kzmenu{from{opacity:0;transform:scale(.4,.3)}to{opacity:1;transform:none}}
 html.kz-nc .kz-pop,html.kz-nc .kz-pop *{text-transform:none !important}
 html[data-kzhold] [data-kzmini]{visibility:hidden}

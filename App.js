@@ -4,13 +4,12 @@ import {LOGO,LOGO_MASK} from './src/logos';
 import Fader from './src/Fader';
 import {SafeAreaProvider,useSafeAreaInsets} from 'react-native-safe-area-context';
 import {StatusBar} from 'expo-status-bar';
-import {Feather,MaterialCommunityIcons} from '@expo/vector-icons';
+import {Feather,MaterialCommunityIcons,Ionicons} from '@expo/vector-icons';
 import Bg from './src/Bg';
 import SongBg from './src/SongBg';
 import {PillSheetHost} from './src/PillSheet';
 import KzKeyboard from './src/Keyboard'
 import AutoStart from './src/autostart';
-import PushSync from './src/push';
 import {themeVersion} from './src/theme';
 import Boundary from './src/Boundary';
 import {tick} from './src/haptic';
@@ -22,7 +21,7 @@ import {T,glow,applyTheme,dyn,hex2rgb,rgb2hsl,hsl2hex,hex2,UI,iosMerge,bumpTheme
 import {PlayerProvider,usePlayer} from './src/audio';
 import FullPlayer,{SheetHost,songHex,onAcc} from './src/FullPlayer';
 import {useAutoSync} from './src/backup';
-import {Daily,Fitness,Money} from './src/screens1';
+import {Daily,Fitness,Money,TaskFull,TaskMini} from './src/screens1';
 import {Disco,MusicView,SettingsView,MiniPlayer} from './src/screens2';
 import {SubStats,HAS} from './src/substats';
 import {Seg2} from './src/statsui';
@@ -58,10 +57,7 @@ function Shell(){
   useAutoSync();
   useEffect(()=>{try{if(typeof window!=='undefined')window.__kzOk=true}catch(e){}},[]);
   // one-time: 5 tasks a day for the next 5 days
-  useEffect(()=>{if(s.seedT)return;const d=new Date();const ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');const T0=[['Morning workout',360,420],['Breakfast & planning',450,480],['Focus work',540,660],['Lunch walk',780,810],['Evening reading',1140,1200]];const add=T0.map(([title,start,end],j)=>({id:'sdt'+ds+'-'+j,title,date:ds,start,end,status:'pending'}));set(p=>({seedT:true,tasks:[...p.tasks,...add.filter(x=>!p.tasks.some(y=>y.id===x.id))]}))},[s.seedT]);
-  useEffect(()=>{if(s.seed5)return;const TPL=[[['Morning run',390,435],['Team stand-up',600,630],['Client proposal',660,780],['Gym: legs',1050,1110],['Call family',1230,1260]],[['Meditation',360,380],['Grocery shopping',570,630],['Write report',780,900],['Language class',990,1035],['Cook dinner',1170,1215]],[['Yoga',420,480],['Doctor appointment',690,735],['Design review',840,930],['Read a book',1080,1125],['Plan next week',1290,1320]],[['Swim',345,405],['Budget review',540,585],['Deep work',630,750],['Laundry & cleaning',900,960],['Movie night',1260,1380]],[['Cycling',375,450],['Breakfast with friends',540,630],['Code review',720,780],['Study session',930,1050],['Evening walk',1140,1185]]];
-    const add=[];TPL.forEach((day,i)=>{const d=new Date();d.setDate(d.getDate()+i+1);const ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');day.forEach(([title,start,end],j)=>add.push({id:'sd'+ds+'-'+j,title,date:ds,start,end,status:'pending'}))});
-    set(p=>({seed5:true,tasks:[...p.tasks,...add.filter(x=>!p.tasks.some(y=>y.id===x.id))]}))},[s.seed5]);
+  useEffect(()=>{if(s.seedV2)return;const d=new Date();const ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');const T0=[['Plan the day',480,510],['Workout',540,600],['Deep work',660,780],['Lunch walk',840,870],['Read a book',1140,1170]];const add=T0.map(([title,start,end],j)=>({id:'tz'+ds+'-'+j,title,date:ds,start,end,status:'pending'}));set(p=>({seedV2:true,tasks:[...p.tasks.filter(x=>!/^(sdt|sd\d|seed|demo)/.test(String(x.id))),...add]}))},[s.seedV2]);
   useEffect(()=>{const m=s.look.mode;if(m==='dark'||m==='light')set(p=>({look:{...p.look,mode:'plain',accent:m==='dark'?'#000000':'#ffffff',pacc:p.look.accent&&p.look.accent!=='#dadada'?p.look.accent:'auto'}}))},[s.look.mode]);
   if(UI.mode!==(lk.mode||'glow')){UI.mode=lk.mode||'glow';applyTheme(lk.accent,lk.glow)}
   T.tglow=!!lk.tglow;T.outl=lk.pl==='outline';T.plainPl=lk.pl==='plain';T.calQuick=lk.calanim==='quick';const kz=true;const ios=true;const lt=lk.mode==='light';T.hi=(()=>{const hv=lk.hi;if(hv&&hv!=='auto')return hv;try{const [r0,g0,b0]=hex2rgb((typeof window!=='undefined'&&window.__kzAcc)||lk.accent);const [h0,s0]=rgb2hsl(r0,g0,b0);return lt?(s0<12?'#000000':hsl2hex(h0,Math.max(65,Math.min(100,s0)),28)):(s0<12?'#ffffff':hsl2hex(h0,Math.max(62,Math.min(100,s0)),74))}catch(e){return lt?'#000000':'#ffffff'}})();{try{const a=hex2rgb(T.hi),b=hex2rgb(T.tx);T.ct='#'+a.map((v,k)=>Math.round((v+b[k])/2).toString(16).padStart(2,'0')).join('')}catch(e){T.ct=T.tx}}
@@ -107,8 +103,8 @@ function Shell(){
   const nav=useRef({});nav.current={t,sub};
   useEffect(()=>{if(typeof document==='undefined')return;let sx=0,sy=0,ok=false,fn=false;
     const hasText=el=>{for(const n of el.childNodes){if(n.nodeType===3&&n.textContent.trim())return true}return false};
-    const blocked=el=>{{const nv=document.getElementById('kz-nul');if(nv&&el&&nv.parentNode.contains(el))return false}if(el&&el.nodeType===1){const tg=(el.tagName||'').toLowerCase();if(['svg','path','img','canvas','video','button','a','select','label'].includes(tg)||hasText(el))return true}
-      while(el&&el!==document.body&&el!==document){if(el.nodeType===1){const tg=el.tagName;if(tg==='INPUT'||tg==='TEXTAREA'||el.getAttribute('tabindex')==='0'||el.hasAttribute('data-noswipe')||el.hasAttribute('data-kzpop'))return true;const cs=getComputedStyle(el);if(cs.position==='fixed')return true;if((cs.overflowX==='auto'||cs.overflowX==='scroll')&&el.scrollWidth>el.clientWidth+2)return true}el=el.parentNode}return false};
+    const blocked=el=>{{const nv=document.getElementById('kz-nul');if(nv&&el&&nv.parentNode.contains(el))return false}if(el&&el.nodeType===1){const tg=(el.tagName||'').toLowerCase();if(['canvas','video','select'].includes(tg))return true}
+      while(el&&el!==document.body&&el!==document){if(el.nodeType===1){const tg=el.tagName;if(tg==='INPUT'||tg==='TEXTAREA'||el.hasAttribute('data-noswipe')||el.hasAttribute('data-kzpop'))return true;const cs=getComputedStyle(el);if(cs.position==='fixed')return true;if((cs.overflowX==='auto'||cs.overflowX==='scroll')&&el.scrollWidth>el.clientWidth+2)return true}el=el.parentNode}return false};
     const go=dir=>{const {t:ct,sub:cs}=nav.current,n=TABS[ct].subs.length,s0=cs[ct]||0;
       if(fn){const nt=base+dir*K;if(nt>=0&&nt<TABS.length){setT(nt);setSub(a=>a.map((x,j)=>j===nt?0:x))}return}
       if(dir>0){if(s0<n-1)setSub(a=>a.map((x,j)=>j===ct?s0+1:x));else if(ct<TABS.length-1){setT(ct+1);setSub(a=>a.map((x,j)=>j===ct+1?0:x))}}
@@ -173,10 +169,11 @@ function Shell(){
     {lk.bg==='designed'&&!ios?<Bg w={W} h={Hh} v={themeVersion()}/>:null}
     <SongBg t={P&&P.cur} w={W} h={Hh} bare/>
     <StatusBar style={lt?"dark":"light"}/>
+    <View pointerEvents="none" style={{position:'absolute',left:0,top:0,width:1,height:1,overflow:'hidden',opacity:.01}}>{['play','pause','checkmark','refresh','arrow-undo','create-outline','document-text-outline','trash-outline'].map(n=><Ionicons key={n} name={n} size={16} color="#fff"/>)}</View>
     <ScrollView ref={svr} automaticallyAdjustKeyboardInsets scrollEnabled={scrollOn} style={{flex:1}} contentContainerStyle={{paddingBottom:36}} keyboardShouldPersistTaps="handled">
     {kz?<View>
       <View style={{alignItems:'center',height:80,paddingTop:3,justifyContent:'flex-start'}}><Image nativeID="kz-logo" source={{uri:'logo-h.png'}} style={{width:150,height:66}} resizeMode="contain"/></View>
-      <View style={{flexDirection:'row',marginHorizontal:20,marginTop:7.56}}>{tab.subs.map(([n,ic],i)=><Pressable key={n} onPress={()=>setSub(a=>a.map((x,j)=>j===t?i:x))} style={{flex:1,alignItems:'center',paddingBottom:9,borderBottomWidth:2,borderColor:'transparent',marginBottom:-1}}><Ic name={ic} size={17} color={i===sb?T.hi:T.un}/><Text dataSet={{kzh:1}} style={{color:i===sb?T.hi:T.un,fontSize:11,fontWeight:'700',marginTop:5,textAlign:'center'}} numberOfLines={1}>{n}</Text></Pressable>)}<div id="kz-ul" style={{position:'absolute',bottom:-1,height:2,width:(100/tab.subs.length)+'%',left:(sb*100/tab.subs.length)+'%',background:T.hi,transition:'left .4s cubic-bezier(.2,.9,.25,1),transform .4s cubic-bezier(.2,.9,.25,1)',pointerEvents:'none'}}/></View></View>:
+      <Fader k={'s'+t}><View style={{flexDirection:'row',marginHorizontal:20,marginTop:7.56}}>{tab.subs.map(([n,ic],i)=><Pressable key={n} onPress={()=>setSub(a=>a.map((x,j)=>j===t?i:x))} style={{flex:1,alignItems:'center',paddingBottom:9,borderBottomWidth:2,borderColor:'transparent',marginBottom:-1}}><Ic name={ic} size={17} color={i===sb?T.hi:T.un}/><Text dataSet={{kzh:1}} style={{color:i===sb?T.hi:T.un,fontSize:11,fontWeight:'700',marginTop:5,textAlign:'center'}} numberOfLines={1}>{n}</Text></Pressable>)}<div id="kz-ul" style={{position:'absolute',bottom:-1,height:2,width:(100/tab.subs.length)+'%',left:(sb*100/tab.subs.length)+'%',background:T.hi,transition:'left .4s cubic-bezier(.2,.9,.25,1),transform .4s cubic-bezier(.2,.9,.25,1)',pointerEvents:'none'}}/></View></Fader></View>:
     ios?<View>
       <View style={{flexDirection:'row',alignItems:'flex-end',justifyContent:'space-between',paddingHorizontal:20,paddingTop:6,paddingBottom:12}}>
         <Text style={{color:T.tx,fontSize:30,fontWeight:'700',flexShrink:1}} numberOfLines={1}>{tab.l.replace('\n',' ')}</Text>
@@ -197,10 +194,11 @@ function Shell(){
       <View style={[st.ul,{backgroundColor:i===sb?acc:'transparent'},i===sb&&T.glowOn&&{shadowColor:acc,shadowOpacity:.9,shadowRadius:8,shadowOffset:{width:0,height:0}}]}/><Ic name={ic} size={19} color={i===sb?T.tx:T.mu}/><Text dataSet={{kzh:1}} style={[st.subt,{color:i===sb?T.tx:T.mu},i===sb&&glow]} numberOfLines={1}>{n}</Text></Pressable>)}</View>
 </View>}
       <View style={{padding:kz?20:ios?(lk.lay==='full'?0:16):14,marginTop:kz?-15.12:0}}><View nativeID="kz-body"><Fader k={t+'-'+sb} onSwap={()=>svr.current&&svr.current.scrollTo({y:0,animated:false})}>{body}</Fader></View>{t===5?<Text style={{color:T.mu,fontSize:10,textAlign:'center',marginTop:18,textTransform:'none'}}>{'Version '+((typeof document!=='undefined'&&document.querySelector('meta[name="kz-build"]')&&document.querySelector('meta[name="kz-build"]').content)||'dev')+(typeof window!=='undefined'?' · '+window.innerWidth+'x'+window.innerHeight+' / '+screen.width+'x'+screen.height+((window.visualViewport)?' / '+Math.round(window.visualViewport.height):''):'')}</Text>:null}</View></ScrollView>
-    <MiniPlayer/>
+    {(s.tasks||[]).some(x=>x.status==='running')&&(t===0||!(P&&P.cur))?<TaskMini/>:<MiniPlayer/>}
+    {kz?<View style={{height:10}}/>:null}
     <View dataSet={{kznav:1}} style={[st.nav,kz&&{backgroundColor:'transparent',borderTopWidth:0,shadowOpacity:0,elevation:0},T.apple?{marginHorizontal:12,marginBottom:Math.max(ins.bottom,8),paddingBottom:6,paddingHorizontal:6}:{paddingBottom:kz?26:Math.max(ins.bottom,6),...(kz?{paddingHorizontal:10}:{})}]}>{kz?<div id="kz-nul" style={{position:'absolute',top:2,height:2,background:T.hi,pointerEvents:'none',left:'calc(10px + (100% - 20px) * '+t+' / '+TABS.length+' + 2px)',width:'calc((100% - 20px) / '+TABS.length+' - 4px)',transition:'left .4s cubic-bezier(.2,.9,.25,1),transform .4s cubic-bezier(.2,.9,.25,1)'}}/>:null}{TABS.map((x,i)=><Pressable key={x.k} onPress={()=>{if(i!==t)tick();setT(i)}} style={[st.nt,T.apple&&{paddingVertical:7,borderRadius:28},T.apple&&i===t&&{backgroundColor:'rgba(0,0,0,.55)'}]}>
       {kz?<View style={{height:28,alignItems:'center',justifyContent:'center'}}><Ic name={x.i} size={ios?23:21} color={i===t?T.hi:T.un}/></View>:<Ic name={x.i} size={ios?23:21} color={i===t?(kz?T.hi:ios?acc:T.tx):T.un}/>}<Text dataSet={{kzh:1}} numberOfLines={kz&&x.k==='daily'?2:1} style={[st.nl,kz&&{fontSize:9,fontWeight:'600',letterSpacing:0,textAlign:'center',lineHeight:11,height:24,marginTop:2},{color:i===t?(kz?T.hi:ios?acc:T.tx):T.un},i===t&&glow]}>{kz&&x.k==='daily'?x.l:ios?(x.n||x.l.split('\n')[0]):x.l}</Text><View style={[st.nul,{backgroundColor:i===t?acc:'transparent'},i===t&&T.glowOn&&{shadowColor:acc,shadowOpacity:.9,shadowRadius:7,shadowOffset:{width:0,height:0}}]}/></Pressable>)}</View>
-    <PillSheetHost/><FullPlayer/><SheetHost/><KzKeyboard/><AutoStart/><PushSync/>
+    <PillSheetHost/><TaskFull/><FullPlayer/><SheetHost/><KzKeyboard/><AutoStart/>
   </View>}
 const st=dyn(()=>iosMerge({
   subrow:{flexDirection:'row',borderBottomWidth:StyleSheet.hairlineWidth,borderColor:T.lineHi,marginHorizontal:14},

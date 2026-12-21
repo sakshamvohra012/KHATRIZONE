@@ -6,18 +6,18 @@ import {T,glow,dyn,PH,iosMerge,pbg,pbd} from './theme';
 
 export const KzLine=()=>null;
 export const Card=({children,style})=><LinearGradient colors={T.ios&&T.lay!=='box'?['transparent','transparent']:T.card} style={[s.card,style]}>{children}</LinearGradient>;
-export const Title=({children,style})=><Text dataSet={{kzh:1}} style={[s.title,glow,T.kz&&{color:T.hi,textAlign:'center',alignSelf:'stretch'},style]}>{children}</Text>;
+export const Title=({children,style})=><Text dataSet={{kzh:1}} style={[s.title,glow,T.kz&&{color:T.mu,textAlign:'left',alignSelf:'stretch',fontSize:12,letterSpacing:.8,fontWeight:'700',marginTop:6,marginBottom:8},style]}>{children}</Text>;
 export const CapKeep=({children,style})=><Text style={[s.cap,style]}>{children}</Text>;
 export const Cap=({children,style})=>T.kz?null:<Text style={[s.cap,style]}>{children}</Text>;
 export const Btn=({label,onPress,style,small,icon})=><Pressable onPress={onPress} style={({pressed})=>[s.btn,T.kz&&{...pbd(),borderRadius:small?12:14,minHeight:small?40:50},small&&{minHeight:0,paddingVertical:9,paddingHorizontal:16},pressed&&{opacity:.72,transform:[{scale:.985}]},style]}>
   {icon?<Feather name={icon} size={14} color={T.tx} style={{marginRight:8}}/>:null}<Text style={[s.btnt,T.kz?null:glow,small&&{fontSize:11},T.kz&&{fontSize:small?14:17,fontWeight:'600',letterSpacing:0,textTransform:'none',color:T.tx}]}>{label}</Text></Pressable>;
 export const Chip=({label,on,onPress,style})=><Pressable onPress={onPress} style={[s.chip,on&&(T.ios?{backgroundColor:T.light?'#d6d6da':'#636366'}:{borderColor:'#fff',borderWidth:2}),style]}><Text style={[s.chipt,glow]}>{label}</Text></Pressable>;
 export const Field=({style,...p})=><TextInput placeholderTextColor="#77777c" {...p} style={[s.field,T.kz&&{borderWidth:0,borderRadius:14,...pbd(),paddingHorizontal:14,color:T.tx,fontSize:17,fontWeight:'600',textTransform:'none'},style]}/>;
-export const Stat=({n,l,style})=><View style={[s.stat,style]}><Text style={[s.statn,glow,T.kz&&{color:T.ct}]}>{n}</Text><Text style={[s.statl,T.kz&&{color:T.ct}]}>{l}</Text></View>;
+export const Stat=({n,l,style})=>T.kz?<View style={[{...pbd(),borderRadius:12,paddingVertical:8,paddingHorizontal:12},style]}><Text numberOfLines={1} style={{color:T.tx,fontSize:20,fontWeight:'700',letterSpacing:-.3,lineHeight:24,textTransform:'none'}}>{n}</Text><Text numberOfLines={1} style={{color:T.mu,fontSize:11,fontWeight:'600',textTransform:'none'}}>{l}</Text></View>:<View style={[s.stat,style]}><Text style={[s.statn,glow,T.kz&&{color:T.ct}]}>{n}</Text><Text style={[s.statl,T.kz&&{color:T.ct}]}>{l}</Text></View>;
 export const Grid=({children,cols=3})=>{const a=React.Children.toArray(children);const rows=[];for(let i=0;i<a.length;i+=cols)rows.push(a.slice(i,i+cols));
-  return <View>{rows.map((r,i)=><View key={i} style={{flexDirection:'row',gap:8,marginTop:i?8:0}}>{r.map((c,j)=><View key={j} style={{flex:1}}>{c}</View>)}</View>)}</View>};
+  return <View>{rows.map((r,i)=><View key={i} style={{flexDirection:'row',gap:T.kz?6:8,marginTop:i?(T.kz?6:8):0}}>{r.map((c,j)=><View key={j} style={{flex:1}}>{c}</View>)}</View>)}</View>};
 export const Row=({a,b,onPress})=><Pressable onPress={onPress} style={s.row}><Text style={s.ra}>{a}</Text><Text style={[s.rb,glow]}>{b}</Text></Pressable>;
-export const Sec=({children})=><Text dataSet={{kzh:1}} style={s.sec}>{children}</Text>;
+export const Sec=({children})=><Text dataSet={{kzh:1}} style={[s.sec,T.kz&&{color:T.mu,fontSize:12,letterSpacing:.8,fontWeight:'700',marginTop:18,marginBottom:8}]}>{children}</Text>;
 export const Empty=({children})=>T.kz?null:<Text style={s.empty}>{children}</Text>;
 export const Ring=({pc,big,sub,sub2})=>{const p=Math.max(0,Math.min(100,pc||0));
   return <View style={{flexDirection:'row',alignItems:'center',marginVertical:6}}>
