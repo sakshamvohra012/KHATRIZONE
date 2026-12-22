@@ -47,6 +47,17 @@ html,body{height:100%;margin:0;background:#000;overflow:hidden;overscroll-behavi
 body{position:fixed;inset:0;width:100%}
 #root{display:flex;height:100%;flex:1;background:#000}
 input,textarea,select{font-size:16px !important}
+[data-kzhdr]{transition:opacity .4s ease,max-height .6s cubic-bezier(.4,.3,.1,1),height .6s cubic-bezier(.4,.3,.1,1),padding .6s cubic-bezier(.4,.3,.1,1),margin .6s cubic-bezier(.4,.3,.1,1),transform .6s cubic-bezier(.4,.3,.1,1)}
+[data-kzhdr="l"]{max-height:90px}[data-kzhdr="t"]{max-height:80px}[data-kzhdr="n"]{max-height:130px}
+html.kz-focus [data-kzhdr]{opacity:0 !important;max-height:0 !important;height:0 !important;min-height:0 !important;padding-top:0 !important;padding-bottom:0 !important;margin-top:0 !important;margin-bottom:0 !important;overflow:hidden !important;pointer-events:none}
+html.kz-focus [data-kzhdr="l"]{transform:translateY(-14px)}html.kz-focus [data-kzhdr="n"]{transform:none;height:calc(env(safe-area-inset-bottom) + 28px) !important;max-height:calc(env(safe-area-inset-bottom) + 28px) !important;min-height:0 !important}
+[data-kzmain]>div{zoom:1;transition:zoom .6s cubic-bezier(.4,.3,.1,1)}
+html.kz-focus [data-kzmain]>div{zoom:1.14}
+html.kz-focus [data-kzmini]{border-bottom-left-radius:18px !important;border-bottom-right-radius:18px !important;overflow:hidden}
+html.kz-sel [data-kzhdr],html.kz-sel [data-kzmini]{display:none !important}
+html.kz-sel [data-kzmain]>div{padding-top:48px}
+html.kz-swiping #root [tabindex="0"]:active{transform:none !important;opacity:1 !important}
+html.kz-swiping #root [data-kztp]{transform:none !important}
 html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
 html,body,#root,#root *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #root input,#root textarea,#root [contenteditable=true]{-webkit-user-select:text !important;user-select:text !important;-webkit-touch-callout:default !important}
@@ -105,9 +116,11 @@ html.kz-pre #intro.leaving::after{opacity:0}
 /* iOS-style press + change animations */
 #root [tabindex="0"]{transition:transform .38s cubic-bezier(.2,.9,.3,1.3),opacity .25s ease,background-color .35s ease,border-color .35s ease;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 #root [tabindex="0"]:not([data-kztmini]):not([data-kzmini]):active{transform:scale(.965);opacity:.82;transition-duration:.12s,.12s,.35s,.35s}
-[data-kztp]{transition:transform .42s cubic-bezier(.2,.9,.3,1.3)}
-[data-kztp]:has(> * > [tabindex="0"]:active):not(:has([data-kzdots]:active)){transform:scale(.968);transition-duration:.12s}
-#root [data-kztp] > * > [tabindex="0"]:active{transform:none;opacity:1}
+[data-kztp]{border-radius:14px;transition:transform .4s cubic-bezier(.4,.3,.1,1),background-color .55s ease-out}
+[data-kztp][data-kzpress]{background-color:rgba(255,255,255,.14) !important;background-color:color-mix(in srgb,var(--kzpc,#fff) var(--kzpa,17%),transparent) !important;transition-duration:.38s,.34s !important}
+@keyframes kzdraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.kz-draw{stroke-dasharray:1;stroke-dashoffset:1;animation:kzdraw .26s cubic-bezier(.3,.7,.3,1) .07s forwards}
+#root [data-kztp] [tabindex="0"]:active{transform:none !important;opacity:1 !important}
 #root [data-kzcal] [tabindex="0"]:active{transform:none !important;opacity:1 !important}
 #root [dir=auto]{transition:color .35s ease}
 @keyframes kzrise{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
@@ -127,6 +140,8 @@ html[data-kzhold] [data-kzmini]{visibility:hidden}
 @keyframes kzfade{from{opacity:0}to{opacity:1}}
 @keyframes kzfadeout{from{opacity:1}to{opacity:0}}
 @keyframes kzpopout{from{opacity:1;transform:none}to{opacity:0;transform:translateY(70vh)}}
+@keyframes kztpin{from{transform:translateX(100%)}to{transform:none}}
+@keyframes kztpout{from{transform:none}to{transform:translateX(100%)}}
 @keyframes kzpopin{0%{opacity:0;transform:translateY(70vh)}40%{opacity:1}100%{opacity:1;transform:none}}
 html:not(.intro-done) #kz-logo{opacity:0 !important}
 @keyframes kzin{from{opacity:0}to{opacity:1}}

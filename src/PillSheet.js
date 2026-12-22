@@ -39,4 +39,4 @@ export function PillSheetHost(){
         <Text numberOfLines={1} style={{color:T.tx,fontSize:30,fontWeight:'800',letterSpacing:-.5,marginTop:2,textTransform:'none'}}>{(cur.title||'').replace(/^\+\s*/,'')}</Text></View>}
       <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{padding:16,paddingTop:4,paddingBottom:30}}>{cur.el}</ScrollView>
     </Animated.View></View>;
-  return typeof document!=='undefined'?createPortal(<div style={{position:'fixed',left:0,right:0,top:0,bottom:0,zIndex:200,pointerEvents:'none'}}><div style={{position:'absolute',left:0,right:0,top:0,bottom:0,pointerEvents:'auto'}}>{_sh}</div></div>,document.body):_sh}
+  return typeof document!=='undefined'?createPortal(<div className="kz-pop" style={{position:'fixed',left:0,right:0,top:0,bottom:0,zIndex:200,pointerEvents:'none'}}><div style={{position:'absolute',left:0,right:0,top:0,bottom:0,pointerEvents:'auto'}}>{_sh}</div></div>,document.body):_sh}

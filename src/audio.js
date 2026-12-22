@@ -30,7 +30,7 @@ export function PlayerProvider({children}){
     try{await Audio.setAudioModeAsync({playsInSilentModeIOS:true,staysActiveInBackground:true});
       const {sound}=await Audio.Sound.createAsync({uri:src},{shouldPlay:true},st=>{if(!st.isLoaded)return;setPlaying(st.isPlaying);if(!(typeof window!=='undefined'&&window.__kzAnim))setPos([st.positionMillis,st.durationMillis||0]);
         if(st.durationMillis&&!cr.current?.dur)set(p=>({tracks:p.tracks.map(x=>x.id===t.id?{...x,dur:st.durationMillis}:x)}));
-        if(st.didJustFinish){doneRef.current(t.id);nx.current(true)}});snd.current=sound}catch(e){setPlaying(false)}},[stop]);
+        if(st.didJustFinish){doneRef.current(t.id);nx.current(true)}});snd.current=sound;try{await sound.setVolumeAsync(window.__kzVol==null?1:window.__kzVol)}catch(e){}}catch(e){setPlaying(false)}},[stop]);
   // clock for tracks without a file
   const simOn=!!cur&&!fileUri(cur);
   useEffect(()=>{if(!simOn||!playing)return;const i=setInterval(()=>{const [p,d]=pr.current;const np=p+250;if(np>=d){setPos([d,d]);setPlaying(false);doneRef.current(cr.current&&cr.current.id);nx.current(true)}else if(!(typeof window!=='undefined'&&window.__kzAnim))setPos([np,d])},250);return()=>clearInterval(i)},[simOn,playing,cur?.id]);
@@ -49,5 +49,5 @@ export function PlayerProvider({children}){
   // keep the current track object fresh (title/lyrics/theme edits)
   const live=cur&&s.tracks.find(t=>t.id===cur.id);
   const nextFn=useCallback(()=>{const c=cr.current,[p,d]=pr.current;if(c&&d&&p/d<0.8)set(q=>({tracks:q.tracks.map(x=>x.id===c.id?{...x,skips:(x.skips||0)+1}:x)}));next(false)},[next]);
-  const api=useMemo(()=>({cur:live||null,playing,play,toggle,seek,prev,next:nextFn,stop,close,hist,setFs,sheet,setSheet}),[live,playing,play,toggle,seek,prev,nextFn,stop,close,hist,sheet]);
+  const setVol=v=>{try{window.__kzVol=v;localStorage.setItem('kzvol',String(v))}catch(e){}try{snd.current&&snd.current.setVolumeAsync(v)}catch(e){}};const airplay=()=>{try{const el=(snd.current&&(snd.current._element||snd.current._audio))||document.querySelector('audio');if(el&&el.webkitShowPlaybackTargetPicker)el.webkitShowPlaybackTargetPicker();else if(el&&el.remote&&el.remote.prompt)el.remote.prompt()}catch(e){}};const api=useMemo(()=>({cur:live||null,playing,play,toggle,seek,prev,next:nextFn,stop,close,hist,setFs,sheet,setSheet,setVol,airplay}),[live,playing,play,toggle,seek,prev,nextFn,stop,close,hist,sheet]);
   return <Ctx.Provider value={api}><FsCtx.Provider value={fs}><PosCtx.Provider value={pos}>{children}</PosCtx.Provider></FsCtx.Provider></Ctx.Provider>}
