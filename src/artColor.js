@@ -16,8 +16,9 @@ export const tinyOf=t=>{const k=keyOf(t);return k?tiny[k]||null:null};
 export const artColor=t=>{if(!t)return null;if(t.theme)return t.theme;const k=keyOf(t);if(cache[k])return cache[k];if(!(t.photoFid||t.photo)&&DEMO_COL[t.id])return DEMO_COL[t.id];return null};
 export function computeArt(uri,k){if(typeof document==='undefined'||!uri||cache[k]||cache['p'+k])return;cache['p'+k]=1;
   const im=new window.Image();im.crossOrigin='anonymous';
-  im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=40;const x=c.getContext('2d');x.drawImage(im,0,0,40,40);cache[k]=domFromPixels(x.getImageData(0,0,40,40).data);tiny[k]=c.toDataURL('image/jpeg',.85);subs.forEach(f=>f())}catch(e){}};
-  im.src=uri}
+  const draw=()=>{try{const c=document.createElement('canvas');c.width=c.height=40;const x=c.getContext('2d');x.drawImage(im,0,0,40,40);cache[k]=domFromPixels(x.getImageData(0,0,40,40).data);tiny[k]=c.toDataURL('image/jpeg',.85);subs.forEach(f=>f())}catch(e){}};
+  // decode off the main thread first, so drawImage() doesn't have to decode a big photo synchronously (that froze song changes)
+  im.src=uri;if(im.decode)im.decode().then(draw,()=>{im.onload=draw});else im.onload=draw}
 export function useArtColor(t,uri){const [,n]=useState(0);
   useEffect(()=>{const f=()=>n(x=>(x+1)%1e9);subs.add(f);f();return()=>subs.delete(f)},[]);
   const k=keyOf(t);useEffect(()=>{if(t&&uri)computeArt(uri,k)},[k,uri]);
