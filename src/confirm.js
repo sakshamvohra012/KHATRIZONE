@@ -1,7 +1,7 @@
 import {swipeDown} from './swipedown';
 import {pbg} from './theme';
 // Red warning popup (DOM based so it works from anywhere, incl. replacing RN-web's no-op Alert).
-export function kzConfirm({title,msg,ok='OK',cancel='Cancel',onOk,single}){
+export function kzConfirm({title,msg,ok='OK',cancel='Cancel',onOk,single,okColor}){
   if(typeof document==='undefined')return;
   const f='Inter, -apple-system, sans-serif';
   const ov=document.createElement('div');
@@ -19,7 +19,7 @@ export function kzConfirm({title,msg,ok='OK',cancel='Cancel',onOk,single}){
   let closing=false;const close=()=>{if(closing)return;closing=true;ov.style.animation='kzfadeout .4s ease both';card.style.animation='kzpopout .4s cubic-bezier(.32,.72,0,1) both';setTimeout(()=>ov.remove(),400)};
   const btn=(t,col,wt,fn,first)=>{const b=document.createElement('div');b.textContent=t;b.style.cssText='flex:1;height:46px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:'+wt+';cursor:pointer;color:'+col+';text-transform:none !important;'+(first?'':'border-left:1px solid '+ln);b.onclick=()=>{close();fn&&fn()};b.onpointerdown=()=>{b.style.background=lt?'rgba(0,0,0,.06)':'rgba(255,255,255,.08)'};b.onpointerup=b.onpointerleave=()=>{b.style.background='transparent'};return b};
   if(!single)row.appendChild(btn(cancel,'#0a84ff',400,null,true));
-  row.appendChild(btn(ok,single?'#0a84ff':'#ff453a',600,onOk,single));
+  row.appendChild(btn(ok,single?'#0a84ff':(okColor||'#ff453a'),600,onOk,single));
   card.append(body,row);ov.appendChild(card);
   ov.onclick=e=>{if(e.target===ov)close()};
   document.body.appendChild(ov);

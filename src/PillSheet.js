@@ -9,6 +9,7 @@ import {kzPopFixSoon} from './popbg';
 import {swipeDown,scrolledDown} from './swipedown';
 import {kzConfirm} from './confirm';
 let saver=null,dirty=false;
+export const markDirty=()=>{dirty=true};
 export const regSave=(fn,label)=>{saver={fn,label};subs.forEach(f=>f())};
 export const unregSave=()=>{saver=null;subs.forEach(f=>f())};
 let st={id:null,title:'',el:null,close:null};const subs=new Set();
@@ -26,7 +27,7 @@ export function PillSheetHost(){
   useEffect(()=>{try{const h=String(T.sheet||'');const m=/^#([0-9a-f]{6})$/i.exec(h);const n=m?parseInt(m[1],16):0x1c1c20;document.documentElement.style.setProperty('--kz-sheet','rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+',1)')}catch(e){}},[open,T.sheet]);
   const bd=useAnimatedStyle(()=>({opacity:a.value*0.42*Math.max(0,1-dd.value/(H*.8))}));const pn=useAnimatedStyle(()=>({transform:[{translateY:(1-a.value)*H+dd.value}]}));
   useEffect(()=>{if(!open&&!mnt)dd.value=0},[open,mnt]);
-  useEffect(()=>{if(!mnt)return;return swipeDown(document,{canStart:(t,c)=>{const pnl=t.closest&&t.closest('[data-kzpop="sheet"]');if(!pnl)return false;const r0=pnl.getBoundingClientRect();if(c.clientY-r0.top<72)return true;return !scrolledDown(t,pnl)},move:dy=>{dd.value=dy},release:d=>{if(d){const ok=closeRef.current&&closeRef.current();if(ok===false)dd.value=withTiming(0,{duration:300,easing:Easing.bezier(.32,.72,0,1)})}else dd.value=withTiming(0,{duration:300,easing:Easing.bezier(.32,.72,0,1)})}})},[mnt]);
+  useEffect(()=>{if(!mnt)return;return swipeDown(document,{canStart:(t,c)=>{const pnl=t.closest&&t.closest('[data-kzpop="sheet"]');if(!pnl)return false;if(window.__kzSheetFull)return false;{const nz=t.closest('[data-noswipe]');if(nz&&!nz.hasAttribute('data-kzpg'))return false}const r0=pnl.getBoundingClientRect();if(c.clientY-r0.top<72)return true;return !scrolledDown(t,pnl)},move:dy=>{dd.value=dy},release:d=>{if(d){const ok=closeRef.current&&closeRef.current();if(ok===false)dd.value=withTiming(0,{duration:300,easing:Easing.bezier(.32,.72,0,1)})}else dd.value=withTiming(0,{duration:300,easing:Easing.bezier(.32,.72,0,1)})}})},[mnt]);
   useEffect(()=>{if(open&&T.kz)kzPopFixSoon()},[open,st.title]);
   useEffect(()=>{const f=e=>{try{if(e.target.closest&&e.target.closest('[data-kzpop="sheet"]'))dirty=true}catch(x){}};document.addEventListener('input',f,true);return()=>document.removeEventListener('input',f,true)},[]);
   if(!mnt)return null;const cur=last.current;const hardClose=()=>{cur.close&&cur.close()};const close=()=>{if(dirty){kzConfirm({title:'Discard changes?',msg:'Your changes will be lost if you leave without saving',ok:'Discard',cancel:'Keep editing',onOk:hardClose});return false}hardClose();return true};closeRef.current=close;
